@@ -5,19 +5,27 @@ import * as THREE from 'three';
  * both a print in the air and its sub-millimetre contact with the desk.
  */
 export function photoSoftShadows(fragment: string, mobile: boolean) {
-  const searchSamples = mobile ? 8 : 12, filterSamples = mobile ? 16 : 24;
+  const searchSamples = mobile ? 4 : 12, filterSamples = mobile ? 8 : 24;
   const source = THREE.ShaderChunk.shadowmap_pars_fragment;
   // Published Three chunks strip comments; identify the Basic overload itself.
   const start = source.lastIndexOf('float getShadow( sampler2D shadowMap');
   const end = source.indexOf('\n\t#endif', start);
   if (start < 0 || end < 0) throw new Error('Unsupported Three shadow shader');
   const replacement = `
-    float siteShadowCompare(sampler2D map, vec2 uv, float receiver) {
-      float depth = texture2D(map, uv).r;
+    vec2 siteReceiverUv, siteReceiverSlope, siteShadowSize;
+    float siteShadowDepth(sampler2D map, vec2 uv) {
+      // BasicShadowMap stores the depth at the texel centre. Compare against
+      // the receiver plane at that same point, including bilinear neighbours.
+      vec2 sampleUv = clamp((floor(uv * siteShadowSize) + 0.5) / siteShadowSize,
+        0.5 / siteShadowSize, 1.0 - 0.5 / siteShadowSize);
+      float depth = texture2D(map, sampleUv).r;
       #ifdef USE_REVERSED_DEPTH_BUFFER
         depth = 1.0 - depth;
       #endif
-      return step(receiver, depth);
+      return depth - dot(sampleUv - siteReceiverUv, siteReceiverSlope);
+    }
+    float siteShadowCompare(sampler2D map, vec2 uv, float receiver) {
+      return step(receiver, siteShadowDepth(map, uv));
     }
     float siteShadowBilinear(sampler2D map, vec2 uv, vec2 mapSize, float receiver) {
       vec2 pixel = uv * mapSize - 0.5;
@@ -29,6 +37,7 @@ export function photoSoftShadows(fragment: string, mobile: boolean) {
         mix(siteShadowCompare(map, base + vec2(0.0, texel.y), receiver), siteShadowCompare(map, base + texel, receiver), blend.x), blend.y);
     }
     float siteContactShadow(sampler2D map, vec2 uv, vec2 mapSize, float receiver) {
+      ${mobile ? 'return siteShadowBilinear(map, uv, mapSize, receiver);' : ''}
       vec2 halfTexel = 0.5 / mapSize;
       // A stable, sub-texel-aware tent filter for the narrow contact shadow.
       // Sixteen depth reads, within the existing mobile filtering budget.
@@ -47,6 +56,17 @@ export function photoSoftShadows(fragment: string, mobile: boolean) {
       #ifdef USE_REVERSED_DEPTH_BUFFER
         p.z = 1.0 - p.z;
       #endif
+      // Derive the local receiver plane before branching so derivatives remain
+      // valid at shadow-map boundaries. A fixed bias cannot follow tilted paper.
+      vec3 dx = dFdx(p), dy = dFdy(p);
+      float determinant = dx.x * dy.y - dx.y * dy.x;
+      siteReceiverSlope = vec2(0.0);
+      if (abs(determinant) > 1e-12) {
+        siteReceiverSlope = vec2(dy.y * dx.z - dx.y * dy.z,
+          dx.x * dy.z - dy.x * dx.z) / determinant;
+      }
+      siteReceiverUv = p.xy;
+      siteShadowSize = mapSize;
       p.z += bias;
       if (any(lessThan(p.xy, vec2(0.0))) || any(greaterThan(p.xy, vec2(1.0))) || p.z > 1.0) return 1.0;
       vec2 texel = 1.0 / mapSize;
@@ -55,17 +75,11 @@ export function photoSoftShadows(fragment: string, mobile: boolean) {
       float phi = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) * PI2;
       float blockers = 0.0, depthSum = 0.0;
       // Retain sub-pixel contact shadows even when the wide search misses them.
-      float centerDepth = texture2D(map, p.xy).r;
-      #ifdef USE_REVERSED_DEPTH_BUFFER
-        centerDepth = 1.0 - centerDepth;
-      #endif
+      float centerDepth = siteShadowDepth(map, p.xy);
       if (centerDepth < p.z - 0.000008) { depthSum = centerDepth; blockers = 1.0; }
       for (int i = 0; i < ${searchSamples}; i++) {
         vec2 uv = p.xy + siteShadowDisk(i, ${searchSamples}, phi) * angularScale * 0.8;
-        float depth = texture2D(map, clamp(uv, texel, 1.0 - texel)).r;
-        #ifdef USE_REVERSED_DEPTH_BUFFER
-          depth = 1.0 - depth;
-        #endif
+        float depth = siteShadowDepth(map, clamp(uv, texel, 1.0 - texel));
         if (depth < p.z - 0.000008) { depthSum += depth; blockers += 1.0; }
       }
       // The wide blocker search can miss a contact edge between shadow texels.
@@ -78,10 +92,7 @@ export function photoSoftShadows(fragment: string, mobile: boolean) {
       float visibility = 0.0;
       for (int i = 0; i < ${filterSamples}; i++) {
         vec2 uv = p.xy + siteShadowDisk(i, ${filterSamples}, phi) * penumbra;
-        float depth = texture2D(map, clamp(uv, texel, 1.0 - texel)).r;
-        #ifdef USE_REVERSED_DEPTH_BUFFER
-          depth = 1.0 - depth;
-        #endif
+        float depth = siteShadowDepth(map, clamp(uv, texel, 1.0 - texel));
         visibility += step(p.z, depth);
       }
       visibility /= float(${filterSamples});

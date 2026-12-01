@@ -21,26 +21,26 @@ try {
  let after=await inspect(page);assert.notDeepEqual(after.photoOrder,before.photoOrder);assert.equal(after.prints,0);
  console.log('Reset starts a fresh shuffled photo session.');
  const poses=[];
- for(let count=1;count<=17;count++) {
+ for(let count=1;count<=13;count++) {
   const previous=await inspect(page);
   await page.clock.fastForward(previous.nextDropDelay+10);
   await page.waitForFunction(expected=>window.__site.inspect().scene.sequence===expected,count);
   const state=await inspect(page);poses.push(state.photoPoses.at(-1));
-  if(count===17) {
-   assert.equal(state.prints,17);assert.equal(state.fadingPhotos,1);
+  if(count===13) {
+   assert.equal(state.prints,13);assert.equal(state.fadingPhotos,1);
    await page.clock.fastForward(100);
    await page.waitForTimeout(50);
    const halfway=await inspect(page);assert.ok(halfway.photoPoses[0].opacity>0&&halfway.photoPoses[0].opacity<1);
    await page.clock.fastForward(200);
    await page.waitForTimeout(50);
-   const end=await inspect(page);assert.equal(end.prints,16);assert.equal(end.fadingPhotos,0);
+   const end=await inspect(page);assert.equal(end.prints,12);assert.equal(end.fadingPhotos,0);
    assert.ok(end.geometries<25);assert.ok(end.textures<26);
   }
  }
- assert.equal(new Set(poses.map(p=>p.photo)).size,17);
- assert.equal(new Set(poses.slice(0,16).map(p=>p.slot)).size,16);
+ assert.equal(new Set(poses.map(p=>p.photo)).size,13);
+ assert.equal(new Set(poses.slice(0,12).map(p=>p.slot)).size,12);
  assert.equal(new Set(poses.slice(0,8).map(p=>p.clip)).size,8);
- console.log('17 drops cover unique photos, independent clip/landing cycles, cap fade and bounded GPU resources.');
+ console.log('13 drops cover unique photos, independent clip/landing cycles, cap fade and bounded GPU resources.');
  before=await inspect(page);
  await page.evaluate(()=>window.__site.navigate('/site/letters/'));
  await page.evaluate(()=>window.__site.navigate('/site/'));
@@ -72,16 +72,16 @@ try {
    await normal.waitForTimeout(20);
   }
   assert.equal((await inspect(normal))?.sequence,count);
-  if(count>=17) {
-   const began=await inspect(normal);assert.equal(began.prints,17);assert.equal(began.fadingPhotos,1);
+  if(count>=13) {
+   const began=await inspect(normal);assert.equal(began.prints,13);assert.equal(began.fadingPhotos,1);
    await normal.clock.fastForward(750);await normal.waitForTimeout(30);
    const halfway=await inspect(normal);
-   assert.equal(halfway.prints,17,'retiring print survives the middle of a normal 1.5-second fade');
+   assert.equal(halfway.prints,13,'retiring print survives the middle of a normal 1.5-second fade');
    assert.ok(halfway.photoPoses[0].opacity>0&&halfway.photoPoses[0].opacity<.75);
    await normal.clock.fastForward(850);await normal.waitForTimeout(30);
     await normal.waitForFunction(()=>{const s=window.__site.inspect().scene;return s.fadingPhotos===0&&s.textures<26;});
    const end=await inspect(normal);
-   assert.equal(end.prints,16);assert.equal(end.fadingPhotos,0);
+   assert.equal(end.prints,12);assert.equal(end.fadingPhotos,0);
    assert.ok(end.geometries<25);assert.ok(end.textures<26);
    for(const [rank,pose]of end.photoPoses.entries()) {
     if(pose.progress===1)assert.ok(pose.z>=.00005-1e-8&&pose.z<=.00005+rank*.0014+1e-8,`local photo support stays within physical stack bounds at rank ${rank}`);
@@ -94,4 +94,3 @@ try {
  await mkdir('test-results/photo-lifecycle',{recursive:true});
  await normal.screenshot({path:'test-results/photo-lifecycle/reset.png'});
 } finally {await browser.close();}
-

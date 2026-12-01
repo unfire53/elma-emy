@@ -123,7 +123,7 @@ export async function createSiteScene(canvas: DrawableCanvas, reader: () => Site
           vec3 directLight = texture2D(sitePhotoSun, uv).rgb;
           float sunlightShare = clamp(dot(directLight, vec3(.2126, .7152, .0722)) / max(.001, dot(fullLight, vec3(.2126, .7152, .0722))), 0.0, .95);
           // Only remove the sun; the sky and room bounce remain in the shadow.
-          strength = 1.0 - pow(1.0 - sunlightShare, .45);
+          strength = 1.0 - pow(1.0 - sunlightShare, ${innerWidth <= 760 ? '.30' : '.45'});
         }
         gl_FragColor = vec4(color, strength * (1.0 - getShadowMask()));
       `);
@@ -167,7 +167,7 @@ export async function createSiteScene(canvas: DrawableCanvas, reader: () => Site
   const dom = document.querySelector<HTMLElement>('.site-dom')!;
   const scrollArea = document.querySelector<HTMLElement>('.site-scroll')!;
   const mobile = () => innerWidth <= 760;
-  const cap = () => mobile() ? 10 : 16;
+  const cap = () => mobile() ? 8 : 12;
   let photoSequence: ReturnType<typeof createPhotoSequence> | undefined, nextPose: Pose | undefined;
   let photoSession = '', nextDropDelay = 0;
   function applyDisplay(material: THREE.MeshStandardMaterial, kind: 'paper' | 'photo' | 'back' | 'cloth' | 'edge', external = false, color?: THREE.Texture, gutter = false) {
@@ -494,12 +494,22 @@ export async function createSiteScene(canvas: DrawableCanvas, reader: () => Site
     const vertices = print.geometry.attributes.position;
     const worldPoints=Array.from({length:vertices.count},(_,i)=>new THREE.Vector3().fromBufferAttribute(vertices,i).applyMatrix4(print.mesh.matrix));
     const reverseOffset=new THREE.Vector3(0,0,-.001*width).applyQuaternion(print.mesh.quaternion);
-    const supports=prints.slice(0,rank).flatMap(older=>{const surface=photoSupports.get(older);return surface?[surface]:[];});
+    // Build a support only when a newer print needs it. Falling prints change
+    // every frame; indexing their triangles before anyone uses them is wasted.
+    const supports=prints.slice(0,rank).map(older=>{
+      let surface=photoSupports.get(older);
+      if(!surface){
+        const offset=new THREE.Vector3(0,0,-.001*older.mesh.scale.x).applyQuaternion(older.mesh.quaternion);
+        surface=new PhotoSupport(older.geometry,older.mesh.matrix,offset);
+        photoSupports.set(older,surface);
+      }
+      return surface;
+    });
     const contact=resolvePhotoContacts(worldPoints,print.geometry.index!.array,supports,reverseOffset,-.00037);
     print.contacts=contact.contacts;print.maxPenetration=contact.maxPenetration;
     const inverse=print.mesh.matrix.clone().invert();
     worldPoints.forEach((point,i)=>{point.applyMatrix4(inverse);vertices.setXYZ(i,point.x,point.y,point.z);});
-    photoSupports.set(print,new PhotoSupport(print.geometry,print.mesh.matrix,reverseOffset));
+    photoSupports.delete(print);
     print.geometry.attributes.position.needsUpdate=true;print.geometry.computeVertexNormals();
     print.front.opacity=print.back.opacity=print.fadeStart===undefined?(reduced.matches?print.progress:1):photoFadeOpacity(performance.now(),print.fadeStart,reduced.matches?200:1500);
   }
