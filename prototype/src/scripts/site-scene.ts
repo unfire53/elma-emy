@@ -79,11 +79,6 @@ export async function createSiteScene(canvas: DrawableCanvas, reader: () => Site
   const textOpacity = { value: 1 };
   const textOffset = { value: 0 };
   const paperBackground = { value: new THREE.Color('#faf8f1') };
-  const unsubscribeTransitions = siteTransitions.subscribe(state => {
-    textOpacity.value = state.kind === 'text' ? state.opacity : 1;
-    textOffset.value = state.kind === 'text' ? state.offset / 800 : 0;
-    requestFrame();
-  });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.NoToneMapping;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = sunlit ? THREE.BasicShadowMap : THREE.PCFShadowMap;
@@ -153,7 +148,7 @@ export async function createSiteScene(canvas: DrawableCanvas, reader: () => Site
   if (warmSun) book.add(paperContactShadow(.434, .276, .0048, .28));
   let surfaces: Surface[] = [], paperPromise: Promise<void> | undefined;
   let activationGeneration=0;
-  let suspended=false;
+  let suspended=false, activating=false;
   let current: SiteSection = 'photos', framePending = false, raf = 0, disposed = false;
   let frustumHeight = .4, frustumWidth = .6, renders = 0, uploads = 0, sceneId = crypto.randomUUID();
   let paintRetries=0, failed=false, textDirty=true;
@@ -318,6 +313,24 @@ export async function createSiteScene(canvas: DrawableCanvas, reader: () => Site
     })();
     return paperPromise;
   }
+  let readingPreparation: Promise<void> | undefined;
+  let readingPrepared = false;
+  function prepareReading() {
+    if (mobile() || disposed) return Promise.resolve();
+    if (!readingPreparation) readingPreparation = (async () => {
+      await ensurePapers();
+      if (disposed) return;
+      const previousType = renderer.shadowMap.type;
+      let programs: Promise<unknown>[];
+      try {
+        renderer.shadowMap.type = THREE.PCFShadowMap;
+        programs = [foregroundCompositor.prepare(renderer, [papers, book], camera, scene)];
+      } finally { renderer.shadowMap.type = previousType; }
+      await Promise.all(programs);
+      readingPrepared = true;
+    })().catch(error => { readingPreparation = undefined; throw error; });
+    return readingPreparation;
+  }
   function updateCamera() {
     const w=canvas.clientWidth || innerWidth,h=canvas.clientHeight || innerHeight, aspect=w/h, state=reader()?.active()?reader()!.state():undefined;
     const reading = state && current!=='photos' && state.view==='reading' && !mobile();
@@ -402,7 +415,7 @@ export async function createSiteScene(canvas: DrawableCanvas, reader: () => Site
   }
   function draw() {
     framePending=false;
-    if(suspended||disposed||document.hidden)return;
+    if(suspended||disposed||document.hidden||activating)return;
     if(current!=='photos'&&!mobile() && (!reader()?.active() || reader()!.state().section!==current))return;
     updateCamera();scene.updateMatrixWorld(true);
     try {
@@ -517,6 +530,7 @@ export async function createSiteScene(canvas: DrawableCanvas, reader: () => Site
     const group=new THREE.Group(),a=new THREE.Mesh(geometry,front),b=new THREE.Mesh(geometry,back);a.castShadow=a.receiveShadow=true;b.castShadow=true;b.receiveShadow=warmSun;b.position.z=-.001;group.add(a,b);photographs.add(group);
     const print:Print={pose,mesh:group,geometry,front,back,start:performance.now(),progress:falling?0:1};prints.push(print);place(print,prints.length-1);
     if(falling)document.documentElement.dataset.photoOpening=prints.filter(item=>item.fadeStart===undefined).length>=5?'crowded':'started';
+    if(falling)window.dispatchEvent(new Event('site-photo-started'));
     return print;
   }
   async function ensurePhotos() {
@@ -615,10 +629,10 @@ export async function createSiteScene(canvas: DrawableCanvas, reader: () => Site
   async function activate(section:SiteSection) {
     suspended=false;
     const ticket=++activationGeneration;
-    settle();current=section;canvas.hidden=mobile()&&section!=='photos';updateCamera();
+    activating=true;settle();current=section;canvas.hidden=mobile()&&section!=='photos';updateCamera();
     if(section==='photos'){await resetPhotos();if(ticket!==activationGeneration)return;}
     else if(!mobile()) {
-      await ensurePapers();
+      await prepareReading();
       if(ticket!==activationGeneration||disposed)return;
       for(const surface of surfaces) {
         const host=nativeText?canvas:dom;
@@ -626,7 +640,7 @@ export async function createSiteScene(canvas: DrawableCanvas, reader: () => Site
         if(surface.element.parentElement!==host)host.append(surface.element);
       }
     }
-    renderer.shadowMap.needsUpdate=true;
+    activating=false;renderer.shadowMap.needsUpdate=true;
     resize();requestFrame();
   }
   function resize() {
@@ -655,9 +669,14 @@ export async function createSiteScene(canvas: DrawableCanvas, reader: () => Site
   for(const paper of document.querySelectorAll('.site-paper'))textObserver.observe(paper,{childList:true,characterData:true,subtree:true});
   document.fonts.addEventListener('loadingdone',invalidateText);
   document.addEventListener('selectionchange',invalidateText);
+  const unsubscribeTransitions = siteTransitions.subscribe(state => {
+    textOpacity.value = state.kind === 'text' ? state.opacity : 1;
+    textOffset.value = state.kind === 'text' ? state.offset / 800 : 0;
+    requestFrame();
+  });
   const debugPhotoContacts = new URLSearchParams(location.search).has('photoContacts');
-  return { activate, resetPhotos, suspend(){ suspended=true; ++activationGeneration; settle(); cancelAnimationFrame(raf); framePending=false; canvas.hidden=true; }, refresh:requestFrame, resize,
-    inspect(){const frame=deskLayout(canvas.clientWidth||innerWidth,canvas.clientHeight||innerHeight);return{sceneId,section:current,nativeText,sharedHeight:frame.height,sharedWidth:frame.width,camera:camera.position.toArray(),deskCamera:camera.position.toArray(),deskRenderCamera:camera.position.toArray(),sharedCamera:true,contentHeight:frustumHeight,cameraMoving,cameraFov:camera.fov,paperPositions:surfaces.map(s=>s.mesh.position.toArray()),paperScales:surfaces.map(s=>s.mesh.scale.toArray()),gutterClearance:surfaces.filter(s=>s.cssHeight===1000).map(s=>s.mesh.position.z+Math.min(...Array.from((s.mesh.geometry as THREE.PlaneGeometry).attributes.position.array).filter((_,i)=>i%3===2))-(.003+14*.00044+.0002)),propsVisible:false,deskExposureEV:0,paperExposureEV:0,photoExposureEV:0,deskSize:[1.6,1.2],deskRepeat:desk.repeat.toArray(),deskOffset:desk.offset.toArray(),renders,uploads,prints:prints.length,cursor,sequence,
+  return { activate, prepareReading, resetPhotos, suspend(){ suspended=true; ++activationGeneration; settle(); cancelAnimationFrame(raf); framePending=false; canvas.hidden=true; }, refresh:requestFrame, resize,
+    inspect(){const frame=deskLayout(canvas.clientWidth||innerWidth,canvas.clientHeight||innerHeight);return{sceneId,section:current,nativeText,readingPrepared,sharedHeight:frame.height,sharedWidth:frame.width,camera:camera.position.toArray(),deskCamera:camera.position.toArray(),deskRenderCamera:camera.position.toArray(),sharedCamera:true,contentHeight:frustumHeight,cameraMoving,cameraFov:camera.fov,paperPositions:surfaces.map(s=>s.mesh.position.toArray()),paperScales:surfaces.map(s=>s.mesh.scale.toArray()),gutterClearance:surfaces.filter(s=>s.cssHeight===1000).map(s=>s.mesh.position.z+Math.min(...Array.from((s.mesh.geometry as THREE.PlaneGeometry).attributes.position.array).filter((_,i)=>i%3===2))-(.003+14*.00044+.0002)),propsVisible:false,deskExposureEV:0,paperExposureEV:0,photoExposureEV:0,deskSize:[1.6,1.2],deskRepeat:desk.repeat.toArray(),deskOffset:desk.offset.toArray(),renders,uploads,prints:prints.length,cursor,sequence,
       photoSession,photoOrder:photoSequence?.order??[],photoPoses:prints.map(p=>({...p.pose,opacity:p.front.opacity,progress:p.progress,z:p.mesh.position.z,contacts:p.contacts,maxPenetration:p.maxPenetration,substeps:p.substeps,transparent:p.front.transparent})),
       photoGeometry:debugPhotoContacts?prints.map(p=>({
         vertices:Array.from({length:p.geometry.attributes.position.count},(_,i)=>new THREE.Vector3().fromBufferAttribute(p.geometry.attributes.position,i).applyMatrix4(p.mesh.matrix).toArray()),

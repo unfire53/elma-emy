@@ -232,8 +232,8 @@
     },
     {
       "path": "assets/site/sunlit/desk.webp",
-      "bytes": 260122,
-      "sha256": "602a20277b0738e4f4b6d28fe997735806d3998636d47d382d4fbb8a8b53243f"
+      "bytes": 1394438,
+      "sha256": "f07d64db60899840ab4a3055bd9e1c3c1643fe67259ea18217081bbb3ef208ff"
     },
     {
       "path": "assets/site/sunlit/paper-light.exr",
@@ -257,8 +257,8 @@
     },
     {
       "path": "assets/site/sunlit/provenance.json",
-      "bytes": 2078,
-      "sha256": "ef8e8a080a83286ced07f03359e189f1119408c5c13658df56721962666b01d0"
+      "bytes": 2120,
+      "sha256": "aa1688fa36afacbd145a9d0b0e1a3f1b1232926434262ec1c5f719c09653954e"
     },
     {
       "path": "assets/site/washi-color.webp",

@@ -78,8 +78,17 @@ async function getScene() {
   }).catch(error => { failure=true; console.warn('采用纸面阅读显示。',error); canvas.hidden=true; document.body.dataset.siteRenderer='dom'; return undefined; });
   return scenePromise;
 }
+async function prepareDestination(target: SiteSection | 'about') {
+  if (target !== 'letters' && target !== 'elma') return;
+  // Fetch the reader and build its scene resources concurrently, before fading out.
+  await Promise.all([getReader(), phone() ? undefined : getScene().then(stage => stage?.prepareReading())]);
+}
+function warmDestination(target: SiteSection | 'about') {
+  void prepareDestination(target).catch(() => { /* Navigation retries and reports failures. */ });
+}
 async function navigate(url: URL, push = false) {
   const ticket = ++generation;
+  warmDestination(sectionFrom(url));
   stopPhotoFallback();
   document.documentElement.dataset.siteReady='false';
   document.body.setAttribute('data-site-routing','');
@@ -127,6 +136,8 @@ async function navigate(url: URL, push = false) {
   if(ticket===generation){document.body.removeAttribute('data-site-routing');routeLoading=false;document.documentElement.dataset.siteReady=String(ready);if(ready)status.hidden=true;}
 }
 document.querySelectorAll<HTMLAnchorElement>("[data-site-nav], [data-photo-entry], #about-content footer a").forEach(link => {
+  link.addEventListener('pointerenter', () => warmDestination(sectionFrom(new URL(link.href))), { passive: true });
+  link.addEventListener('focus', () => warmDestination(sectionFrom(new URL(link.href))));
   link.addEventListener('click', event => {
     if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
     event.preventDefault();
@@ -190,3 +201,10 @@ document.addEventListener('visibilitychange',()=>{stopPhotoFallback();if(!docume
 window.addEventListener('pagehide',stopPhotoFallback);
 Object.assign(window,{__site:{inspect:()=>({section,ready:document.documentElement.dataset.siteReady,reader:reader?.inspect(),scene:scene?.inspect(),fallback:failure}),navigate:(path:string)=>navigate(new URL(path,location.href),true)}});
 void navigate(new URL(location.href));
+
+// Warm the likely next section after the first photograph is ready to animate.
+window.addEventListener('site-photo-started', () => {
+  const warm = () => { if (!document.hidden && !routeLoading) warmDestination('letters'); };
+  if ('requestIdleCallback' in window) window.requestIdleCallback(warm, { timeout: 1200 });
+  else setTimeout(warm, 100);
+}, { once: true });

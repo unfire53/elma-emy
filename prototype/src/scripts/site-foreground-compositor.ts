@@ -22,6 +22,17 @@ export class ForegroundCompositor {
   });
   private quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.material);
   constructor() { this.scene.add(this.quad); }
+  async prepare(renderer: THREE.WebGLRenderer, objects: THREE.Object3D[], camera: THREE.Camera, scene: THREE.Scene) {
+    const previousTarget = renderer.getRenderTarget();
+    const programs = objects.map(object => renderer.compileAsync(object, camera, scene));
+    try {
+      // Transitions use an offscreen target with a different output color space.
+      // Prepare that shader variant too, before it is first drawn in a fade.
+      renderer.setRenderTarget(this.target);
+      programs.push(...objects.map(object => renderer.compileAsync(object, camera, scene)));
+    } finally { renderer.setRenderTarget(previousTarget); }
+    await Promise.all(programs);
+  }
   render(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera, state = siteTransitions.snapshot()) {
     if (state.kind === 'text' || !state.active || (state.opacity === 1 && state.offset === 0)) { renderer.render(scene, camera); return; }
     if (state.opacity <= 0) return;

@@ -44,7 +44,7 @@ export class ForegroundTransitions {
     const current = () => ticket === this.generation;
     const reduced = this.reduced();
     try {
-      if (!reduced && !await this.tween(ticket, 0, kind === 'text' ? 180 : kind === 'page' ? 110 : 140, direction, false, kind)) return false;
+      if (!reduced && !await this.tween(ticket, 0, kind === 'text' ? 180 : kind === 'page' ? 110 : 90, direction, false, kind)) return false;
       if (!current()) return false;
       this.publish({ opacity: reduced ? 1 : 0, offset: 0, active: !reduced, kind });
       await change();
@@ -53,7 +53,7 @@ export class ForegroundTransitions {
         // DOM paint records and native HTML textures need a painted frame after swapping text.
         await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
         if (!current()) return false;
-        if (!await this.tween(ticket, 1, kind === 'text' ? 200 : kind === 'page' ? 190 : 230, direction, true, kind)) return false;
+        if (!await this.tween(ticket, 1, kind === 'text' ? 200 : kind === 'page' ? 190 : 140, direction, true, kind)) return false;
       }
       return true;
     } finally {

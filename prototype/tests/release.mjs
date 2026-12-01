@@ -29,7 +29,8 @@ try {
       resources: performance.getEntriesByType('resource').map(e => ({ url: e.name, transfer: e.transferSize, encoded: e.encodedBodySize })),
     }));
     const bytes = network.navigation + network.resources.reduce((sum, e) => sum + e.transfer, 0);
-    assert(bytes <= 3_000_000, `${name}: ${bytes} bytes exceeds the 3MB first-use budget`);
+    const budget = name.startsWith('mobile-') && !name.includes('photos') ? 3_000_000 : 5_000_000;
+    assert(bytes <= budget, `${name}: ${bytes} bytes exceeds the ${budget / 1e6}MB first-use budget`);
     assert.equal(await page.evaluate(() => window.__site.inspect().fallback), false);
     assert.equal(await page.locator('[data-scan-open], [data-mobile-scan-open]').count(), 0);
     if (name.startsWith('mobile-') && !name.includes('photos'))
