@@ -76,7 +76,12 @@ export async function createSiteScene(canvas: DrawableCanvas, reader: () => Site
   const warmSun = light !== 'soft', sunlit = light === 'sunlit';
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   const foregroundCompositor = new ForegroundCompositor();
-  const unsubscribeTransitions = siteTransitions.subscribe(() => requestFrame());
+  const textOpacity = { value: 1 };
+  const paperBackground = { value: new THREE.Color('#faf8f1') };
+  const unsubscribeTransitions = siteTransitions.subscribe(state => {
+    textOpacity.value = state.kind === 'text' ? state.opacity : 1;
+    requestFrame();
+  });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.NoToneMapping;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = sunlit ? THREE.BasicShadowMap : THREE.PCFShadowMap;
@@ -170,6 +175,11 @@ export async function createSiteScene(canvas: DrawableCanvas, reader: () => Site
   let photoSession = '', nextDropDelay = 0;
   function applyDisplay(material: THREE.MeshStandardMaterial, kind: 'paper' | 'photo' | 'back' | 'cloth' | 'edge', external = false, color?: THREE.Texture, gutter = false) {
     material.onBeforeCompile = shader => {
+      if (kind === 'paper' && external) {
+        shader.uniforms.siteTextOpacity = textOpacity;
+        shader.uniforms.sitePaperBackground = paperBackground;
+        shader.fragmentShader = 'uniform float siteTextOpacity; uniform vec3 sitePaperBackground;\n' + shader.fragmentShader;
+      }
       shader.uniforms.siteDisplay = { value: display }; shader.uniforms.siteIllumination = { value: illumination };
       if (color) shader.uniforms.siteFiber = { value: color };
       shader.uniforms.siteSunDirection = { value: sunDirection };
@@ -183,6 +193,9 @@ export async function createSiteScene(canvas: DrawableCanvas, reader: () => Site
       );
       if (sunlit && (kind === 'photo' || kind === 'back')) shader.fragmentShader = photoSoftShadows(shader.fragmentShader, innerWidth <= 760);
       if (external) shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', '#ifdef USE_MAP\ndiffuseColor *= sRGBTransferEOTF(texture2D(map, vMapUv));\n#endif');
+      if (kind === 'paper' && external) shader.fragmentShader = shader.fragmentShader.replace(
+        'diffuseColor *= sRGBTransferEOTF(texture2D(map, vMapUv));',
+        'diffuseColor *= vec4(mix(sitePaperBackground, sRGBTransferEOTF(texture2D(map, vMapUv)).rgb, siteTextOpacity), texture2D(map, vMapUv).a);');
       if (sunlit && (kind === 'photo' || kind === 'back')) {
         shader.uniforms.sitePhotoSun = photoSun;
         shader.fragmentShader = 'uniform sampler2D sitePhotoSun;\n' + shader.fragmentShader;

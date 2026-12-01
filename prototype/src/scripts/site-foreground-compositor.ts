@@ -23,7 +23,7 @@ export class ForegroundCompositor {
   private quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.material);
   constructor() { this.scene.add(this.quad); }
   render(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera, state = siteTransitions.snapshot()) {
-    if (!state.active || (state.opacity === 1 && state.offset === 0)) { renderer.render(scene, camera); return; }
+    if (state.kind === 'text' || !state.active || (state.opacity === 1 && state.offset === 0)) { renderer.render(scene, camera); return; }
     if (state.opacity <= 0) return;
     renderer.getDrawingBufferSize(this.size);
     if (this.target.width !== this.size.x || this.target.height !== this.size.y) this.target.setSize(this.size.x, this.size.y);

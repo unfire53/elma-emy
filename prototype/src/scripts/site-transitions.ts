@@ -1,4 +1,4 @@
-export type ForegroundTransition = Readonly<{ opacity: number; offset: number; active: boolean; kind: 'route' | 'page' }>;
+export type ForegroundTransition = Readonly<{ opacity: number; offset: number; active: boolean; kind: 'route' | 'page' | 'text' }>;
 type Kind = ForegroundTransition['kind'];
 
 /** One interruptible timeline for both navigation and desktop page changes. */
@@ -14,14 +14,16 @@ export class ForegroundTransitions {
   private publish(value: ForegroundTransition) {
     this.value = value;
     document.body.toggleAttribute('data-site-transitioning', value.active);
-    document.documentElement.style.setProperty('--site-transition-opacity', String(value.opacity));
+    document.body.dataset.siteTransitionKind = value.kind;
+    document.documentElement.style.setProperty('--site-text-opacity', String(value.kind === 'text' ? value.opacity : 1));
+    document.documentElement.style.setProperty('--site-transition-opacity', String(value.kind === 'text' ? 1 : value.opacity));
     document.documentElement.style.setProperty('--site-transition-offset', `${value.offset}px`);
     for (const listener of this.listeners) listener(value);
   }
   private reduced() { return document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches; }
   private async tween(ticket: number, target: number, duration: number, direction: number, incoming: boolean, kind: Kind) {
     const start = this.value.opacity, fromOffset = this.value.offset, began = performance.now();
-    const distance = kind === 'page' ? 12 : 8;
+    const distance = kind === 'text' ? 0 : kind === 'page' ? 12 : 8;
     return new Promise<boolean>(resolve => {
       const tick = () => {
         if (ticket !== this.generation) { resolve(false); return; }
@@ -41,7 +43,7 @@ export class ForegroundTransitions {
     const current = () => ticket === this.generation;
     const reduced = this.reduced();
     try {
-      if (!reduced && !await this.tween(ticket, 0, kind === 'page' ? 110 : 140, direction, false, kind)) return false;
+      if (!reduced && !await this.tween(ticket, 0, kind === 'text' ? 100 : kind === 'page' ? 110 : 140, direction, false, kind)) return false;
       if (!current()) return false;
       this.publish({ opacity: reduced ? 1 : 0, offset: 0, active: !reduced, kind });
       await change();
@@ -50,7 +52,7 @@ export class ForegroundTransitions {
         // DOM paint records and native HTML textures need a painted frame after swapping text.
         await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
         if (!current()) return false;
-        if (!await this.tween(ticket, 1, kind === 'page' ? 190 : 230, direction, true, kind)) return false;
+        if (!await this.tween(ticket, 1, kind === 'text' ? 150 : kind === 'page' ? 190 : 230, direction, true, kind)) return false;
       }
       return true;
     } finally {

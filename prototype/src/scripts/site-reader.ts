@@ -271,6 +271,7 @@ export function createSiteReader(catalog: ReadingCatalog, changed: (writeAddress
   }
   function turnNow(direction: number) {
     if (!active) return; persist();
+    const previousSide = state.side, previousCameraX = state.cameraX;
     const count = state.mobile ? state.units.length : state.frames.length, at = state.mobile ? state.unit : state.frame;
     if (at + direction < 0 || at + direction >= count) {
       const entries = catalog.entries.filter(e => e.section === state.section), entry = entries[entries.indexOf(state.entry) + direction];
@@ -279,16 +280,20 @@ export function createSiteReader(catalog: ReadingCatalog, changed: (writeAddress
       const oldView = state.view; open(state.section, url, false); state.view = oldView;
       if (direction < 0) { if (state.mobile) state.unit = state.units.length - 1; else state.frame = state.frames.length - 1; }
     } else if (state.mobile) state.unit += direction; else state.frame += direction;
-    state.side = 0; state.cameraX = undefined;
+    state.side = state.section === 'elma' ? previousSide : 0;
+    state.cameraX = state.section === 'elma' ? previousCameraX : undefined;
     // Explicit turns follow reading direction; opening the reader still resumes its anchor.
     render();
     if (state.mobile && direction < 0) container.scrollTop = container.scrollHeight;
     persist(); changed();
   }
   function turn(direction: number) {
-    if (!active || document.body.hasAttribute('data-site-routing')) return;
+    if (!active || document.body.hasAttribute('data-site-routing') || document.body.hasAttribute('data-site-transitioning')) return;
+    const entries = catalog.entries.filter(e => e.section === state.section), index = entries.indexOf(state.entry);
+    const at = state.mobile ? state.unit : state.frame, count = state.mobile ? state.units.length : state.frames.length;
+    if ((direction < 0 && at === 0 && index === 0) || (direction > 0 && at === count - 1 && index === entries.length - 1)) return;
     if (state.mobile) turnNow(direction);
-    else void siteTransitions.run('page', () => turnNow(direction), direction);
+    else void siteTransitions.run(state.section === 'elma' ? 'text' : 'page', () => turnNow(direction), direction);
   }
   function setView(view: 'overview' | 'reading', side = 0, pointer?: { x: number; y: number }) {
     if (!active || state.mobile || document.body.hasAttribute('data-site-routing')) return;

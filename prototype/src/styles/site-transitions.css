@@ -22,3 +22,6 @@ html { view-transition-name:none; }
 #about-content { opacity:var(--site-transition-opacity,1); translate:var(--site-transition-offset,0px) 0; }
 body[data-site-section='about'] { overflow:auto; }
 body[data-site-section='about'] .site-dom, body[data-site-section='about'] .site-controls, body[data-site-section='about'] .site-reader-tools { display:none; }
+
+/* A diary page change fades print only; paper, covers and shadows remain fixed. */
+body[data-site-transition-kind='text'] .site-dom .site-paper > * { opacity:var(--site-text-opacity,1); }
