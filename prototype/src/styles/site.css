@@ -155,3 +155,13 @@ body[data-site-section='photos'] .site-dom { visibility:hidden; }
 /* Keep the emblem quiet so the photographs remain the focal point. */
 .site-photo-logo { width:min(27vw,347px,38dvh); top:37%; opacity:.85; }
 @media(max-width:760px) { .site-photo-logo { width:min(47vw,40dvh); top:36%; } }
+
+/* Reveal the emblem together with the first ready photograph, once per load. */
+.site-photo-logo { opacity:0; transition:opacity 1.2s ease; }
+html[data-photo-opening='started'] .site-photo-logo { opacity:.85; }
+@media(prefers-reduced-motion:reduce) { .site-photo-logo { transition:none; } }
+
+/* Bright white emblem, slightly larger during the sparse opening. */
+.site-photo-logo { width:min(30vw,385px,42dvh); }
+html[data-photo-opening='started'] .site-photo-logo { opacity:1; }
+@media(max-width:760px) { .site-photo-logo { width:min(52vw,44dvh); } }

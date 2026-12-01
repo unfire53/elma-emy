@@ -34,7 +34,7 @@ export function createPhotoSequence(photoCount: number, slotCount: number, clips
       }
       return { photo: photoBag[photoCursor++], slot: slot(), clip: clip(), turn: (random() - .5) * .09 };
     },
-    delay(first = false) { return Math.round(first ? 450 + random() * 500 : 5800 + random() * 3000); },
+    delay(first = false) { return first ? 0 : Math.round(5800 + random() * 3000); },
   };
 }
 

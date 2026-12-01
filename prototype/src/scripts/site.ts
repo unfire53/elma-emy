@@ -156,7 +156,7 @@ async function startPhotoFallback(reset = true){
   const host=document.querySelector<HTMLElement>('.site-photo-fallback')!;
   if(!fallbackPhotos.length)fallbackPhotos=await fetch(sitePath('/assets/photos-study/manifest.json')).then(r=>r.json());
   if(ticket!==fallbackGeneration||section!=='photos')return;
-  if(reset||!fallbackSequence){host.replaceChildren();fallbackSequence=createPhotoSequence(fallbackPhotos.length,phone()?10:16,[0,1,2,4,5,6,7,8]);}
+  if(reset||!fallbackSequence){host.replaceChildren();delete document.documentElement.dataset.photoOpening;fallbackSequence=createPhotoSequence(fallbackPhotos.length,phone()?10:16,[0,1,2,4,5,6,7,8]);}
   const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
   const drop=async()=>{
     if(ticket!==fallbackGeneration||section!=='photos'||document.hidden)return;
@@ -166,6 +166,7 @@ async function startPhotoFallback(reset = true){
     try { await image.decode(); } catch { /* Continue the sequence if an image fails. */ }
     if(ticket!==fallbackGeneration||section!=='photos'||document.hidden)return;
     host.append(image);
+    document.documentElement.dataset.photoOpening=host.querySelectorAll('img:not([data-retiring])').length>=5?'crowded':'started';
     image.animate(reduced?[{opacity:0},{opacity:1}]:[{opacity:0,translate:'0 -45px'},{opacity:1,translate:'0 0'}],{duration:reduced?0:900,easing:'ease-out'});
     const active=[...host.querySelectorAll<HTMLImageElement>('img:not([data-retiring])')];
     for(const old of active.slice(0,Math.max(0,active.length-(phone()?10:16)))){

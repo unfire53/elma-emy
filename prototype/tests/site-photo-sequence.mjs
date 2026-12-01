@@ -24,11 +24,11 @@ test('landing positions and fall clips have independent shuffled cycles', () => 
  for(let start=0;start<32;start+=8)assert.deepEqual(poses.slice(start,start+8).map(p=>p.clip).sort((a,b)=>a-b),clips);
  assert.notDeepEqual(poses.slice(0,8).map(p=>p.clip),poses.slice(8,16).map(p=>p.clip));
 });
-test('sessions have different orders and varied but bounded timing', () => {
+test('sessions start immediately with different orders and bounded later timing', () => {
  const sequences=Array.from({length:10},(_,seed)=>createPhotoSequence(21,10,clips,random(seed+1)));
  assert.equal(new Set(sequences.map(s=>JSON.stringify(s.order))).size,10);
  for(const sequence of sequences) {
-  const first=sequence.delay(true);assert.ok(first>=450&&first<=950);
+  const first=sequence.delay(true);assert.equal(first,0);
   const delays=Array.from({length:20},()=>sequence.delay());
   assert.ok(delays.every(delay=>delay>=5800&&delay<=8800));assert.ok(new Set(delays).size>1);
  }
