@@ -1,0 +1,31 @@
+# Source assets stay local; the prototype tracks only its small derived assets.
+/.research/
+/models/
+/materials/
+/previews/
+/sources/
+/web/*.glb
+**/node_modules/
+**/.astro/
+**/dist/
+**/.tools/
+**/__pycache__/
+**/.venv/
+**/test-results/
+**/.sites-runtime/
+.env
+.env.*
+!.env.example
+*.log
+*.tar.gz
+/renders/
+**/dist-site/
+
+# Full local research and Blender workspaces stay on the workstation.
+/content-research/
+/docs/
+/scenes/
+/web/
+
+# Blender comparison renders are local-only.
+/scenes/*/renders/

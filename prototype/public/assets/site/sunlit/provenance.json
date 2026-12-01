@@ -1,0 +1,72 @@
+{
+  "source": "scenes/site-lighting-sunlit/photos.blend",
+  "sha256": "05d3adaa083daac1f230c8e2fde308486a39714b863568c62f1ac19b6db31568",
+  "lightingRig": "sunlit-corner-v2",
+  "bounds": {
+    "width": 1.6,
+    "height": 1.2,
+    "center": [
+      0,
+      0
+    ]
+  },
+  "look": {
+    "transform": "AgX",
+    "look": "AgX - Medium High Contrast",
+    "exposure": 0.15000000596046448
+  },
+  "corner": {
+    "image_width": 0.17,
+    "image_height": 0.28,
+    "opacity": 0.65
+  },
+  "lights": [
+    {
+      "name": "Window return | shared across the still life",
+      "power": 0.41999998688697815,
+      "enabled": false,
+      "color": [
+        0.9100000262260437,
+        0.949999988079071,
+        1
+      ]
+    },
+    {
+      "name": "Pendant | 68 cm above tabletop",
+      "power": 4.5,
+      "enabled": false,
+      "color": [
+        1,
+        0.7799999713897705,
+        0.5899999737739563
+      ]
+    },
+    {
+      "name": "Sun | warm oblique daylight",
+      "power": 6.400000095367432,
+      "enabled": true,
+      "color": [
+        1,
+        0.8999999761581421,
+        0.7599999904632568
+      ]
+    },
+    {
+      "name": "Window | broad cool sky opening",
+      "power": 9,
+      "enabled": true,
+      "color": [
+        0.8600000143051147,
+        0.8999999761581421,
+        1
+      ]
+    }
+  ],
+  "notes": "Approved photos corner is shared across sections to keep the desk fixed. Same AgX display look as the shared display-lut.png. No window bars or side blind.",
+  "webFiles": [
+    {
+      "name": "desk.webp",
+      "bytes": 1394438
+    }
+  ]
+}

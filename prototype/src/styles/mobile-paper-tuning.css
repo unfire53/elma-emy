@@ -1,0 +1,16 @@
+body[data-mobile-paper-tuning], body[data-mobile-paper-tuning] .mobile-page {
+  background-image:var(--tuned-paper-grain,url('/assets/study/mobile-washi-mid3/grain.webp'));
+  background-size:var(--tuned-paper-width,617.142857px) var(--tuned-paper-height,795.912199px);
+}
+.mobile-header-actions { display:flex; align-items:center; }
+.mobile-paper-tuning-panel { position:fixed; z-index:8; left:12px; right:12px; bottom:calc(var(--bottom) + 10px); padding:12px 16px 14px; color:#353e47; background:#f7f6f1f7; border:1px solid #c9cac2; border-radius:6px; box-shadow:0 4px 24px #30383324; }
+.mobile-paper-tuning-panel[hidden] { display:none; }
+.mobile-paper-tuning-panel > header { display:flex; justify-content:space-between; align-items:center; }
+.mobile-paper-tuning-panel h2 { font:16px/1.5 'SimSun',serif; margin:0; }
+.mobile-paper-tuning-panel header button { font-size:12px; min-height:36px; padding:4px 0 4px 16px; }
+.paper-tuning-presets { display:flex; gap:6px; margin:5px 0 12px; }
+.paper-tuning-presets button { flex:1; min-height:36px; padding:6px; font-size:12px; border:1px solid #c0c6c7; border-radius:3px; }
+.paper-tuning-presets button[aria-pressed=true] { background:#526e9f; border-color:#526e9f; color:white; }
+.mobile-paper-tuning-panel label { display:flex; flex-wrap:wrap; justify-content:space-between; font-size:12px; margin-top:9px; }
+.mobile-paper-tuning-panel input { flex-basis:100%; width:100%; height:30px; margin:4px 0 0; accent-color:#526e9f; cursor:pointer; }
+.mobile-paper-tuning-panel p { margin:6px 0 0; font-size:10px; color:#656c6c; }

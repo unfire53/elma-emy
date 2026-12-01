@@ -1,0 +1,114 @@
+---
+import { readings, type Section } from '../data/readings';
+import '../styles/reader.css';
+interface Props { section: Section }
+const { section } = Astro.props;
+const publicRelease = import.meta.env.PUBLIC_RELEASE === 'true';
+const reading = readings[section];
+const spreads = section === 'elma'
+  ? [reading.pages.slice(0, 2), reading.pages.slice(2, 4)]
+  : reading.pages.map(page => [page]);
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#79563d" />
+    <meta name="description" content="音辞与 Elma 阅读交互原型：真实纸面上的可选择文字、电脑近读与手机翻页。" />
+    <title>{reading.title} · 纸上的阅读</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect x='10' y='5' width='28' height='38' fill='%23f5f4f0'/%3E%3Cpath d='M16 16h16M16 23h16M16 30h10' stroke='%2350698c' stroke-width='2'/%3E%3C/svg%3E" />
+    <link rel="preload" as="image" href="/assets/oak.webp" />
+  </head>
+  <body>
+    <div class="sunlight" aria-hidden="true"></div>
+    <a class="skip-link" href="#reading">跳到正文</a>
+    <div class="reader-app" data-section={section} data-view="reading">
+      <header class="site-header">
+        <span class="prototype-label">阅读试作</span>
+        <nav class="section-nav" aria-label="阅读栏目">
+          <a href="/letters/" aria-current={section === 'letters' ? 'page' : undefined}>音辞</a>
+          <a href="/elma/" aria-current={section === 'elma' ? 'page' : undefined}>Elma</a>
+        </nav>
+        <div class="header-actions">
+          <button class="text-button continue-button" data-continue hidden>继续阅读</button>
+          <button class="text-button" data-open-directory>目录</button>
+          <details class="reading-settings">
+            <summary>阅读设置</summary>
+            <div class="settings-popover">
+              <span>正文字号</span>
+              <div class="font-controls">
+                <button data-font-step="-1" aria-label="减小字号">A−</button>
+                <output data-font-label>20</output>
+                <button data-font-step="1" aria-label="增大字号">A＋</button>
+              </div>
+              <button class="settings-reset" data-reset-settings>恢复默认</button>
+            </div>
+          </details>
+        </div>
+      </header>
+
+      <main id="reading" class="reader-stage" aria-label={`${reading.title}正文`}>
+        <div class="page-rail" tabindex="-1" aria-label={section === 'elma' ? '日记纸页' : '信纸纸页'}>
+          {spreads.map((spread, spreadIndex) => (
+            <section class="folio-spread" data-spread={spreadIndex} aria-label={section === 'elma' ? `第 ${spreadIndex + 1} 跨页` : `信纸第 ${spreadIndex + 1} 页`}>
+              {spread.map(page => {
+                const index = reading.pages.indexOf(page);
+                return (
+                  <div class="paper-slot" data-index={index}>
+                    <article class:list={['paper', { 'quiet-page': page.quiet }]} data-page={page.id} data-side={page.side} aria-label={`${reading.title}第 ${index + 1} 页`}>
+                      <div class="paper-heading">
+                        <span class="material-label">{section === 'letters' ? '一封来信' : 'Elma'}</span>
+                        {!publicRelease && <button class="source-link" data-open-scan>查看原貌</button>}
+                      </div>
+                      {page.title && <h1>{page.title}</h1>}
+                      {page.date && <p class="page-date">{page.date}</p>}
+                      <div class="paper-copy">
+                        {page.paragraphs.map(paragraph => <p id={paragraph.id} data-block>{paragraph.text}</p>)}
+                      </div>
+                      {section === 'letters' && index === 0 && <p class="letter-signature">愿你一切安好</p>}
+                      <footer class="paper-footer">
+                        <span>交互示例 · 非原文译文</span>
+                        <span class="paper-number">{String(index + 1).padStart(2, '0')}</span>
+                      </footer>
+                    </article>
+                  </div>
+                );
+              })}
+            </section>
+          ))}
+        </div>
+      </main>
+
+      <div class="reading-hint" aria-hidden="true">
+        <span data-view-hint>上下阅读，左右翻页</span>
+      </div>
+      <nav class="page-controls" aria-label="纸页导航">
+        <button class="page-control" data-previous>上一页</button>
+        <output class="page-counter" data-page-counter aria-live="polite" aria-atomic="true">第 1 页</output>
+        <button class="page-control" data-next>下一页</button>
+        <span class="control-separator" aria-hidden="true"></span>
+        <button class="view-control" data-toggle-view>放大阅读</button>
+      </nav>
+      <span class="reading-progress" data-progress aria-hidden="true"></span>
+    </div>
+
+    <dialog class="directory-dialog" aria-labelledby="directory-title">
+      <header class="dialog-heading"><h2 id="directory-title">{reading.title} · 纸页</h2><button class="text-button" data-close-directory>关闭</button></header>
+      <p class="dialog-description">{reading.subtitle}</p>
+      <ol class="directory-list">
+        {reading.pages.map((page, index) => <li><button data-go-page={index}><span>{page.title || page.date || '留白的一页'}</span><span>第 {index + 1} 页</span></button></li>)}
+      </ol>
+      <p class="directory-note">本原型使用示例文案，体验纸面阅读、放大与翻页。</p>
+    </dialog>
+
+    {!publicRelease && <dialog class="scan-dialog" aria-labelledby="scan-title">
+      <header class="dialog-heading"><h2 id="scan-title">{reading.title} · 原件参考</h2><div><button class="text-button scan-zoom" data-scan-zoom>放大原图</button><button class="text-button" data-close-scan>返回正文</button></div></header>
+      <p class="scan-note">原件用于对照纸面外观；原型正文为独立示例文案。</p>
+      <div class="scan-image-container"><img data-src={reading.reference} alt={section === 'elma' ? '原件参考：摊开的日记，左页密字，右页大面积留白。' : '原件参考：木桌上的完整信纸与蓝灰色笔迹。'} width="3000" height="2250" /></div>
+    </dialog>}
+    <script>
+      import '../scripts/reader';
+    </script>
+  </body>
+</html>

@@ -1,0 +1,6 @@
+import {chromium} from 'playwright';import {mkdir,writeFile} from 'node:fs/promises';import sharp from 'sharp';
+const out=process.env.PHOTO_CAPTURE_OUTPUT || 'test-results/photos-study/color-flash-after';await mkdir(out,{recursive:true});const b=await chromium.launch({headless:true,channel:'msedge'});
+try{const p=await b.newPage({viewport:{width:1280,height:850}});await p.clock.install();await p.goto('http://127.0.0.1:4323/photos-study/?motion=classic');await p.waitForFunction(()=>window.__photoStudy?.inspect().ready);await p.clock.pauseAt(await p.evaluate(()=>Date.now()+30));
+await p.locator('#drop-interval').fill('20');await p.clock.runFor(20100);await p.locator('#drop-interval').fill('8');await p.clock.runFor(7400);
+const states=[],tiles=[];for(let i=0;i<45;i++){const buf=await p.screenshot({path:out+'/frame-'+String(i).padStart(2,'0')+'.png'});const s=await p.evaluate(()=>window.__photoStudy.inspect());states.push(s);if(i%5===0)tiles.push({input:await sharp(buf).resize(320,213,{fit:'fill'}).png().toBuffer(),left:(i/5%3)*320,top:Math.floor(i/5/3)*213});await p.clock.runFor(25);}
+await sharp({create:{width:960,height:639,channels:3,background:'#fff'}}).composite(tiles).jpeg().toFile(out+'/sequence.jpg');await writeFile(out+'/states.json',JSON.stringify(states));console.log('Captured transition');}finally{await b.close();}

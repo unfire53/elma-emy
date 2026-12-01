@@ -1,0 +1,12 @@
+@font-face {
+  font-family: 'Letter Kaiti';
+  src: local('STKaiti'), local('华文楷体');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+:root {
+  --letter-font: 'Letter Kaiti', 'Kaiti SC', 'KaiTi', serif;
+  --letter-ink: #526e9f;
+  --letter-paper: #faf8f1;
+}

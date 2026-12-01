@@ -1,0 +1,9 @@
+---
+import Site from './Site.astro';
+import '../styles/ui-study.css';
+interface Props { section?: 'photos' | 'letters' | 'elma' }
+const { section = 'photos' } = Astro.props;
+---
+<Site section={section} study>
+  <Fragment slot="enhancement"><script>import '../scripts/ui-study';</script></Fragment>
+</Site>

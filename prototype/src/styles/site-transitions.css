@@ -1,0 +1,24 @@
+/* In-document transitions animate the foreground alone; headers and desk stay fixed. */
+body[data-site-transitioning] .site-dom,
+body[data-site-transitioning] #site-canvas { pointer-events:none; }
+body[data-site-transitioning] .site-dom { opacity:var(--site-transition-opacity,1); translate:var(--site-transition-offset,0px) 0; }
+.site-photo-fallback { opacity:var(--site-transition-opacity,1); translate:var(--site-transition-offset,0px) 0; }
+/* Native cross-document transitions cover About, without sliding the whole viewport. */
+@view-transition { navigation:auto; }
+html { view-transition-name:none; }
+.site-header { view-transition-name:site-navigation; }
+#about-content { view-transition-name:site-about; }
+::view-transition-group(site-navigation) { animation:none; }
+::view-transition-old(site-navigation), ::view-transition-new(site-navigation) { animation:none; mix-blend-mode:normal; }
+::view-transition-old(site-about) { animation:site-about-out 160ms ease-in both; }
+::view-transition-new(site-about) { animation:site-about-in 260ms ease-out both; }
+@keyframes site-about-out { to { opacity:0; translate:0 6px; } }
+@keyframes site-about-in { from { opacity:0; translate:0 10px; } }
+@media(prefers-reduced-motion:reduce) {
+  @view-transition { navigation:none; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation:none !important; }
+}
+
+#about-content { opacity:var(--site-transition-opacity,1); translate:var(--site-transition-offset,0px) 0; }
+body[data-site-section='about'] { overflow:auto; }
+body[data-site-section='about'] .site-dom, body[data-site-section='about'] .site-controls, body[data-site-section='about'] .site-reader-tools { display:none; }

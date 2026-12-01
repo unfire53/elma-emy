@@ -1,0 +1,66 @@
+{
+  "version": 3,
+  "generator": "APW directional glide and tumble + weak cross-flow + four-corner contact, evaluated in Blender",
+  "fps": 60,
+  "referenceWidth": 0.21,
+  "segments": [
+    12,
+    8
+  ],
+  "vertexCount": 117,
+  "stride": 358,
+  "clips": [
+    {
+      "name": "sideways",
+      "parameters": {},
+      "duration": 3.933333333333333,
+      "frames": 237,
+      "offset": 0,
+      "contactTime": 3.4408333333333334,
+      "initialHeight": 11.903901246231793
+    },
+    {
+      "name": "front-back",
+      "parameters": {
+        "axis": 1.5707963267948966
+      },
+      "duration": 4.95,
+      "frames": 298,
+      "offset": 84846,
+      "contactTime": 4.4350000000000005,
+      "initialHeight": 11.903842516248753
+    },
+    {
+      "name": "diagonal",
+      "parameters": {
+        "axis": 0.7853981633974483
+      },
+      "duration": 4.45,
+      "frames": 268,
+      "offset": 191530,
+      "contactTime": 3.8208333333333337,
+      "initialHeight": 11.903901536111679
+    },
+    {
+      "name": "flip",
+      "parameters": {
+        "axis": 1.5707963267948966,
+        "inertia": 1.5,
+        "mu1": 0.3,
+        "mu2": 0.3
+      },
+      "duration": 4.6,
+      "frames": 277,
+      "offset": 287474,
+      "contactTime": 3.931666666666667,
+      "initialHeight": 11.903856313811561
+    }
+  ],
+  "model": {
+    "mu1": 0.75,
+    "mu2": 0.45,
+    "velocityScale": 1.0644505624969156,
+    "gravity": 9.81,
+    "limitations": "Reduced aerodynamic model, not full CFD or measured photographic stock. Fixed preset landing positions. Flat table contact; no inter-photo collisions."
+  }
+}

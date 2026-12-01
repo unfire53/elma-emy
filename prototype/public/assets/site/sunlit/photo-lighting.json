@@ -1,0 +1,26 @@
+{
+  "source": "scenes/site-lighting-sunlit/photos.blend",
+  "sha256": "05d3adaa083daac1f230c8e2fde308486a39714b863568c62f1ac19b6db31568",
+  "probePosition": [
+    0.045,
+    0,
+    0.12
+  ],
+  "sunDirection": [
+    -0.6762094497680664,
+    0.3606449067592621,
+    0.6423986554145813
+  ],
+  "sunColor": [
+    1.0,
+    0.8999999761581421,
+    0.7599999904632568
+  ],
+  "sunEnergy": 6.400000095367432,
+  "sunAngle": 0.09000000357627869,
+  "enabledLights": [
+    "Sun | warm oblique daylight",
+    "Window | broad cool sky opening"
+  ],
+  "notes": "Linear room reflection and isolated direct sunlight; original scene is not saved. The existing paper-light.exr supplies total illumination. One local probe approximates reflections throughout the photo spread."
+}

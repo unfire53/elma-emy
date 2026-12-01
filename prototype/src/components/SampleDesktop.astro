@@ -1,0 +1,36 @@
+---
+import '../styles/paper-study.css';
+import '../styles/elma-study.css';
+import '../styles/reading-samples.css';
+import { sampleCollection, type SampleSection } from '../data/reading-samples';
+import SampleMenu from './SampleMenu.astro';
+interface Props { section: SampleSection }
+const { section } = Astro.props;
+const diary = section === 'elma';
+const collection = { entries: sampleCollection.entries.filter(e => e.section === section), originals: sampleCollection.originals.filter(p => p.section === section) };
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" /><title>{diary ? 'Elma' : '音辞'} · 正式文本样本</title><link rel="icon" href="data:," /></head>
+  <body data-reading-samples={section}>
+    <header class="study-header"><a href="/reading-samples/" class="study-back">{diary ? 'Elma' : '音辞'} <span>／ 正式文本样本</span></a><div class="sample-header-actions"><button data-sample-menu-open>目录 · 语言</button><button data-sample-scan-open>原件</button><button data-study-light aria-pressed="true">日光 ◌</button></div></header>
+    <main aria-label={diary ? '三维日记阅读' : '三维信纸阅读'}>
+      <canvas id="paper-scene" content="drawable" aria-label={diary ? '木桌上的日记' : '木桌上的信纸'}>
+        {diary ? [0, 1].map(index => <article id={`diary-study-${index}`} class="diary-study-page sample-diary" data-diary-page={index} drawable>
+          <header class="diary-page-heading"><span data-sample-heading></span><span data-sample-page-number></span></header>
+          <div class="diary-copy" data-sample-copy></div><footer class="diary-page-footer" data-sample-paper-footer></footer>
+        </article>) : <article id="study-letter" class="sample-letter" drawable>
+          <div class="study-letter-heading"><span>音 辞</span><span data-sample-heading></span></div>
+          <div class="study-letter-copy" data-sample-copy></div><footer class="study-letter-footer" data-sample-paper-footer></footer>
+        </article>}
+      </canvas>
+      <div class="study-scroll" aria-hidden="true"></div><p class="study-status" role="status">正在铺开纸页…</p>
+    </main>
+    <footer class="study-controls">
+      <div class="sample-turning"><div><button data-sample-prev aria-label="上一阅读页">‹</button><output data-sample-counter aria-live="polite"></output><button data-sample-next aria-label="下一阅读页">›</button></div><p data-study-hint>{diary ? '单击某页近看 · 按住左键拖动选字' : '单击近看 · 按住左键拖动选字'}</p></div>
+      {diary ? <div class="diary-actions"><button data-diary-side="0">近看左页</button><button data-diary-side="1">近看右页</button><button data-diary-overview hidden>返回双页 ↙</button></div> : <div><button data-study-view>近看信纸 ↗</button></div>}
+    </footer>
+    <SampleMenu />
+    <script id="sample-content" type="application/json" is:inline set:html={JSON.stringify(collection).replaceAll('<', '\u003c')}></script>
+  </body>
+</html>
