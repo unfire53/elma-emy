@@ -1,0 +1,19 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { selectPhotoShadows } from '../src/scripts/photo-shadow-selection.ts';
+
+const sheet = (x, z) => ({ left:x, right:x+.2, bottom:0, top:.15, minZ:z, maxZ:z+.0001 });
+test('isolated and separated sheets need no live shadow pass', () => {
+  for (const footprints of [[sheet(0,0)], [sheet(0,0),sheet(.3,.01)], [undefined,sheet(0,0)]]) {
+    const selected=selectPhotoShadows(footprints);
+    assert.equal(selected.casters.size,0);assert.equal(selected.receivers.size,0);
+  }
+});
+test('sunlight-aligned overlap selects the upper caster and lower receiver', () => {
+  const selected=selectPhotoShadows([sheet(0,0),sheet(.05,.01)]);
+  assert.deepEqual([...selected.casters],[1]);assert.deepEqual([...selected.receivers],[0]);
+});
+test('grazing contacts and retired footprints do not keep a live shadow pass', () => {
+  assert.equal(selectPhotoShadows([sheet(0,0),sheet(.1999,.01)]).casters.size,0);
+  assert.equal(selectPhotoShadows([sheet(0,0),undefined]).casters.size,0);
+});

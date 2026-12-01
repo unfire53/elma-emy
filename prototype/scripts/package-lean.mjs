@@ -14,6 +14,7 @@ async function copy(path) {
   await cp(join(input, path), target, { recursive: true });
 }
 for (const path of ['index.html', 'site', 'api/reading', 'assets']) await copy(path);
+// Photo motion and HDR assets remain required by the hybrid photo scene.
 // Follow every production chunk, including dynamic imports.
 const bundles = new Set();
 async function visit(path) {

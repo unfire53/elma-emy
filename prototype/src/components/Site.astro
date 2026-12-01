@@ -5,7 +5,6 @@ import SiteAbout from './SiteAbout.astro';
 interface Props { section?: 'photos' | 'letters' | 'elma' | 'about'; study?: boolean }
 const { section = 'photos', study = false } = Astro.props;
 const base = sitePath(study ? '/ui-study' : '/site');
-// This checkout is the public-only site; originals remain in the full project.
 const publicRelease = true;
 ---
 <!doctype html>
@@ -18,20 +17,20 @@ const publicRelease = true;
     <title>照片 · 音辞与 Elma</title>
     <link rel="icon" href="data:," />
   </head>
-  <body data-site-section={section} data-site-base={base} data-ui-study={study || undefined}>
+  <body data-site-light="sunlit" data-site-section={section} data-site-base={base} data-ui-study={study || undefined}>
     <a class="site-skip" href="#site-tools">跳到阅读操作</a>
     <main id="site-stage" aria-label="窗边的木桌">
       <canvas id="site-canvas" content="drawable" aria-label="木桌与阅读纸页">
-        <article id="site-letter" class="site-paper site-letter" data-section="letters" drawable>
+        <article hidden id="site-letter" class="site-paper site-letter" data-section="letters" drawable>
           <header class="site-paper-heading"><span data-paper-section>音 辞</span><span data-paper-title></span></header>
           <div class="site-copy" data-sample-copy></div><footer class="site-paper-footer"></footer>
         </article>
-        {[0, 1].map(side => <article id={`site-diary-${side}`} class="site-paper site-diary" data-section="elma" data-side={side} drawable>
+        {[0, 1].map(side => <article hidden id={`site-diary-${side}`} class="site-paper site-diary" data-section="elma" data-side={side} drawable>
           <header class="site-paper-heading"><span data-paper-title></span><span data-paper-number></span></header>
           <div class="site-copy" data-sample-copy></div><footer class="site-paper-footer"></footer>
         </article>)}
       </canvas>
-      <div class="site-dom" aria-label="阅读正文"></div>
+      <div class="site-dom" aria-label="阅读正文"><div class="site-diary-binding" aria-hidden="true"><i></i></div></div>
       <div class="site-photo-fallback" aria-hidden="true"></div>
       <div class="site-scroll" aria-hidden="true"></div>
     </main>
@@ -60,7 +59,7 @@ const publicRelease = true;
       <div class="site-turning"><button data-prev aria-label="上一阅读页">‹</button><output data-counter aria-live="polite"></output><button data-next aria-label="下一阅读页">›</button></div>
       <div class="site-view-tools"><button data-view>近看信纸 ↗</button><button data-view-right hidden>近看右页 ↗</button></div>
     </footer>
-    <p class="site-status" role="status">正在铺开桌面…</p>
+    <p class="site-status" role="status" hidden={section !== 'photos'}>{section === 'photos' ? '正在铺开桌面…' : ''}</p>
     <dialog class="site-menu" aria-labelledby="site-menu-title">
       {study && <p class="study-menu-kicker">书信与日记</p>}
       <header><h1 id="site-menu-title">阅读目录</h1><button data-dialog-close>关闭</button></header>

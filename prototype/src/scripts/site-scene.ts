@@ -10,6 +10,8 @@ import { deskLayout, paperLayout, READING_OBJECT_SCALE, READING_ORIGIN_X } from 
 import { siteTransitions } from './site-transitions';
 import { ForegroundCompositor } from './site-foreground-compositor';
 import { photoSoftShadows } from './photo-soft-shadows';
+import { createPhotoProjectedShadow } from './photo-projected-shadow';
+import { selectPhotoShadows, type PhotoShadowFootprint } from './photo-shadow-selection';
 import { PhotoSupport, resolvePhotoContacts } from './photo-support';
 
 interface DrawableCanvas extends HTMLCanvasElement { requestPaint(): void; updateElementGeometry(element: Element, options: { canvasTransform: DOMMatrix }): void }
@@ -17,7 +19,7 @@ interface DrawableGL extends WebGL2RenderingContext { texElementSubImage2D(targe
 type Surface = { element: HTMLElement; mesh: THREE.Mesh; raw: WebGLTexture | null; texture: THREE.Texture; width: number; height: number; cssHeight: number };
 type Photo = { id: string; src: string; highSrc?: string; width: number; height: number };
 type Pose = { photo: number; slot: number; clip: number; turn: number };
-type Print = { pose: Pose; mesh: THREE.Group; geometry: THREE.PlaneGeometry; front: THREE.MeshPhysicalMaterial; back: THREE.MeshPhysicalMaterial; start: number; progress: number; fadeStart?: number; contacts?: number; maxPenetration?: number; substeps?: number };
+type Print = { pose: Pose; mesh: THREE.Group; geometry: THREE.PlaneGeometry; front: THREE.MeshPhysicalMaterial; back: THREE.MeshPhysicalMaterial; deskShadow?: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>; shadowFootprint?: PhotoShadowFootprint; start: number; progress: number; settledAt?: number; shadowBlend?: number; fadeStart?: number; contacts?: number; maxPenetration?: number; substeps?: number };
 const desktopPoints = [[-.04,-.02,-.19],[.14,.09,.13],[-.05,-.18,-.08],[.27,-.19,.25],[-.30,-.12,-.29],[.02,.25,.16],[.29,.20,-.23],[-.20,-.28,.11],[.04,-.04,-.24],[.18,-.32,.08],[-.34,.28,.12],[.35,-.02,-.15],[.01,.10,.22],[-.11,-.32,-.13],[.20,.30,-.12],[-.28,.01,.26]];
 const phonePoints = [[-.04,-.02,-.15],[.10,.02,.18],[-.09,-.22,-.12],[.14,.27,-.24],[-.17,-.04,.20],[.13,-.32,.12],[-.13,.29,.10],[.13,-.12,-.18],[-.02,.10,-.28],[.01,-.35,.22]];
 const allowedClips = [0,1,2,4,5,6,7,8];
@@ -74,6 +76,9 @@ vec3 siteAgX(vec3 color) {
 export async function createSiteScene(canvas: DrawableCanvas, reader: () => SiteReader | undefined, light: 'soft' | 'warm' | 'sunlit') {
   // The sunlit rig shares the warm rig's sun direction and paper shading.
   const warmSun = light !== 'soft', sunlit = light === 'sunlit';
+  const requestedShadows = new URLSearchParams(location.search).get('photoShadows');
+  const photoShadows = !sunlit ? 'pcss' : requestedShadows === 'pcss' || requestedShadows === 'pcf-contact' ? requestedShadows : 'projected';
+  const photoShadowFilter = photoShadows === 'pcss' ? 'pcss' : 'pcf';
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   const foregroundCompositor = new ForegroundCompositor();
   const textOpacity = { value: 1 };
@@ -90,18 +95,21 @@ export async function createSiteScene(canvas: DrawableCanvas, reader: () => Site
   scene.background = null;
   const camera = new THREE.PerspectiveCamera(22, 1, .01, 12);
   const loader = new THREE.TextureLoader();
-  const lightingAssets = sitePath('/assets/site/sunlit');
+  const lightingAssets = sitePath(sunlit ? '/assets/site/sunlit' : warmSun ? '/assets/site/warm-sun' : '/assets/site');
   // Lighting is attached to world positions, so it follows the same physical
   // projection as the table and paper when the single camera approaches.
   const deskView = { value: new THREE.Vector4(.045, 0, .82, .82 / 1.5) }, deskPixels = { value: new THREE.Vector2(1, 1) };
   const [desk, illumination, display] = await Promise.all([
-    loader.loadAsync(`${lightingAssets}/desk.webp`), new EXRLoader().loadAsync(`${lightingAssets}/paper-light.exr`), loader.loadAsync(sitePath('/assets/site/display-lut.png')),
+    (sunlit ? loader.loadAsync(`${lightingAssets}/desk.avif`).catch(() => loader.loadAsync(`${lightingAssets}/desk.webp`)) : loader.loadAsync(`${lightingAssets}/desk.webp`)), new EXRLoader().loadAsync(`${lightingAssets}/paper-light.exr`), loader.loadAsync(sitePath('/assets/site/display-lut.png')),
   ]);
   desk.colorSpace = THREE.SRGBColorSpace; display.colorSpace = THREE.NoColorSpace;
   display.generateMipmaps = false; display.minFilter = display.magFilter = THREE.LinearFilter;
   illumination.colorSpace = THREE.NoColorSpace;
   const photoSun = { value: null as THREE.Texture | null };
   const photoShadowMode = { value: 0 };
+  const deskCasterMin = { value: Array.from({length:24}, () => new THREE.Vector3(2,2,2)) };
+  const deskCasterMax = { value: Array.from({length:24}, () => new THREE.Vector3(-2,-2,-2)) };
+  const deskCasterWeight = { value: Array(24).fill(0) as number[] };
   let photoEnvironment: THREE.WebGLRenderTarget | undefined;
   const table = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.2), new THREE.MeshBasicMaterial({ map: desk, toneMapped: false }));
   table.position.z = -.0005; deskScene.add(table);
@@ -111,10 +119,13 @@ export async function createSiteScene(canvas: DrawableCanvas, reader: () => Site
       shader.uniforms.sitePhotoSun = photoSun;
       shader.uniforms.siteIllumination = { value: illumination };
       shader.uniforms.sitePhotoShadows = photoShadowMode;
+      shader.uniforms.siteCasterMin = deskCasterMin;
+      shader.uniforms.siteCasterMax = deskCasterMax;
+      shader.uniforms.siteCasterWeight = deskCasterWeight;
       shader.vertexShader = 'varying vec3 siteWorld;\n' + shader.vertexShader;
       shader.vertexShader = shader.vertexShader.replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nsiteWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;');
       shader.fragmentShader = 'varying vec3 siteWorld;\nuniform sampler2D sitePhotoSun, siteIllumination;\nuniform float sitePhotoShadows;\n' + shader.fragmentShader;
-      shader.fragmentShader = photoSoftShadows(shader.fragmentShader, innerWidth <= 760);
+      shader.fragmentShader = photoSoftShadows(shader.fragmentShader, innerWidth <= 760, photoShadows === 'projected' ? 'pcss' : photoShadowFilter, photoShadows === 'projected');
       shader.fragmentShader = shader.fragmentShader.replace('gl_FragColor = vec4( color, opacity * ( 1.0 - getShadowMask() ) );', `
         float strength = opacity;
         if (sitePhotoShadows > 0.5) {
@@ -133,7 +144,8 @@ export async function createSiteScene(canvas: DrawableCanvas, reader: () => Site
   const sunDirection = new THREE.Vector3(-3, 1.6, warmSun ? 2.85 : 3.5).normalize();
   const sun = new THREE.DirectionalLight(sunlit ? new THREE.Color(1,.9,.76) : warmSun ? new THREE.Color(1,.86,.72) : new THREE.Color(1,.925,.83), 1.15);
   sun.position.copy(sunDirection).multiplyScalar(3); sun.castShadow = true;
-  sun.shadow.mapSize.set(innerWidth <= 760 ? 2048 : 4096, innerWidth <= 760 ? 2048 : 4096);
+  const shadowMapSize = photoShadows !== 'pcf-contact' ? (innerWidth <= 760 ? 2048 : 4096) : (innerWidth <= 760 ? 1024 : 2048);
+  sun.shadow.mapSize.set(shadowMapSize, shadowMapSize);
   Object.assign(sun.shadow.camera, { left:-.7, right:.7, top:.65, bottom:-.65, near:.1, far:7 });
   sun.shadow.bias = -.000005; sun.shadow.normalBias = .00002; sun.shadow.radius = 1.5;
   scene.add(sun, sun.target);
@@ -162,6 +174,7 @@ export async function createSiteScene(canvas: DrawableCanvas, reader: () => Site
   const photoTextures = new Map<number, Promise<THREE.Texture>>();
   let photos: Photo[] = [], motion: PhotoFallMotion | undefined, prints: Print[] = [], photoPromise: Promise<void> | undefined;
   const photoSupports = new Map<Print, PhotoSupport>();
+  let photoShadowsDirty = true, photoShadowCasters = 0, photoShadowReceivers = 0, photoShadowUpdates = 0;
   let cursor = 0, sequence = 0, dropTimer = 0, dropping = false, photoGeneration = 0, failureCount = 0;
   const sampledLocation = new THREE.Vector3(), sampledRotation = new THREE.Quaternion(), yawRotation = new THREE.Quaternion();
   const dom = document.querySelector<HTMLElement>('.site-dom')!;
@@ -189,7 +202,7 @@ export async function createSiteScene(canvas: DrawableCanvas, reader: () => Site
         '#include <shadowmap_pars_fragment>',
         '#include <shadowmap_pars_fragment>\n#include <shadowmask_pars_fragment>',
       );
-      if (sunlit && (kind === 'photo' || kind === 'back')) shader.fragmentShader = photoSoftShadows(shader.fragmentShader, innerWidth <= 760);
+      if (sunlit && (kind === 'photo' || kind === 'back')) shader.fragmentShader = photoSoftShadows(shader.fragmentShader, innerWidth <= 760, photoShadowFilter);
       if (external) shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', '#ifdef USE_MAP\ndiffuseColor *= sRGBTransferEOTF(texture2D(map, vMapUv));\n#endif');
       if (kind === 'paper' && external) shader.fragmentShader = shader.fragmentShader.replace(
         'diffuseColor *= sRGBTransferEOTF(texture2D(map, vMapUv));',
@@ -413,6 +426,51 @@ export async function createSiteScene(canvas: DrawableCanvas, reader: () => Site
     framePending=true;
     if(nativeText)canvas.requestPaint();else raf=requestAnimationFrame(draw);
   }
+  function selectLivePhotoShadows() {
+    const { casters, receivers } = selectPhotoShadows(prints.map(print => print.fadeStart === undefined ? print.shadowFootprint : undefined));
+    // Keep desk casters until their post-settle transition has finished.
+    prints.forEach((print, index) => {
+      if (print.fadeStart === undefined && (print.shadowBlend ?? 0) < 1) casters.add(index);
+    });
+    photoShadowCasters = casters.size; photoShadowReceivers = receivers.size;
+    prints.forEach((print, index) => {
+      for (const face of print.mesh.children) if (face instanceof THREE.Mesh && face !== print.deskShadow) {
+        face.castShadow = casters.has(index);
+        face.receiveShadow = receivers.has(index);
+      }
+    });
+  }
+  function updateDeskShadowBlend() {
+    // Finish the authored bounce, hold for 120 ms, then fade for 300 ms.
+    const now = performance.now();
+    scene.updateMatrixWorld(true);
+    sun.shadow.updateMatrices(sun);
+    deskCasterWeight.value.fill(0);
+    const point = new THREE.Vector3();
+    let transitioning = false;
+    prints.forEach((print, index) => {
+      if (print.progress < 1) print.settledAt = undefined;
+      else print.settledAt ??= now;
+      const blend = print.progress < 1 ? 0 : reduced.matches ? 1
+        : THREE.MathUtils.smoothstep(now - print.settledAt!, 120, 420);
+      if ((blend < 1) !== ((print.shadowBlend ?? 0) < 1)) photoShadowsDirty = true;
+      print.shadowBlend = blend;
+      if (print.deskShadow) print.deskShadow.material.uniforms.settledBlend.value = blend;
+      transitioning ||= blend < 1 && print.progress === 1;
+      if (index >= 24) return;
+      const min = deskCasterMin.value[index].set(Infinity,Infinity,Infinity);
+      const max = deskCasterMax.value[index].set(-Infinity,-Infinity,-Infinity);
+      const vertices = print.geometry.attributes.position;
+      for (let i=0;i<vertices.count;i++) {
+        point.fromBufferAttribute(vertices,i).applyMatrix4(print.mesh.matrixWorld).applyMatrix4(sun.shadow.matrix);
+        min.min(point); max.max(point);
+      }
+      // Include depth bias and the thin reverse face in the caster bounds.
+      min.addScalar(-.00015); max.addScalar(.00015);
+      deskCasterWeight.value[index] = print.fadeStart === undefined ? 1-blend : 0;
+    });
+    return transitioning;
+  }
   function draw() {
     framePending=false;
     if(suspended||disposed||document.hidden||activating)return;
@@ -445,18 +503,35 @@ export async function createSiteScene(canvas: DrawableCanvas, reader: () => Site
       if(print.fadeStart!==undefined) {
         const opacity=photoFadeOpacity(performance.now(),print.fadeStart,reduced.matches?200:1500);
         print.front.opacity=print.back.opacity=opacity;
+        if(print.deskShadow)print.deskShadow.material.uniforms.opacity.value=opacity;
         // A nearly transparent print must also stop casting an opaque shadow.
-        print.mesh.traverse(object=>{if(object instanceof THREE.Mesh)object.castShadow=false;});
+        print.mesh.traverse(object=>{if(object instanceof THREE.Mesh && object.castShadow){object.castShadow=false;photoShadowsDirty=true;}});
         if(opacity===0)removePrint(print);else moving=true;
       }
     }
+    if (current === 'photos' && photoShadows === 'projected') moving = updateDeskShadowBlend() || moving;
     if(!canvas.hidden){
       photoShadowMode.value = current === 'photos' && photoSun.value ? 1 : 0;
-      renderer.shadowMap.type = sunlit && current === 'photos' ? THREE.BasicShadowMap : THREE.PCFShadowMap;
+      const projectedPhotos = current === 'photos' && photoShadows === 'projected';
+      const nextShadowType = sunlit && current === 'photos' ? THREE.BasicShadowMap : THREE.PCFShadowMap;
+      const shadowTypeChanged = renderer.shadowMap.type !== nextShadowType;
+      renderer.shadowMap.type = nextShadowType;
+      if(projectedPhotos && photoShadowsDirty)selectLivePhotoShadows();
+      shadow.visible = !projectedPhotos || photoShadowCasters > 0;
+      // Airborne cards and overlaps need live shadows. Camera and UI paints
+      // reuse the map once geometry and lifetime stop changing.
+      const updateShadows = projectedPhotos
+        ? photoShadowCasters > 0 && (photoShadowsDirty || shadowTypeChanged || !sun.shadow.map || sun.shadow.needsUpdate)
+        : current === 'photos' || shadowTypeChanged || renderer.shadowMap.needsUpdate;
       renderer.getDrawingBufferSize(deskPixels.value);
-      renderer.shadowMap.autoUpdate=current==='photos';
+      renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=updateShadows;
+      sun.shadow.autoUpdate=false;sun.shadow.needsUpdate=updateShadows;
       renderer.autoClear=true;renderer.render(deskScene,camera);
       renderer.autoClear=false;renderer.clearDepth();foregroundCompositor.render(renderer,scene,camera);renderer.autoClear=true;
+      if(projectedPhotos) {
+        if(updateShadows && !sun.shadow.needsUpdate)photoShadowUpdates++;
+        if(!photoShadowCasters || !sun.shadow.needsUpdate)photoShadowsDirty=false;
+      }
       renders++;if(nativeText)syncText(true);
     }
     document.documentElement.dataset.siteSceneReady='true';
@@ -466,8 +541,7 @@ export async function createSiteScene(canvas: DrawableCanvas, reader: () => Site
   if(nativeText)canvas.addEventListener('paint',draw);
   function photoTexture(index:number) {
     const photo = photos[index];
-    const printPixels = .21 / Math.max(.01, frustumWidth) * innerWidth * Math.min(devicePixelRatio, 2);
-    const source = !mobile() && printPixels > 800 ? photo.highSrc ?? photo.src : photo.src;
+    const source = !mobile() && devicePixelRatio > 1.5 ? photo.highSrc ?? photo.src : photo.src;
     if(!photoTextures.has(index))photoTextures.set(index,loader.loadAsync(source).then(t=>{if(disposed){t.dispose();throw Error('Scene closed');}t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return t;}).catch(error=>{photoTextures.delete(index);throw error;}));
     return photoTextures.get(index)!;
   }
@@ -508,15 +582,26 @@ export async function createSiteScene(canvas: DrawableCanvas, reader: () => Site
     const contact=resolvePhotoContacts(worldPoints,print.geometry.index!.array,supports,reverseOffset,-.00037);
     print.contacts=contact.contacts;print.maxPenetration=contact.maxPenetration;
     const inverse=print.mesh.matrix.clone().invert();
-    worldPoints.forEach((point,i)=>{point.applyMatrix4(inverse);vertices.setXYZ(i,point.x,point.y,point.z);});
+    const footprint:PhotoShadowFootprint={left:Infinity,right:-Infinity,bottom:Infinity,top:-Infinity,minZ:Infinity,maxZ:-Infinity};
+    worldPoints.forEach((point,i)=>{
+      const x=point.x-point.z*sunDirection.x/sunDirection.z,y=point.y-point.z*sunDirection.y/sunDirection.z;
+      footprint.left=Math.min(footprint.left,x);footprint.right=Math.max(footprint.right,x);
+      footprint.bottom=Math.min(footprint.bottom,y);footprint.top=Math.max(footprint.top,y);
+      footprint.minZ=Math.min(footprint.minZ,point.z);footprint.maxZ=Math.max(footprint.maxZ,point.z);
+      point.applyMatrix4(inverse);vertices.setXYZ(i,point.x,point.y,point.z);
+    });
+    print.shadowFootprint=footprint;photoShadowsDirty=true;
     photoSupports.delete(print);
     print.geometry.attributes.position.needsUpdate=true;print.geometry.computeVertexNormals();
     print.front.opacity=print.back.opacity=print.fadeStart===undefined?(reduced.matches?print.progress:1):photoFadeOpacity(performance.now(),print.fadeStart,reduced.matches?200:1500);
+    if(print.deskShadow)print.deskShadow.material.uniforms.opacity.value=print.front.opacity;
   }
   function removePrint(print:Print) {
     const rank=prints.indexOf(print);if(rank<0)return;
     photographs.remove(print.mesh);print.geometry.dispose();print.front.dispose();print.back.dispose();
+    print.deskShadow?.material.dispose();
     prints.splice(rank,1);
+    photoShadowsDirty=true;
     photoSupports.delete(print);
     // Recompute local support after retirement; there are no fixed stack slots.
     for(let index=rank;index<prints.length;index++)place(prints[index],index);
@@ -538,7 +623,10 @@ export async function createSiteScene(canvas: DrawableCanvas, reader: () => Site
     }
     applyDisplay(front,'photo');applyDisplay(back,'back');
     const group=new THREE.Group(),a=new THREE.Mesh(geometry,front),b=new THREE.Mesh(geometry,back);a.castShadow=a.receiveShadow=true;b.castShadow=true;b.receiveShadow=warmSun;b.position.z=-.001;group.add(a,b);photographs.add(group);
-    const print:Print={pose,mesh:group,geometry,front,back,start:performance.now(),progress:falling?0:1};prints.push(print);place(print,prints.length-1);
+    const deskShadow = photoShadows !== 'pcss' && photoSun.value
+      ? createPhotoProjectedShadow(geometry,sunDirection,illumination,photoSun.value,mobile(),photoShadows==='pcf-contact') : undefined;
+    if(deskShadow)group.add(deskShadow);
+    const print:Print={pose,mesh:group,geometry,front,back,deskShadow,start:performance.now(),progress:falling?0:1};prints.push(print);place(print,prints.length-1);
     if(falling)document.documentElement.dataset.photoOpening=prints.filter(item=>item.fadeStart===undefined).length>=5?'crowded':'started';
     if(falling)window.dispatchEvent(new Event('site-photo-started'));
     return print;
@@ -687,7 +775,7 @@ export async function createSiteScene(canvas: DrawableCanvas, reader: () => Site
   const debugPhotoContacts = new URLSearchParams(location.search).has('photoContacts');
   return { activate, prepareReading, resetPhotos, suspend(){ suspended=true; ++activationGeneration; settle(); cancelAnimationFrame(raf); framePending=false; canvas.hidden=true; }, refresh:requestFrame, resize,
     inspect(){const frame=deskLayout(canvas.clientWidth||innerWidth,canvas.clientHeight||innerHeight);return{sceneId,section:current,nativeText,readingPrepared,sharedHeight:frame.height,sharedWidth:frame.width,camera:camera.position.toArray(),deskCamera:camera.position.toArray(),deskRenderCamera:camera.position.toArray(),sharedCamera:true,contentHeight:frustumHeight,cameraMoving,cameraFov:camera.fov,paperPositions:surfaces.map(s=>s.mesh.position.toArray()),paperScales:surfaces.map(s=>s.mesh.scale.toArray()),gutterClearance:surfaces.filter(s=>s.cssHeight===1000).map(s=>s.mesh.position.z+Math.min(...Array.from((s.mesh.geometry as THREE.PlaneGeometry).attributes.position.array).filter((_,i)=>i%3===2))-(.003+14*.00044+.0002)),propsVisible:false,deskExposureEV:0,paperExposureEV:0,photoExposureEV:0,deskSize:[1.6,1.2],deskRepeat:desk.repeat.toArray(),deskOffset:desk.offset.toArray(),renders,uploads,prints:prints.length,cursor,sequence,
-      photoSession,photoOrder:photoSequence?.order??[],photoPoses:prints.map(p=>({...p.pose,opacity:p.front.opacity,progress:p.progress,z:p.mesh.position.z,contacts:p.contacts,maxPenetration:p.maxPenetration,substeps:p.substeps,transparent:p.front.transparent})),
+      photoShadowBlends:prints.map(p=>p.shadowBlend??0),photoShadows,shadowMapSize,photoShadowCasters,photoShadowReceivers,photoShadowUpdates,photoSession,photoOrder:photoSequence?.order??[],photoPoses:prints.map(p=>({...p.pose,opacity:p.front.opacity,progress:p.progress,z:p.mesh.position.z,contacts:p.contacts,maxPenetration:p.maxPenetration,substeps:p.substeps,transparent:p.front.transparent})),
       photoGeometry:debugPhotoContacts?prints.map(p=>({
         vertices:Array.from({length:p.geometry.attributes.position.count},(_,i)=>new THREE.Vector3().fromBufferAttribute(p.geometry.attributes.position,i).applyMatrix4(p.mesh.matrix).toArray()),
         indices:Array.from(p.geometry.index!.array), reverseOffset:new THREE.Vector3(0,0,-.001*p.mesh.scale.z).applyQuaternion(p.mesh.quaternion).toArray(),

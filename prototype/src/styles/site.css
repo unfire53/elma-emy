@@ -4,7 +4,10 @@
 @media (min-width:761px) { :root { --site-standard-font-size:27px; } }
 * { box-sizing:border-box; }
 html, body { margin:0; min-height:100%; }
-body { background:#493a2b url('/assets/site/sunlit/desk.webp') var(--site-desk-x,center) center / var(--site-desk-width,cover) var(--site-desk-height,auto) fixed no-repeat; color:var(--site-ui); font:14px/1.65 'Microsoft YaHei','PingFang SC',sans-serif; }
+body { background:#493a2b var(--site-desk-image,url('/assets/site/desk.webp')) var(--site-desk-x,center) center / var(--site-desk-width,cover) var(--site-desk-height,auto) fixed no-repeat; color:var(--site-ui); font:14px/1.65 'Microsoft YaHei','PingFang SC',sans-serif; }
+body[data-site-light='warm'] { --site-desk-image:url('/assets/site/warm-sun/desk.webp'); }
+body[data-site-light='sunlit'] { --site-desk-image:image-set(url('/assets/site/sunlit/desk.avif') type('image/avif'),url('/assets/site/sunlit/desk.webp') type('image/webp')); }
+body[data-site-renderer='dom'] { background:#493a2b var(--site-desk-image,url('/assets/site/desk.webp')) var(--site-desk-x,center) center / var(--site-desk-width,cover) var(--site-desk-height,auto) fixed no-repeat; }
 button, select, input { font:inherit; }
 button, a, select { -webkit-tap-highlight-color:transparent; }
 button { cursor:pointer; }
@@ -57,6 +60,32 @@ body[data-site-view='reading'] .site-paper { cursor:text; }
 .site-measure { position:absolute !important; top:0 !important; left:-10000px !important; visibility:hidden; transform:none !important; }
 .site-dom { position:fixed; inset:0; pointer-events:none; overflow:hidden; }
 .site-dom > .site-paper { position:absolute; left:0; top:0; transform-origin:0 0; pointer-events:auto; box-shadow:0 4px 12px #24170f20; background-color:var(--site-paper); background-image:url('/assets/study/mobile-washi-mid3/grain.webp'); background-size:514.2857px 663.2602px; }
+/* Open binding, based on the official Elma diary's worn brown cover.
+   Its 2D projection shares the sheets' origin and scale, including close view. */
+.site-diary-binding { display:none; }
+@media (min-width:761px) {
+  body[data-site-section='elma'] .site-diary-binding {
+    display:block; position:absolute; left:0; top:0; width:1615.2381px; height:1000px;
+    transform-origin:0 0; pointer-events:none;
+  }
+  .site-diary-binding::before {
+    content:''; position:absolute; inset:-5px -16px -12px; border:1px solid #24231e;
+    border-radius:3px 4px 5px 3px;
+    background:linear-gradient(90deg,transparent 47%,#231b16a6 49.4%,#6e5140 50%,#241b16a6 50.6%,transparent 53%),
+      repeating-linear-gradient(3deg,#ffffff06 0 1px,transparent 1px 4px),
+      linear-gradient(112deg,#292923,#38372d 24%,#24241e 49%,#323129 73%,#22231e);
+    box-shadow:inset 0 0 0 1px #77705b42,inset 0 -3px 2px #18181380,0 5px 2px #261c1759,0 18px 22px #24170f5c,0 32px 65px #24170f38;
+  }
+  .site-diary-binding::after {
+    content:''; position:absolute; inset:3px -6px -7px; border-radius:2px 3px 7px 5px;
+    background:repeating-linear-gradient(0deg,#c3b8a2 0 1px,#e5dcc7 1px 3px,#f0e7d2 3px 5px);
+    box-shadow:0 2px 3px #281c1659;
+  }
+  .site-diary-binding i { position:absolute; z-index:1; left:800px; top:0; bottom:0; width:15.2381px; background:linear-gradient(90deg,#d0c5ad,#b9ac91 48%,#d9ceb8); }
+  .site-dom > .site-diary { box-shadow:inset 0 -2px 2px #8c79523b; }
+  .site-dom > .site-diary[data-side='0'] { border-radius:3px 0 0 4px; background-image:linear-gradient(90deg,transparent 88%,#a08a5e14 95%,#58432d42),url('/assets/study/mobile-washi-mid3/grain.webp'); }
+  .site-dom > .site-diary[data-side='1'] { border-radius:0 3px 4px 0; background-image:linear-gradient(90deg,#58432d42,#a08a5e14 5%,transparent 12%),url('/assets/study/mobile-washi-mid3/grain.webp'); }
+}
 .site-status { position:fixed; z-index:5; left:50%; top:46%; transform:translate(-50%,-50%); max-width:90vw; padding:15px 22px; color:#eee6d8; background:#37291de6; }
 dialog { color:#f3ede2; background:rgba(34,25,18,.84); border:1px solid rgba(242,235,222,.20); border-radius:20px; padding:26px; backdrop-filter:blur(22px); -webkit-backdrop-filter:blur(22px); box-shadow:0 24px 80px rgba(14,9,5,.58); }
 dialog::backdrop { background:rgba(18,13,9,.46); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px); }
@@ -156,6 +185,7 @@ body[data-site-section='photos'] .site-dom { visibility:hidden; }
 .site-photo-logo { width:min(27vw,347px,38dvh); top:37%; opacity:.85; }
 @media(max-width:760px) { .site-photo-logo { width:min(47vw,40dvh); top:36%; } }
 
+
 /* Reveal the emblem together with the first ready photograph, once per load. */
 .site-photo-logo { opacity:0; transition:opacity 1.2s ease; }
 html[data-photo-opening='started'] .site-photo-logo { opacity:.85; }
@@ -165,3 +195,89 @@ html[data-photo-opening='started'] .site-photo-logo { opacity:.85; }
 .site-photo-logo { width:min(30vw,385px,42dvh); }
 html[data-photo-opening='started'] .site-photo-logo { opacity:1; }
 @media(max-width:760px) { .site-photo-logo { width:min(52vw,44dvh); } }
+
+/* Soft contour and a lower cast shadow lift the white emblem off the desk. */
+.site-photo-logo {
+  filter:drop-shadow(0 0 3px rgba(36,23,15,.28)) drop-shadow(0 4px 6px rgba(36,23,15,.32));
+}
+
+/* Blank paper captured from the sunlit scene, with live selectable text above. */
+body[data-site-renderer='paper-2d'] .site-dom > .site-paper {
+  background-color:#faf8f1;
+  background-size:100% 100%;
+  background-repeat:no-repeat;
+  box-shadow:1px 3px 4px #39251b33, 3px 8px 18px #24170f28;
+}
+body[data-site-renderer='paper-2d'] #site-letter { background-image:url('/assets/site/paper-2d/site-letter.webp'); }
+body[data-site-renderer='paper-2d'] #site-diary-0 { background-image:url('/assets/site/paper-2d/site-diary-0.webp'); }
+body[data-site-renderer='paper-2d'] #site-diary-1 { background-image:url('/assets/site/paper-2d/site-diary-1.webp'); }
+@media(min-width:761px) {
+  body[data-site-renderer='paper-2d'] .site-dom > .site-diary {
+    box-shadow:0 1px 0 2px #ddd3bb,0 3px 0 3px #c4b8a0,0 5px 0 5px #503039,3px 12px 20px #24170f48;
+  }
+}
+
+/* Mobile fills the viewport: lift the baked midtones with a warm translucent
+   layer below the text. No filter on the article, so ink stays unchanged. */
+@media(max-width:760px) {
+  body[data-site-renderer='paper-2d'] .site-dom > .site-paper {
+    box-shadow:none;
+  }
+  body[data-site-renderer='paper-2d'] .site-dom > .site-paper::before {
+    background:linear-gradient(155deg,rgba(255,252,241,.53),rgba(255,250,235,.40));
+    mix-blend-mode:normal;
+  }
+}
+
+/* Open binding, based on the official Elma diary's worn brown cover.
+   Its 2D projection shares the sheets' origin and scale, including close view. */
+.site-diary-binding { display:none; }
+@media (min-width:761px) {
+  body[data-site-section='elma'] .site-diary-binding {
+    display:block; position:absolute; left:0; top:0; width:1615.2381px; height:1000px;
+    transform-origin:0 0; pointer-events:none;
+  }
+  .site-diary-binding::before {
+    content:''; position:absolute; inset:-5px -16px -12px; border:1px solid #24231e;
+    border-radius:3px 4px 5px 3px;
+    background:linear-gradient(90deg,transparent 47%,#231b16a6 49.4%,#6e5140 50%,#241b16a6 50.6%,transparent 53%),
+      repeating-linear-gradient(3deg,#ffffff06 0 1px,transparent 1px 4px),
+      linear-gradient(112deg,#292923,#38372d 24%,#24241e 49%,#323129 73%,#22231e);
+    box-shadow:inset 0 0 0 1px #77705b42,inset 0 -3px 2px #18181380,0 5px 2px #261c1759,0 18px 22px #24170f5c,0 32px 65px #24170f38;
+  }
+  .site-diary-binding::after {
+    content:''; position:absolute; inset:3px -6px -7px; border-radius:2px 3px 7px 5px;
+    background:repeating-linear-gradient(0deg,#c3b8a2 0 1px,#e5dcc7 1px 3px,#f0e7d2 3px 5px);
+    box-shadow:0 2px 3px #281c1659;
+  }
+  .site-diary-binding i { position:absolute; z-index:1; left:800px; top:0; bottom:0; width:15.2381px; background:linear-gradient(90deg,#d0c5ad,#b9ac91 48%,#d9ceb8); }
+  .site-dom > .site-diary { box-shadow:inset 0 -2px 2px #8c79523b; }
+  .site-dom > .site-diary[data-side='0'] { border-radius:3px 0 0 4px; background-image:linear-gradient(90deg,transparent 88%,#a08a5e14 95%,#58432d42),url('/assets/study/mobile-washi-mid3/grain.webp'); }
+  .site-dom > .site-diary[data-side='1'] { border-radius:0 3px 4px 0; background-image:linear-gradient(90deg,#58432d42,#a08a5e14 5%,transparent 12%),url('/assets/study/mobile-washi-mid3/grain.webp'); }
+}
+
+@media(min-width:761px) { body[data-site-renderer="paper-2d"] .site-dom > .site-diary { box-shadow:inset 0 -2px 2px #8c79523b; } }
+
+/* Mobile reading chrome shares the baked warm paper and its lifted midtones. */
+@media(max-width:760px) {
+  body:is([data-site-section='letters'],[data-site-section='about']) { --site-mobile-paper:url('/assets/site/paper-2d/site-letter.webp'); }
+  body[data-site-section='elma'] { --site-mobile-paper:url('/assets/site/paper-2d/site-diary-0.webp'); }
+  body:is([data-site-section='letters'],[data-site-section='elma'],[data-site-section='about']) {
+    background-color:#faf8f1;
+    background-image:linear-gradient(155deg,rgba(255,252,241,.53),rgba(255,250,235,.40)),var(--site-mobile-paper);
+    background-size:115% 115%;
+    background-position:center;
+    background-repeat:no-repeat;
+    background-attachment:fixed;
+  }
+  body:is([data-site-section='letters'],[data-site-section='elma'],[data-site-section='about']) :is(.site-header nav,.site-turning) {
+    background-color:#faf8f1;
+    background-image:linear-gradient(155deg,rgba(255,252,241,.53),rgba(255,250,235,.40)),var(--site-mobile-paper);
+    background-size:115% auto;
+    background-position:center;
+    background-repeat:no-repeat;
+    backdrop-filter:none;
+    -webkit-backdrop-filter:none;
+    border-color:rgba(93,77,54,.17);
+  }
+}
