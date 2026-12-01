@@ -77,9 +77,11 @@ export async function createSiteScene(canvas: DrawableCanvas, reader: () => Site
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   const foregroundCompositor = new ForegroundCompositor();
   const textOpacity = { value: 1 };
+  const textOffset = { value: 0 };
   const paperBackground = { value: new THREE.Color('#faf8f1') };
   const unsubscribeTransitions = siteTransitions.subscribe(state => {
     textOpacity.value = state.kind === 'text' ? state.opacity : 1;
+    textOffset.value = state.kind === 'text' ? state.offset / 800 : 0;
     requestFrame();
   });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -177,8 +179,9 @@ export async function createSiteScene(canvas: DrawableCanvas, reader: () => Site
     material.onBeforeCompile = shader => {
       if (kind === 'paper' && external) {
         shader.uniforms.siteTextOpacity = textOpacity;
+        shader.uniforms.siteTextOffset = textOffset;
         shader.uniforms.sitePaperBackground = paperBackground;
-        shader.fragmentShader = 'uniform float siteTextOpacity; uniform vec3 sitePaperBackground;\n' + shader.fragmentShader;
+        shader.fragmentShader = 'uniform float siteTextOpacity, siteTextOffset; uniform vec3 sitePaperBackground;\n' + shader.fragmentShader;
       }
       shader.uniforms.siteDisplay = { value: display }; shader.uniforms.siteIllumination = { value: illumination };
       if (color) shader.uniforms.siteFiber = { value: color };
@@ -195,7 +198,10 @@ export async function createSiteScene(canvas: DrawableCanvas, reader: () => Site
       if (external) shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', '#ifdef USE_MAP\ndiffuseColor *= sRGBTransferEOTF(texture2D(map, vMapUv));\n#endif');
       if (kind === 'paper' && external) shader.fragmentShader = shader.fragmentShader.replace(
         'diffuseColor *= sRGBTransferEOTF(texture2D(map, vMapUv));',
-        'diffuseColor *= vec4(mix(sitePaperBackground, sRGBTransferEOTF(texture2D(map, vMapUv)).rgb, siteTextOpacity), texture2D(map, vMapUv).a);');
+        `vec2 sitePrintUv = vMapUv - vec2(siteTextOffset, 0.0);
+         float sitePrintMask = step(0.0, sitePrintUv.x) * step(sitePrintUv.x, 1.0);
+         vec4 sitePrint = sRGBTransferEOTF(texture2D(map, clamp(sitePrintUv, 0.0, 1.0)));
+         diffuseColor *= vec4(mix(sitePaperBackground, sitePrint.rgb, siteTextOpacity * sitePrintMask), sitePrint.a);`);
       if (sunlit && (kind === 'photo' || kind === 'back')) {
         shader.uniforms.sitePhotoSun = photoSun;
         shader.fragmentShader = 'uniform sampler2D sitePhotoSun;\n' + shader.fragmentShader;
@@ -447,7 +453,6 @@ export async function createSiteScene(canvas: DrawableCanvas, reader: () => Site
   if(nativeText)canvas.addEventListener('paint',draw);
   function photoTexture(index:number) {
     const photo = photos[index];
-    // Select by the physical print's projected pixels, rather than DPR alone.
     const printPixels = .21 / Math.max(.01, frustumWidth) * innerWidth * Math.min(devicePixelRatio, 2);
     const source = !mobile() && printPixels > 800 ? photo.highSrc ?? photo.src : photo.src;
     if(!photoTextures.has(index))photoTextures.set(index,loader.loadAsync(source).then(t=>{if(disposed){t.dispose();throw Error('Scene closed');}t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return t;}).catch(error=>{photoTextures.delete(index);throw error;}));
@@ -510,7 +515,9 @@ export async function createSiteScene(canvas: DrawableCanvas, reader: () => Site
     }
     applyDisplay(front,'photo');applyDisplay(back,'back');
     const group=new THREE.Group(),a=new THREE.Mesh(geometry,front),b=new THREE.Mesh(geometry,back);a.castShadow=a.receiveShadow=true;b.castShadow=true;b.receiveShadow=warmSun;b.position.z=-.001;group.add(a,b);photographs.add(group);
-    const print:Print={pose,mesh:group,geometry,front,back,start:performance.now(),progress:falling?0:1};prints.push(print);place(print,prints.length-1);return print;
+    const print:Print={pose,mesh:group,geometry,front,back,start:performance.now(),progress:falling?0:1};prints.push(print);place(print,prints.length-1);
+    if(falling)document.documentElement.dataset.photoOpening=prints.filter(item=>item.fadeStart===undefined).length>=5?'crowded':'started';
+    return print;
   }
   async function ensurePhotos() {
     if(!photoPromise)photoPromise=(async()=>{
@@ -547,6 +554,7 @@ export async function createSiteScene(canvas: DrawableCanvas, reader: () => Site
     await ensurePhotos();
     if(disposed||generation!==photoGeneration||current!=='photos')return;
     for(const print of [...prints])removePrint(print);
+    delete document.documentElement.dataset.photoOpening;
     photoSequence=createPhotoSequence(photos.length,cap(),allowedClips);
     photoSession=crypto.randomUUID();sequence=0;failureCount=0;
     nextPose=photoSequence.next();cursor=nextPose.photo;

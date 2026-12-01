@@ -23,5 +23,6 @@ html { view-transition-name:none; }
 body[data-site-section='about'] { overflow:auto; }
 body[data-site-section='about'] .site-dom, body[data-site-section='about'] .site-controls, body[data-site-section='about'] .site-reader-tools { display:none; }
 
-/* A diary page change fades print only; paper, covers and shadows remain fixed. */
-body[data-site-transition-kind='text'] .site-dom .site-paper > * { opacity:var(--site-text-opacity,1); }
+/* Slide the print across each sheet, leaving the book and its shadows fixed. */
+body[data-site-transition-kind='text'] .site-dom .site-paper > * { opacity:var(--site-text-opacity,1); translate:var(--site-text-offset,0px) 0; }
+body[data-site-transition-kind='text'] .site-dom .site-paper { overflow:hidden; }
