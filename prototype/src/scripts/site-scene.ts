@@ -402,13 +402,12 @@ export async function createSiteScene(canvas: DrawableCanvas, reader: () => Site
     let moving=false;
     if(current==='photos')for(const print of [...prints]) {
       if(print.progress<1) {
-        const from=print.progress;
-        const target=reduced.matches?Math.min(1,(performance.now()-print.start)/1400):motion!.progressAt(print.pose.clip,performance.now()-print.start,1,false);
-        // Contact is solved on intermediate poses at up to 120 Hz. A long
-        // background-tab jump is bounded and still projects the final pose.
-        const steps=reduced.matches?1:Math.min(24,Math.max(1,Math.ceil((target-from)*motion!.duration(print.pose.clip)/(1000/120))));
-        print.substeps=steps;
-        for(let step=1;step<=steps;step++){print.progress=THREE.MathUtils.lerp(from,target,step/steps);place(print,prints.indexOf(print));}
+        // Every pose is sampled afresh and projected against the complete overlap
+        // regions. Intermediate projections are discarded by the next sample;
+        // solve the displayed pose once instead of amplifying slow frames.
+        print.progress=reduced.matches?Math.min(1,(performance.now()-print.start)/1400):motion!.progressAt(print.pose.clip,performance.now()-print.start,1,false);
+        print.substeps=1;
+        place(print,prints.indexOf(print));
         moving ||= print.progress<1;
       }
       if(print.fadeStart!==undefined) {
@@ -546,7 +545,25 @@ export async function createSiteScene(canvas: DrawableCanvas, reader: () => Site
     if(dropping||!nextPose||current!=='photos'||document.hidden||disposed)return;
     dropping=true;const generation=photoGeneration;
     try {
-      const pose=nextPose;
+      const points=mobile()?phonePoints:desktopPoints;
+      const activeBefore=prints.filter(item=>item.fadeStart===undefined);
+      // At capacity, reuse the oldest card's place, never a newer occupied one.
+      const retiring=activeBefore.length>=cap()?activeBefore[0]:undefined;
+      const occupied=activeBefore.filter(item=>item!==retiring);
+      const available=points.map((_,index)=>index).filter(index=>!occupied.some(item=>item.pose.slot===index));
+      let slot=nextPose.slot;
+      let best=-Infinity;
+      for(const candidate of available) {
+        const [x,y]=points[candidate];
+        // Prefer separation from recent cards; keep the shuffled choice on ties.
+        const clearance=occupied.length?Math.min(...occupied.slice(-5).map(item=>{
+          const [px,py]=points[item.pose.slot];
+          return Math.hypot((x-px)*frustumWidth,(y-py)*frustumHeight);
+        })):0;
+        const score=clearance+(candidate===nextPose.slot?1e-6:0);
+        if(score>best){best=score;slot=candidate;}
+      }
+      const pose={...nextPose,slot};
       const print=await makePrint(pose,true,generation);
       if(!print)return;
       // Keep the retired image alive for the fade; dispose only at opacity zero.

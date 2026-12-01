@@ -49,7 +49,7 @@ body[data-ui-study] .site-turning output {
 }
 body[data-ui-study] .study-current-entry { font: 14px/1.6 var(--study-serif); letter-spacing: .05em; }
 body[data-ui-study] .study-page-position { padding-left: 14px; border-left: 1px solid #30271f40; font-size: 11px; white-space: nowrap; }
-body[data-ui-study] [data-view] { position: absolute; right: 0; pointer-events: auto; }
+body[data-ui-study] .site-view-tools { position: absolute; right: 0; pointer-events: auto; }
 body[data-ui-study] .site-menu {
   position: fixed; inset: 0 0 0 auto; width: min(432px, 100%); max-width: 100%;
   height: 100dvh; max-height: 100dvh; margin: 0; border: 0; border-left: 1px solid #dedbcf;

@@ -34,6 +34,7 @@ const counter = document.querySelector<HTMLOutputElement>('[data-counter]')!;
 const prev = document.querySelector<HTMLButtonElement>('[data-prev]')!;
 const next = document.querySelector<HTMLButtonElement>('[data-next]')!;
 const viewButton = document.querySelector<HTMLButtonElement>('[data-view]')!;
+const rightViewButton = document.querySelector<HTMLButtonElement>('[data-view-right]')!;
 const scanButton = document.querySelector<HTMLButtonElement>('[data-scan-open]')!;
 const mobileScanButton = document.querySelector<HTMLButtonElement>('[data-mobile-scan-open]')!;
 const isMobile = () => matchMedia('(max-width:760px)').matches;
@@ -235,7 +236,7 @@ export function createSiteReader(catalog: ReadingCatalog, changed: (writeAddress
     const nextName = t(at === count - 1 ? '下一篇' : '下一页', state.language);
     prev.setAttribute('aria-label', prevName); prev.title = prevName;
     next.setAttribute('aria-label', nextName); next.title = nextName;
-    viewButton.textContent = t(state.view === 'reading' ? '返回全貌 ↙' : state.section === 'letters' ? '近看信纸 ↗' : '近看左页 ↗',state.language);
+    syncViewButtons();
     if (scanButton) { scanButton.disabled = !piece?.unit.scan; scanButton.title = t(piece?.unit.scan ? '查看当前原件' : '本篇原件逐页对应尚待核对',state.language); }
     if (mobileScanButton && scanButton) { mobileScanButton.disabled=scanButton.disabled;mobileScanButton.title=scanButton.title; }
     syncMenu(); painting = false;
@@ -279,8 +280,10 @@ export function createSiteReader(catalog: ReadingCatalog, changed: (writeAddress
       if (direction < 0) { if (state.mobile) state.unit = state.units.length - 1; else state.frame = state.frames.length - 1; }
     } else if (state.mobile) state.unit += direction; else state.frame += direction;
     state.side = 0; state.cameraX = undefined;
-    const remembered=state.mobile?readSaved(state.section,`unit:${state.units[state.unit].id}`,state.language):null;
-    render(remembered?.anchor); persist(); changed();
+    // Explicit turns follow reading direction; opening the reader still resumes its anchor.
+    render();
+    if (state.mobile && direction < 0) container.scrollTop = container.scrollHeight;
+    persist(); changed();
   }
   function turn(direction: number) {
     if (!active || document.body.hasAttribute('data-site-routing')) return;
@@ -310,11 +313,17 @@ export function createSiteReader(catalog: ReadingCatalog, changed: (writeAddress
     const layout = paperLayout(state.section, view, innerWidth, innerHeight);
     document.querySelector<HTMLElement>('.site-scroll')!.style.height = `${layout.scrollHeight}px`;
     window.scrollTo({ top: focus?.scroll ?? 0, behavior: 'instant' });
-    viewButton.textContent = t(view === 'reading' ? '返回全貌 ↙' : state.section === 'letters' ? '近看信纸 ↗' : '近看左页 ↗',state.language);
+    syncViewButtons();
     changed();
   }
   prev.addEventListener('click', () => turn(-1)); next.addEventListener('click', () => turn(1));
+  function syncViewButtons() {
+    viewButton.textContent = t(state.view === 'reading' ? '返回全貌 ↙' : state.section === 'letters' ? '近看信纸 ↗' : '近看左页 ↗', state.language);
+    rightViewButton.textContent = t('近看右页 ↗', state.language);
+    rightViewButton.hidden = state.mobile || state.section !== 'elma' || state.view !== 'overview';
+  }
   viewButton.addEventListener('click', () => setView(state.view === 'overview' ? 'reading' : 'overview'));
+  rightViewButton.addEventListener('click', () => setView('reading', 1));
   function openMenu(focusSearch = false) {
     persist();
     if (!menu.open) menu.showModal();

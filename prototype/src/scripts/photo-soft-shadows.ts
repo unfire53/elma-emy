@@ -12,6 +12,32 @@ export function photoSoftShadows(fragment: string, mobile: boolean) {
   const end = source.indexOf('\n\t#endif', start);
   if (start < 0 || end < 0) throw new Error('Unsupported Three shadow shader');
   const replacement = `
+    float siteShadowCompare(sampler2D map, vec2 uv, float receiver) {
+      float depth = texture2D(map, uv).r;
+      #ifdef USE_REVERSED_DEPTH_BUFFER
+        depth = 1.0 - depth;
+      #endif
+      return step(receiver, depth);
+    }
+    float siteShadowBilinear(sampler2D map, vec2 uv, vec2 mapSize, float receiver) {
+      vec2 pixel = uv * mapSize - 0.5;
+      vec2 blend = fract(pixel), texel = 1.0 / mapSize;
+      vec2 base = (floor(pixel) + 0.5) * texel;
+      // Interpolate visibility, never depth: interpolated depths invent occluders.
+      return mix(
+        mix(siteShadowCompare(map, base, receiver), siteShadowCompare(map, base + vec2(texel.x, 0.0), receiver), blend.x),
+        mix(siteShadowCompare(map, base + vec2(0.0, texel.y), receiver), siteShadowCompare(map, base + texel, receiver), blend.x), blend.y);
+    }
+    float siteContactShadow(sampler2D map, vec2 uv, vec2 mapSize, float receiver) {
+      vec2 halfTexel = 0.5 / mapSize;
+      // A stable, sub-texel-aware tent filter for the narrow contact shadow.
+      // Sixteen depth reads, within the existing mobile filtering budget.
+      return 0.25 * (
+        siteShadowBilinear(map, uv + halfTexel, mapSize, receiver) +
+        siteShadowBilinear(map, uv - halfTexel, mapSize, receiver) +
+        siteShadowBilinear(map, uv + vec2(halfTexel.x, -halfTexel.y), mapSize, receiver) +
+        siteShadowBilinear(map, uv + vec2(-halfTexel.x, halfTexel.y), mapSize, receiver));
+    }
     vec2 siteShadowDisk(int i, int count, float phi) {
       float angle = float(i) * 2.39996323 + phi;
       return sqrt((float(i) + .5) / float(count)) * vec2(cos(angle), sin(angle));
@@ -42,9 +68,13 @@ export function photoSoftShadows(fragment: string, mobile: boolean) {
         #endif
         if (depth < p.z - 0.000008) { depthSum += depth; blockers += 1.0; }
       }
-      if (blockers < 0.5) return 1.0;
+      // The wide blocker search can miss a contact edge between shadow texels.
+      // Still filter that edge instead of switching abruptly to fully lit.
+      if (blockers < 0.5) return mix(1.0, siteShadowBilinear(map, p.xy, mapSize, p.z), intensity);
       float separation = max(0.0, (p.z - depthSum / blockers) * 6.9);
       vec2 penumbra = max(texel * 0.65, angularScale * separation);
+      float radiusTexels = max(penumbra.x / texel.x, penumbra.y / texel.y);
+      if (radiusTexels <= 1.0) return mix(1.0, siteContactShadow(map, p.xy, mapSize, p.z), intensity);
       float visibility = 0.0;
       for (int i = 0; i < ${filterSamples}; i++) {
         vec2 uv = p.xy + siteShadowDisk(i, ${filterSamples}, phi) * penumbra;
@@ -54,7 +84,9 @@ export function photoSoftShadows(fragment: string, mobile: boolean) {
         #endif
         visibility += step(p.z, depth);
       }
-      return mix(1.0, visibility / float(${filterSamples}), intensity);
+      visibility /= float(${filterSamples});
+      if (radiusTexels < 2.0) visibility = mix(siteContactShadow(map, p.xy, mapSize, p.z), visibility, smoothstep(1.0, 2.0, radiusTexels));
+      return mix(1.0, visibility, intensity);
     }
   `;
   return fragment.replace('#include <shadowmap_pars_fragment>', source.slice(0, start) + replacement + source.slice(end));

@@ -276,6 +276,11 @@
       "sha256": "cc37b4a699b5f4bdc45729e47035f8fcb96c83eda06e750e954a2dba3486e33c"
     },
     {
+      "path": "assets/site/yorushika-white.svg",
+      "bytes": 609,
+      "sha256": "2fdcc5ffebf8d7c81fe559294d48ceb9cbf6be02d01354c26c5a9bc6e6cab789"
+    },
+    {
       "path": "assets/study/mobile-washi-mid3/grain.webp",
       "bytes": 6032,
       "sha256": "af445828b8ca33d1518ae310353c9d83959e9b0c9fd8936f3f0a797c96cd867c"

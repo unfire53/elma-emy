@@ -35,6 +35,13 @@ const publicRelease = true;
       <div class="site-photo-fallback" aria-hidden="true"></div>
       <div class="site-scroll" aria-hidden="true"></div>
     </main>
+    <div class="site-photo-welcome">
+      <img class="site-photo-logo" src={sitePath('/assets/site/yorushika-white.svg')} alt="ヨルシカ" width="880" height="590" />
+      <nav class="site-photo-entries" aria-label="书信与日记">
+        <a href={`${base}/letters/`} data-photo-entry>Emy的信</a>
+        <a href={`${base}/elma/`} data-photo-entry>Elma的日记</a>
+      </nav>
+    </div>
     <header class="site-header">
       <nav aria-label="栏目">
         <a href={`${base}/`} data-site-nav="photos">照片</a>
@@ -51,7 +58,7 @@ const publicRelease = true;
     {!study && <SiteAbout visible={section === 'about'} />}
     <footer class="site-controls">
       <div class="site-turning"><button data-prev aria-label="上一阅读页">‹</button><output data-counter aria-live="polite"></output><button data-next aria-label="下一阅读页">›</button></div>
-      <button data-view>近看信纸 ↗</button>
+      <div class="site-view-tools"><button data-view>近看信纸 ↗</button><button data-view-right hidden>近看右页 ↗</button></div>
     </footer>
     <p class="site-status" role="status">正在铺开桌面…</p>
     <dialog class="site-menu" aria-labelledby="site-menu-title">

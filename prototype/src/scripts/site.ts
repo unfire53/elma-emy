@@ -126,7 +126,7 @@ async function navigate(url: URL, push = false) {
   });
   if(ticket===generation){document.body.removeAttribute('data-site-routing');routeLoading=false;document.documentElement.dataset.siteReady=String(ready);if(ready)status.hidden=true;}
 }
-document.querySelectorAll<HTMLAnchorElement>("[data-site-nav], #about-content footer a").forEach(link => {
+document.querySelectorAll<HTMLAnchorElement>("[data-site-nav], [data-photo-entry], #about-content footer a").forEach(link => {
   link.addEventListener('click', event => {
     if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
     event.preventDefault();

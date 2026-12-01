@@ -55,3 +55,23 @@ test('support uses the raised edge rather than the photo centre',()=>{
  assert.ok(surface.height(.1,.075)>.00104);
  geometry.dispose();
 });
+
+test('a dense stack resolves the displayed pose without intermediate poses',()=>{
+ const geometry=new PlaneGeometry(.21,.148,12,8);
+ const reverse=new Vector3(0,0,-.00021);
+ const surfaces=Array.from({length:15},(_,i)=>new PhotoSupport(geometry,new Matrix4().makeTranslation(0,0,.0004+i*.0001),reverse));
+ const airborne=pointsOf(geometry).map(p=>p.add(new Vector3(0,0,.1)));
+ const before=airborne.map(p=>p.z);
+ assert.equal(resolvePhotoContacts(airborne,geometry.index.array,surfaces,reverse,-.00037).contacts,0);
+ assert.deepEqual(airborne.map(p=>p.z),before);
+ // Jump directly to the final sampled pose, as happens after a slow frame.
+ const landed=pointsOf(geometry);
+ const result=resolvePhotoContacts(landed,geometry.index.array,surfaces,reverse,-.00037);
+ assert.ok(result.contacts>0);assert.ok(result.maxPenetration<1e-9);
+ assert.ok(landed.every(p=>p.z>=.00204-1e-8));
+ // Repeated calls must reuse topology without retaining prior contact heights.
+ const repeated=pointsOf(geometry);
+ resolvePhotoContacts(repeated,geometry.index.array,surfaces,reverse,-.00037);
+ assert.deepEqual(repeated.map(p=>p.z),landed.map(p=>p.z));
+ geometry.dispose();
+});

@@ -32,6 +32,8 @@ function intersection(a:number[],b:number[]) {
 /** Exact triangle heights, indexed in desk XY so separated prints add no lift. */
 export class PhotoSupport {
   private cells = new Map<string, number[][]>();
+  private minX=Infinity; private maxX=-Infinity;
+  private minY=Infinity; private maxY=-Infinity; private maxZ=-Infinity;
   constructor(geometry: BufferGeometry, matrix: Matrix4, reverseOffset?:Vector3) {
     const p = geometry.attributes.position, index = geometry.index!;
     const vertices = Array.from({length:p.count}, (_,i) => new Vector3().fromBufferAttribute(p,i).applyMatrix4(matrix));
@@ -39,6 +41,9 @@ export class PhotoSupport {
       const a=vertices[index.getX(i)], b=vertices[index.getX(i+1)], c=vertices[index.getX(i+2)];
       const triangle=[a.x+offset.x,a.y+offset.y,a.z+offset.z,b.x+offset.x,b.y+offset.y,b.z+offset.z,c.x+offset.x,c.y+offset.y,c.z+offset.z];
       const xs=[triangle[0],triangle[3],triangle[6]],ys=[triangle[1],triangle[4],triangle[7]];
+      this.minX=Math.min(this.minX,...xs);this.maxX=Math.max(this.maxX,...xs);
+      this.minY=Math.min(this.minY,...ys);this.maxY=Math.max(this.maxY,...ys);
+      this.maxZ=Math.max(this.maxZ,triangle[2],triangle[5],triangle[8]);
       for(let x=Math.floor(Math.min(...xs)/.01);x<=Math.floor(Math.max(...xs)/.01);x++)
         for(let y=Math.floor(Math.min(...ys)/.01);y<=Math.floor(Math.max(...ys)/.01);y++) {
           const key=`${x},${y}`, bucket=this.cells.get(key)??[];
@@ -52,6 +57,10 @@ export class PhotoSupport {
    */
   contacts(points:Vector3[], indices:ArrayLike<number>, offset:Vector3, gap=.00003) {
     const contacts:PhotoContact[]=[];
+    // Reject entire prints before visiting their spatial buckets.
+    let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity,minZ=Infinity;
+    for(const p of points){minX=Math.min(minX,p.x+offset.x);maxX=Math.max(maxX,p.x+offset.x);minY=Math.min(minY,p.y+offset.y);maxY=Math.max(maxY,p.y+offset.y);minZ=Math.min(minZ,p.z+offset.z);}
+    if(maxX<this.minX||minX>this.maxX||maxY<this.minY||minY>this.maxY||minZ>this.maxZ+gap)return contacts;
     for(let i=0;i<indices.length;i+=3) {
       const ids=[indices[i],indices[i+1],indices[i+2]];
       const a=ids.flatMap(id=>{const p=points[id];return[p.x+offset.x,p.y+offset.y,p.z+offset.z];});
@@ -64,7 +73,9 @@ export class PhotoSupport {
         for(const p of intersection(a,b)) {
           const wa=weights(a,p.x,p.y),wb=weights(b,p.x,p.y);
           if(!wa||!wb)continue;
-          contacts.push({ids,weights:wa.map(w=>Math.max(0,w)),height:wb[0]*b[2]+wb[1]*b[5]+wb[2]*b[8]+gap-offset.z});
+          const height=wb[0]*b[2]+wb[1]*b[5]+wb[2]*b[8]+gap-offset.z;
+          const clamped=wa.map(w=>Math.max(0,w));
+          contacts.push({ids,weights:clamped,height});
         }
       }
     }
@@ -88,24 +99,32 @@ export class PhotoSupport {
  * vertices, then enforce every overlap extremum once more. Only upward changes
  * are made, so satisfying a later contact cannot break an earlier one.
  */
+const adjacencyCache=new WeakMap<object, number[][]>();
+const zeroOffset=new Vector3();
+
 export function resolvePhotoContacts(points:Vector3[], indices:ArrayLike<number>, surfaces:PhotoSupport[], reverseOffset:Vector3, floor:number) {
   const contacts=surfaces.flatMap(surface=>[
-    ...surface.contacts(points,indices,new Vector3()),
+    ...surface.contacts(points,indices,zeroOffset),
     ...surface.contacts(points,indices,reverseOffset),
   ]);
   const target=points.map(p=>p.z);
-  const adjacent=points.map(()=>new Set<number>());
-  for(let i=0;i<indices.length;i+=3) for(let j=0;j<3;j++) {
-    const a=indices[i+j];for(let k=0;k<3;k++)if(j!==k)adjacent[a].add(indices[i+k]);
+  let adjacent=adjacencyCache.get(indices);
+  if(!adjacent){
+    const sets=points.map(()=>new Set<number>());
+    for(let i=0;i<indices.length;i+=3)for(let j=0;j<3;j++){
+      const a=indices[i+j];for(let k=0;k<3;k++)if(j!==k)sets[a].add(indices[i+k]);
+    }
+    adjacent=sets.map(set=>[...set]);adjacencyCache.set(indices,adjacent);
   }
   const project=()=>{
     for(const p of points)p.z=Math.max(p.z,floor-Math.min(0,reverseOffset.z));
     for(const contact of contacts) {
-      const z=contact.ids.reduce((sum,id,i)=>sum+points[id].z*contact.weights[i],0);
+      const [a,b,c]=contact.ids,[wa,wb,wc]=contact.weights;
+      const z=points[a].z*wa+points[b].z*wb+points[c].z*wc;
       const delta=contact.height-z;
       if(delta<=0)continue;
-      const norm=contact.weights.reduce((sum,w)=>sum+w*w,0);
-      for(let i=0;i<3;i++)points[contact.ids[i]].z+=delta*contact.weights[i]/norm;
+      const correction=delta/(wa*wa+wb*wb+wc*wc);
+      points[a].z+=correction*wa;points[b].z+=correction*wb;points[c].z+=correction*wc;
     }
   };
   for(let iteration=0;iteration<3;iteration++) {
@@ -113,7 +132,7 @@ export function resolvePhotoContacts(points:Vector3[], indices:ArrayLike<number>
     const displacement=points.map((p,i)=>p.z-target[i]);
     for(let i=0;i<points.length;i++) {
       let sum=0;for(const j of adjacent[i])sum+=displacement[j];
-      if(adjacent[i].size)points[i].z=Math.max(points[i].z,target[i]+.65*sum/adjacent[i].size);
+      if(adjacent[i].length)points[i].z=Math.max(points[i].z,target[i]+.65*sum/adjacent[i].length);
     }
   }
   project();
