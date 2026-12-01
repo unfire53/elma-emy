@@ -1,6 +1,6 @@
 // Build-time source adapter. Only this layer knows where research files live.
-import letters from '../../../../content-research/moonlight/letters.trilingual.json';
-import elma from '../../../../content-research/elma/prose.trilingual.json';
+import letters from './sources/moonlight/letters.trilingual.json';
+import elma from './sources/elma/prose.trilingual.json';
 import identities from './block-identities.json';
 import { originalMappings } from './original-mappings.ts';
 import { createCatalog, type IdentityRegistry, type SourceEntry } from '../../lib/reading/index.ts';

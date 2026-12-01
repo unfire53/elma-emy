@@ -6,8 +6,8 @@ import { createCatalog, exportEntry, fingerprint, getEntry, getOriginalBlocks, l
   createReadingState, reduceReadingState, searchCatalog } from '../src/lib/reading/index.ts';
 import { originalMappings } from '../src/content/reading/original-mappings.ts';
 
-const letters = JSON.parse(await readFile('../content-research/moonlight/letters.trilingual.json', 'utf8')).letters;
-const elma = JSON.parse(await readFile('../content-research/elma/prose.trilingual.json', 'utf8')).entries;
+const letters = JSON.parse(await readFile('src/content/reading/sources/moonlight/letters.trilingual.json', 'utf8')).letters;
+const elma = JSON.parse(await readFile('src/content/reading/sources/elma/prose.trilingual.json', 'utf8')).entries;
 const identities = JSON.parse(await readFile('src/content/reading/block-identities.json', 'utf8'));
 const input = { sources: [{ section: 'letters', entries: letters }, { section: 'elma', entries: elma }], identities, mappings: originalMappings };
 const catalog = createCatalog(input);

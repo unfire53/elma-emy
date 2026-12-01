@@ -66,7 +66,26 @@
   "webFiles": [
     {
       "name": "desk.webp",
-      "bytes": 1394438
+      "bytes": 260122
+    },
+    {
+      "name": "paper-light.exr",
+      "bytes": 370808
+    },
+    {
+      "name": "photo-sun.exr",
+      "bytes": 263277
+    },
+    {
+      "name": "photo-environment.exr",
+      "bytes": 92499
     }
-  ]
+  ],
+  "delivery": {
+    "date": "2026-12-01",
+    "desk": "2048px WebP quality 85",
+    "lightFields": "512x384 linear half-float EXR ZIP",
+    "environment": "256x128 linear half-float EXR ZIP",
+    "note": "Source rig, exposure and display LUT preserved; spatial resolution reduced for delivery."
+  }
 }

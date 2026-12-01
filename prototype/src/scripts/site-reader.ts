@@ -23,7 +23,7 @@ const diary = [0, 1].map(i => document.querySelector<HTMLElement>(`#site-diary-$
 const allPapers = [letters, ...diary];
 const container = document.querySelector<HTMLElement>('.site-dom')!;
 const menu = document.querySelector<HTMLDialogElement>('.site-menu')!;
-const scan = document.querySelector<HTMLDialogElement>('.site-scan')!;
+const scan = document.querySelector<HTMLDialogElement>('.site-scan');
 const fontSelect = document.querySelector<HTMLSelectElement>('[data-font-size]')!;
 const languageSelect = document.querySelector<HTMLSelectElement>('[data-reader-language]');
 const directory = document.querySelector<HTMLElement>('.site-directory')!;
@@ -236,8 +236,8 @@ export function createSiteReader(catalog: ReadingCatalog, changed: (writeAddress
     prev.setAttribute('aria-label', prevName); prev.title = prevName;
     next.setAttribute('aria-label', nextName); next.title = nextName;
     viewButton.textContent = t(state.view === 'reading' ? '返回全貌 ↙' : state.section === 'letters' ? '近看信纸 ↗' : '近看左页 ↗',state.language);
-    scanButton.disabled = !piece?.unit.scan; scanButton.title = t(piece?.unit.scan ? '查看当前原件' : '本篇原件逐页对应尚待核对',state.language);
-    mobileScanButton.disabled=scanButton.disabled;mobileScanButton.title=scanButton.title;
+    if (scanButton) { scanButton.disabled = !piece?.unit.scan; scanButton.title = t(piece?.unit.scan ? '查看当前原件' : '本篇原件逐页对应尚待核对',state.language); }
+    if (mobileScanButton && scanButton) { mobileScanButton.disabled=scanButton.disabled;mobileScanButton.title=scanButton.title; }
     syncMenu(); painting = false;
     changed(false);
     if (anchor && state.mobile) requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -325,13 +325,13 @@ export function createSiteReader(catalog: ReadingCatalog, changed: (writeAddress
   }
   document.querySelector('[data-menu-open]')!.addEventListener('click', () => openMenu(false));
   function showScan() {
-    const unit = currentPiece()?.unit; if (!unit?.scan) return;
+    const unit = currentPiece()?.unit; if (!scan || !unit?.scan) return;
     menu.close();
     scan.querySelector('img')!.src = unit.scan;
     scan.querySelector('[data-scan-caption]')!.textContent = `${entryLabel(state.entry.label,state.language)} · ${t('原件',state.language)} ${unit.pageNumber} · ${t('完整扫描。',state.language)}`;
     scan.showModal();
   }
-  scanButton.addEventListener('click',showScan);mobileScanButton.addEventListener('click',showScan);
+  scanButton?.addEventListener('click',showScan);mobileScanButton?.addEventListener('click',showScan);
   fontSelect.addEventListener('change', () => { const anchor = capture(); font = Number(fontSelect.value); menu.close(); render(anchor); changed(); });
   languageSelect?.addEventListener('change', () => {
     const nextLang = languageSelect.value as Language;
@@ -387,11 +387,11 @@ export function createSiteReader(catalog: ReadingCatalog, changed: (writeAddress
     const editing = Boolean(target?.closest('input, textarea, select, [contenteditable]'));
     if ((event.key === '/' && !editing && !event.ctrlKey && !event.metaKey && !event.altKey) || ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k')) {
       event.preventDefault();
-      if (scan.open) scan.close();
+      if (scan?.open) scan.close();
       openMenu(true);
       return;
     }
-    if (menu.open || scan.open || editing) return;
+    if (menu.open || scan?.open || editing) return;
     if (event.key === 'Escape' && state.view === 'reading') setView('overview');
     else if (event.key === 'ArrowLeft' && !event.altKey && !event.ctrlKey && !event.metaKey && !prev.disabled) { event.preventDefault(); turn(-1); }
     else if (event.key === 'ArrowRight' && !event.altKey && !event.ctrlKey && !event.metaKey && !next.disabled) { event.preventDefault(); turn(1); }
@@ -414,7 +414,7 @@ export function createSiteReader(catalog: ReadingCatalog, changed: (writeAddress
   return {
     open, turn, setView, persist, capture, papers: allPapers,
     state: () => state, active: () => active,
-    hide() { persist(); active = false; allPapers.forEach(p => { p.hidden = true; }); menu.close(); scan.close(); },
+    hide() { persist(); active = false; allPapers.forEach(p => { p.hidden = true; }); menu.close(); scan?.close(); },
     address(url: URL) {
       if (!active) return;
       url.searchParams.set('entry', state.entry.id); url.searchParams.set('lang', state.language);

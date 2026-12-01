@@ -5,7 +5,8 @@ import SiteAbout from './SiteAbout.astro';
 interface Props { section?: 'photos' | 'letters' | 'elma' | 'about'; study?: boolean }
 const { section = 'photos', study = false } = Astro.props;
 const base = sitePath(study ? '/ui-study' : '/site');
-const publicRelease = import.meta.env.PUBLIC_RELEASE === 'true';
+// This checkout is the public-only site; originals remain in the full project.
+const publicRelease = true;
 ---
 <!doctype html>
 <html lang="zh-CN">

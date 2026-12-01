@@ -1,0 +1,874 @@
+{
+  "work": "だから僕は音楽を辞めた",
+  "scope": "11封书信正文；不含歌词",
+  "preparedOn": "2026-11-29",
+  "alignmentLevel": "letter; not sentence",
+  "status": "text-preparation-and-editorial-pass-complete; annotations-retained; not-independent-final-certification",
+  "letters": [
+    {
+      "id": "08-31-opening",
+      "order": 1,
+      "date": "8/31",
+      "sourceChineseDate": "8/31",
+      "zhCN": {
+        "text": "墨水快要没有了。\n\n我打算将旅途中所有随笔写下的诗歌、还有写真都放入这个木匣。\n每每在这个国家拍下街角的照片时，都会涌上一丝莫名怀念的气息。\n我拍照的技术完全不能看，但还是把没有糊的照片洗了出来。\nElma，这个匣子里的诗和曲也全都属于你了，怎么处置都可以的。\n它们对我来说已经完全没有意义了。\n\n到头来我还是这个样子啊。\n就算去了这么多地方也依然一心想着作品的、\n以自私自利的厌世者自居、对艺术癫狂的丑陋怪物。\n\n是这样的啊，最后我还是只有音",
+        "translator": "Odeinjul",
+        "sourceUrl": "https://www.bilibili.com/opus/746638128545005621",
+        "image": ".research/elma-text-review/odeinjul/letter-images/01-03.png",
+        "issues": [
+          {
+            "type": "faded-text",
+            "location": "末句末尾",
+            "note": "用户已查看并确认淡出为原稿正常表现；保留原图淡出及录文中的可见内容，不作为缺字、错误或待补项，不擅自补全。",
+            "status": "intentional-source-style-user-confirmed"
+          }
+        ],
+        "editorialNotes": [
+          {
+            "type": "translation-comparison",
+            "editor": "OpenAI Codex",
+            "note": "日文“必要ない”为“不再需要”，Odeinjul译为“不再有意义”；保留选定译本措辞。",
+            "status": "source-wording-preserved-with-editorial-note"
+          }
+        ]
+      },
+      "ja": {
+        "text": "もうインクも残り僅かになった。旅の間に書き溜めた詩と、写真をこの箱に入れておこうと思う。\nこの国は街角一つ撮っても、何処か懐かしい匂いがする。写真の腕はてんで駄目だけれど、ブレのないものだけでも印刷しておいた。\nエルマ、この箱に入れた詩と曲は全て君のものだから、自由にしてくれて良い、きっと僕にはもう必要ない。\n最後まで僕はこれだ。何処まで往っても作品のことばかりで、利己的で厭世家を気取る、\n芸術狂いの醜い化け物。\nそうだ、結局僕には音楽しかなかっ",
+        "source": {
+          "sourceUrl": "https://d.namu.moe/w/엘마에게%20보내는%20편지",
+          "cacheFile": ".research/elma-text-review/letters-ja-namu.html",
+          "tableIndexZeroBased": 4,
+          "includesDateHeader": true
+        },
+        "reviewStatus": "source-transcription; not-fully-verified-against-official"
+      },
+      "en": {
+        "paragraphs": [
+          "I don’t have much ink left.",
+          "I think I’ll fill this box with the songs I wrote while I was traveling and the pictures I took.",
+          "In this country, if I photograph even a single street corner, a familiar smell comes to me from somewhere.",
+          "I’m pretty terrible at taking pictures, but I printed all the ones that weren’t blurry.",
+          "Elma, all the words and melodies in this box are yours now, so you can do whatever you like with them. I certainly don’t need them anymore.",
+          "To the end, I stayed the same, no matter where I went.",
+          "An ugly monster driven mad by art, selfishly putting on an attitude of pessimism, thinking only of my work.",
+          "Yes, in the end, music, to me, was–"
+        ],
+        "source": {
+          "sourceUrl": "https://docs.google.com/document/d/1AYYdLls9-Q9GX0WNGIxoXgt_6Ne4jr6-bvVPd43UsGg/edit",
+          "cacheFile": ".research/elma-text-review/letters-en-complete.html",
+          "headingParagraphIndexZeroBased": 2,
+          "bodyParagraphStartInclusive": 7,
+          "bodyParagraphEndExclusive": 16,
+          "credits": [
+            "(Translated by EJ Translations)"
+          ]
+        },
+        "reviewStatus": "Japanese-comparison-editorial-pass-complete; not-independent-certification",
+        "editor": "OpenAI Codex",
+        "edition": "editorially-revised-reading-version",
+        "originalFile": "content-research/moonlight/letters.en.source.json",
+        "editorialChangeIds": [
+          "R069"
+        ],
+        "translatorCredits": [
+          "(Translated by EJ Translations)"
+        ]
+      },
+      "editorialReview": {
+        "reviewer": "OpenAI Codex",
+        "reviewedOn": "2026-11-29",
+        "scope": "existing-three-language-text-comparison; targeted-manuscript-checks; original-source-wording-preserved-or-logged"
+      }
+    },
+    {
+      "id": "03-14",
+      "order": 2,
+      "date": "3/14",
+      "sourceChineseDate": "3/14",
+      "zhCN": {
+        "text": "从窗边探出身所见的天空过于澄澈。\n忽然想起了关于你的种种，于是决定写这封信。\n这的确就是开端，虽然，现在来看写信可能更像是逃避也说不定。\n「在逃避些什么？」是你的话一定知道的吧。\n比如社会、人际、朋友、打工、人生之类的，不如说是在逃避一切。\n对了，在此之前。你大概会很吃惊吧，最近，我学会了做家务。\n就是那个以前连洗衣机都不太会用的我哦。\n人就是这样，总归会慢慢改变的。\n\n正如你所说的，Elma。\n一日是如此惊人的短暂，但只是碌碌地活着又太漫长了。\n一想到夏天就要这样结束了，\n就觉得自己哪怕有100年的时间也做不出什么像样的东西。\n实际上，一直在做的打工也辞掉了。是去年八月初时的事情。\nElma，会对人生觉得无可奈何的时候一定太多了。\n比如五十分的努力终究敌不过十分的才能，\n无论多么后悔，失败与成功间的不可逆性也是无法改变的。\n言语抵不过枪弹。疾病也不是能被奇迹治好的。\n\n即使如此，我还是觉得只有音乐是不同的。因为音乐是艺术啊。\n去创作为了他人的作品吧。最好是创作那种能获得好评的作品！\n——之类的，并不是庸俗的拜金主义者所说的那种话哦。\n而是如王尔德说的。（艺术）绝不是从破碎镜子中映照出的东西。\n艺术并不是人生的模仿啊。\n反而是人生在进行「对艺术的效仿」。\n\n但是，我最近一直在思考。如果最后不能继续生活下去了的话，\n创造出作品的这幅身体消逝了的话，就再也诞生不了新的作品了。\n无论怎么挣扎反复，我所创作的东西全都是由我的心、生活、体验而来。\n我的艺术就这样与人生联结在了一起。\n就好像它是一面真正的镜子一样。\n就这样，写的不过是份日记罢了，Elma。虽然在我看来，它确实是种艺术。\n和王尔德所否定的命题如此接近。\n所以啊。这份矛盾感一直在困扰着我，好痛苦。\n音乐也变得，不再有趣了。\n\nElma，你是怎么想的呢？",
+        "translator": "Odeinjul",
+        "sourceUrl": "https://www.bilibili.com/opus/746865993750413346",
+        "image": ".research/elma-text-review/odeinjul/letter-images/02-01.png",
+        "issues": []
+      },
+      "ja": {
+        "text": "窓際から身を乗り出したときに見えた空が余りにも良く澄んでいたものだから、ふと君のことを思い出して、手紙を認めようと思った。確かにそれが始まりではあったけれど、今思えば逃避に近いかもしれない。何から逃げたかったのかって、君ならわかるだろうけど。社会とか、関わりとか、友人とか、バイトとか、人生とか。要は全部だよ。その前にそうだ。驚くかもしれないけど、最近、家事を覚えたんだ。以前は洗濯機だって碌に回さなかった、僕がだよ。人間っていうのはゆっくりでも変わって行くんだろうね。\n君の言った通りだったよ、エルマ。一日は呆気ないほどに短いし、ただ生きるにも長い。このまま夏だって終わって往くんだと思うと、100年あっても真面な物なんて作れないんじゃないかという心地になる。実のところ、ずっと続けてたバイトも辞めた。去年の八月の初めに。\nエルマ、きっと人生はどうにもならないことの方が多い。50の努力じゃ10の才能には敵わないし、どれだけ悔いても失敗から成功への不可逆性は変えられない。言葉は銃弾には叶わない。病気は奇跡じゃ治らない。\nそれでも、音楽だけは違うと思ってたんだ。だって音楽は芸術じゃないか。人の為であるものを作れ。より良く評価の得られるものを！なんていう、鼻持ちならない拝金主義者共の言う限りじゃない。\nオスカーワイルド\nの言った通りなんだ。決してひび割れた鏡に映るものなんかじゃなかった。\n芸術が人生を真似るんじゃないんだ。\n人生が「芸術を模倣」する。\nでも、最近よく思うんだよ。結局のところ生活がなかったら、物を作るこの身体がなかったら、何も物は生まれないんだ。どう足掻いても僕から生まれるものは全て僕の心、生活、体験に由来していて、僕の芸術はそのまま人生に紐付いてしまう。本当の鏡であるかのように。\nこれじゃ、ただの日記なんだよ、エルマ。\n僕の中では確かに芸術である筈なのに。オスカーの否定したそれにとても近い。だからかな。\nその矛盾がずっと、苦しかった。音楽が、楽しくなくなったんだ。\nエルマ、君はどう思うんだろうか。",
+        "source": {
+          "sourceUrl": "https://d.namu.moe/w/엘마에게%20보내는%20편지",
+          "cacheFile": ".research/elma-text-review/letters-ja-namu.html",
+          "tableIndexZeroBased": 7,
+          "includesDateHeader": true
+        },
+        "reviewStatus": "source-transcription; not-fully-verified-against-official"
+      },
+      "en": {
+        "paragraphs": [
+          "When I leaned out the window to look out at the sky, it was so clear that I suddenly remembered you and thought that I would write you a letter. Well, that was what it was at the start, but thinking about it now, this is something like an escape. I think you know what I’m escaping from. From society, from connections, from friends, from my job, from life…. Basically, from everything.",
+          "Oh, right, before I get into that, I should tell you: This may surprise you, but I’ve recently learned to do housework. That’s right, me, who couldn’t even use a washing machine before. But I guess being a human means changing, however slowly.",
+          "It’s just like you said, Elma: A single day is far too short, but just living is too long. When I think that the summer is ending like this, I start to feel like I won’t be able to create anything serious even if I live to be 100. To tell you the truth, I quit the part-time job I used to have. It was at the beginning of last August.",
+          "Elma, there must be more things in life that we can do nothing about. Fifty measures of effort cannot match ten of talent, and no matter how much you regret it, you can’t reverse a failure into a success–that will never change. Words are no match for bullets. Illness cannot be cured by miracles.",
+          "Still, I believed that music alone was different. Because music is art, is it not? It is not bound by what those insufferable money-worshippers say: “Make things for other people. Make things that will earn better reviews!” It’s like Oscar Wilde said. Art isn’t a reflection in a cracked mirror. It is not art that imitates life. Life “imitates art.”",
+          "But lately I’ve been thinking. In the end, if you don’t have a life, if you don’t have a body that can make things, you won’t be able to create anything. No matter how I struggle against it, everything I create draws from my heart, my way of living, my experiences–in this way, my art is tied to my life. As if it really were a mirror.",
+          "This is really just a journal, Elma. To me it should certainly be art. It’s almost exactly the thing that Oscar denied. That contradiction has always caused me pain. Music has become something I can no longer enjoy.",
+          "What do you think, Elma?"
+        ],
+        "source": {
+          "sourceUrl": "https://docs.google.com/document/d/1AYYdLls9-Q9GX0WNGIxoXgt_6Ne4jr6-bvVPd43UsGg/edit",
+          "cacheFile": ".research/elma-text-review/letters-en-complete.html",
+          "headingParagraphIndexZeroBased": 20,
+          "bodyParagraphStartInclusive": 23,
+          "bodyParagraphEndExclusive": 38,
+          "credits": [
+            "(Translated by EJ Translations)"
+          ]
+        },
+        "reviewStatus": "Japanese-comparison-editorial-pass-complete; not-independent-certification",
+        "editor": "OpenAI Codex",
+        "edition": "editorially-revised-reading-version",
+        "originalFile": "content-research/moonlight/letters.en.source.json",
+        "editorialChangeIds": [
+          "R070",
+          "R071",
+          "R072",
+          "R073",
+          "R074"
+        ],
+        "translatorCredits": [
+          "(Translated by EJ Translations)"
+        ]
+      },
+      "editorialReview": {
+        "reviewer": "OpenAI Codex",
+        "reviewedOn": "2026-11-29",
+        "scope": "existing-three-language-text-comparison; targeted-manuscript-checks; original-source-wording-preserved-or-logged"
+      }
+    },
+    {
+      "id": "04-10",
+      "order": 3,
+      "date": "4/10",
+      "sourceChineseDate": "4/10",
+      "zhCN": {
+        "text": "这应该是第二次给你写信了。\n虽说是给你的信，但你大概不会读到吧。\n从这点来看更像日记也说不定。\n\n最近除了音乐之外还做了些什么呢？\n处理完了该做的事情。\n搬出了以前住的公寓。\n订下了前往那个国家的旅券、还简单地收拾了下行李。\n\n只带上了必需的随身物品、墨水瓶、万年笔、相机、\n木质吉他、以及装着诗与乐谱的木匣。\n靠着打工存下的资金的话、我觉得撑到夏天结束时应该没有问题的。\n\n接下来我就要踏上旅途了。\n人生最后的旅行。\n虽然现在说已经晚了，音乐怎么样之类的、不能热卖之类的、\n还有活着觉得很辛苦所有这些事，我真的觉得怎样都好了。\nElma。这次的旅行，会让我想到什么，又感受到什么呢。",
+        "translator": "Odeinjul",
+        "sourceUrl": "https://www.bilibili.com/opus/750585040288612391",
+        "image": ".research/elma-text-review/odeinjul/letter-images/04-02.png",
+        "issues": [],
+        "editorialNotes": [
+          {
+            "type": "translation-comparison",
+            "editor": "OpenAI Codex",
+            "note": "“アコースティックギター”指木吉他／原声吉他；Odeinjul“木质吉他”按来源保留。",
+            "status": "source-wording-preserved-with-editorial-note"
+          }
+        ]
+      },
+      "ja": {
+        "text": "手紙を書くのはこれで二通目になる。手紙と言っても君が読むことは、たぶんないだろうから、日記に近いんだろうと思うけれど。最近は音楽以外に何をしてたんだろうね。身の回りの整理をした。マンションを引き払った。あの国へ向かう旅券を手に入れて、簡単な荷造りをした。最低限の荷物と、インク瓶と、万年筆と、カメラと、アコースティックギターと、詩と楽譜を仕舞う木箱だけ。バイトで貯めてきた資金があれば、夏が終わるまでは持つだろうと思う。\nこれから僕は旅に出る。人生最後の旅だ。\n今更な話だけどさ、音楽がどうとか、売れないだとか、生きるのが苦しいだとか、\n本当にもういいんだ。エルマ。この旅で僕は何を思って、何を感じるんだろう。",
+        "source": {
+          "sourceUrl": "https://d.namu.moe/w/엘마에게%20보내는%20편지",
+          "cacheFile": ".research/elma-text-review/letters-ja-namu.html",
+          "tableIndexZeroBased": 37,
+          "includesDateHeader": true
+        },
+        "reviewStatus": "source-transcription; not-fully-verified-against-official"
+      },
+      "en": {
+        "paragraphs": [
+          "This will be the second letter I have written.",
+          "I say letter, but you probably won't read this, so I think it's more of a journal.",
+          "I've been doing some things lately, other than music.",
+          "Putting my affairs in order.",
+          "Moving out of my apartment.",
+          "I bought a ticket headed for that country, and packed my things.",
+          "Only the bare essential luggage, an ink bottle, a fountain pen, a camera, an acoustic guitar, and a wooden box to hold poems and sheet music.",
+          "I think the money I saved up from my part time job should last me until the end of summer.",
+          "Now I depart for my journey.",
+          "My life's final journey.",
+          "It's a bit late to mention it, but how my music is, if it will sell or not, whether life is painful or not, I really don't care anymore.",
+          "Elma. I wonder what I will think of during this journey, what I will feel."
+        ],
+        "source": {
+          "sourceUrl": "https://docs.google.com/document/d/1AYYdLls9-Q9GX0WNGIxoXgt_6Ne4jr6-bvVPd43UsGg/edit",
+          "cacheFile": ".research/elma-text-review/letters-en-complete.html",
+          "headingParagraphIndexZeroBased": 1189,
+          "bodyParagraphStartInclusive": 1191,
+          "bodyParagraphEndExclusive": 1204,
+          "credits": []
+        },
+        "reviewStatus": "Japanese-comparison-editorial-pass-complete; not-independent-certification",
+        "editor": "OpenAI Codex",
+        "edition": "editorially-revised-reading-version",
+        "originalFile": "content-research/moonlight/letters.en.source.json",
+        "editorialChangeIds": [
+          "R075",
+          "R076",
+          "R077",
+          "R078"
+        ],
+        "translatorCredits": []
+      },
+      "editorialReview": {
+        "reviewer": "OpenAI Codex",
+        "reviewedOn": "2026-11-29",
+        "scope": "existing-three-language-text-comparison; targeted-manuscript-checks; original-source-wording-preserved-or-logged"
+      }
+    },
+    {
+      "id": "04-20",
+      "order": 4,
+      "date": "4/20",
+      "sourceChineseDate": "4/20",
+      "zhCN": {
+        "text": "我正留宿在一个叫隆德的城市里。\n这座古城在地理上坐落在国家的最南端，\n是一座拥有国内历史最悠久大学的学生城。\n\n12世纪建成的隆德大圣堂里\n安置着一台老旧的天文时钟，\n一天两次，当迎来特定时间时里面的机关就会动起来。\n避开礼拜的时间，\n在圣堂里的某处构思诗歌，\n已经成为了我在这座城市里日课似的事情。\n我一边回想着在关町生活时的点滴，一边写下诗行。",
+        "translator": "Odeinjul",
+        "sourceUrl": "https://www.bilibili.com/opus/753151545246220309",
+        "image": ".research/elma-text-review/odeinjul/letter-images/05-01.png",
+        "issues": [
+          {
+            "type": "reference-date-correction",
+            "location": "日期",
+            "note": "官方slide12、当前日文转录和英文整理均为4/20，简中图片一致；此前研究记录误称其他来源为4/24，现纠正该记录。",
+            "authorityImage": ".research/official/moonlight/slide12.webp",
+            "status": "resolved-with-source-note"
+          }
+        ]
+      },
+      "ja": {
+        "text": "ルンド\nという街の一室に泊まってる。地理的には国の南端に当たる古都で、\n国内最古の大学\nを擁する学生の街。12世紀に建てられたらしいルンド大聖堂には古い天文時計が設置されていて、1日に二度、ある時間を迎えると絡繰が動く。\n礼拝の時間を避けて、聖堂内の一席でぼうと詩を考えるのがこの街での日課みたくなっている。\n関町で暮らしてた頃のことを思い返しながら、詩を書いてる。",
+        "source": {
+          "sourceUrl": "https://d.namu.moe/w/엘마에게%20보내는%20편지",
+          "cacheFile": ".research/elma-text-review/letters-ja-namu.html",
+          "tableIndexZeroBased": 11,
+          "includesDateHeader": true
+        },
+        "reviewStatus": "source-transcription; not-fully-verified-against-official"
+      },
+      "en": {
+        "paragraphs": [
+          "I'm staying in a city called Lund.",
+          "Geographically, it's an old city, located in the southern tip of the country. Known as the city of scholars, it's home to the country's oldest university.",
+          "The Lund Cathedral is said to be built around the 12th century. There's an old astronomical clock there. The clock's machinery moves twice a day at certain times. Avoiding church service, I sit somewhere, absentmindedly thinking about the lyrics that I'm going to write. You can say this has sort of become my daily routine here in this city.",
+          "While reminiscing about the time when I was living in Sekimachi, I'm writing my lyrics."
+        ],
+        "source": {
+          "sourceUrl": "https://docs.google.com/document/d/1AYYdLls9-Q9GX0WNGIxoXgt_6Ne4jr6-bvVPd43UsGg/edit",
+          "cacheFile": ".research/elma-text-review/letters-en-complete.html",
+          "headingParagraphIndexZeroBased": 317,
+          "bodyParagraphStartInclusive": 320,
+          "bodyParagraphEndExclusive": 326,
+          "credits": [
+            "(Translated by Night Deer Translations)"
+          ]
+        },
+        "reviewStatus": "Japanese-comparison-editorial-pass-complete; not-independent-certification",
+        "editor": "OpenAI Codex",
+        "edition": "editorially-revised-reading-version",
+        "originalFile": "content-research/moonlight/letters.en.source.json",
+        "editorialChangeIds": [],
+        "translatorCredits": [
+          "(Translated by Night Deer Translations)"
+        ]
+      },
+      "editorialReview": {
+        "reviewer": "OpenAI Codex",
+        "reviewedOn": "2026-11-29",
+        "scope": "existing-three-language-text-comparison; targeted-manuscript-checks; original-source-wording-preserved-or-logged"
+      }
+    },
+    {
+      "id": "05-06",
+      "order": 5,
+      "date": "5/6",
+      "sourceChineseDate": "5/6",
+      "zhCN": {
+        "text": "从隆德北上，在前往斯德哥尔摩的途中遇到了贼。\n尽管已经没有可以失去的东西了，但分开保管的少许现金，\n以及带来备用的墨水被偷走还是让我有些困扰。\n虽然你应该知道的，我曾决定写作时只会用这支万年笔，\n以及特定的墨水。唉，为了不让墨水被用完我会尽量省着点用的。\n\n最近思考过人生的赏味期限这件事。\n对我而言人生和音乐很像，所以说是创作的赏味期限也可以。\n松尾芭蕉曾说过「要如三尺之童一般创作俳谐」。\n我觉得对于音乐创作也是同样的道理。\n比起堆满精湛技巧所作出的作品，\n那些虽稚拙却能感受到耀眼的冲动的才是真正的好作品。\n所以啊，我的音乐，曾经真的很有趣过\n但是这最初的冲动过了两三年就消散得无影无踪了。\n说实话，就是过了赏味期限吧。\n我除了音乐之外别无他物。\n即使如此也还是不能如自己所想一般去创作，但其实我连改变\n现状的心思都没有，更不要提目标了。\n仍仍是散漫地，茫然地，迟钝地活着，继续着艺术的模仿。\n简直就像骑在刹车坏掉的自行车上一样。\n最近几年里，朔太郎诗集里的那一小节一直萦绕在我脑海中。\n「能让我的感情璀璨燃烧的构想，啊啊，已经无处可寻了。」",
+        "translator": "Odeinjul",
+        "sourceUrl": "https://www.bilibili.com/opus/763184176557981750",
+        "image": ".research/elma-text-review/odeinjul/letter-images/07-02.png",
+        "issues": [
+          {
+            "type": "source-typo",
+            "location": "“仍仍是散漫地”",
+            "note": "再次读图仍呈“仍仍”，保留来源字形；如做阅读版，可另建议校为“仍旧”，但不混入来源录文。",
+            "status": "resolved-with-source-note"
+          }
+        ]
+      },
+      "ja": {
+        "text": "ルンドから北上して、ストックホルムへ向かう道中でスリに遭った。失うほどの物も\nもう無いけれど、分けて保管していた幾らかの現金と、余分に持ってきていたインクを\n盗られてしまったことだけは気にかかった。知ってるだろうけど、僕は物を書くときは\nこの万年筆と、決められたインクを使うと決めてるから、まぁ、無くならないように節約するよ。\n人生の賞味期限のことを考えてたんだ。僕にとって人生は音楽に近いから、創作の賞味\n期限と言い換えてもいい。松尾芭蕉は「俳諧は三尺の童にさせよ」という言葉を遺した。\n音楽に関しても同じことが言えると思ってる。慣れて技巧ばかり凝らすようになって\nしまった作品よりも、稚拙であっても艶のある衝動を感じる作品こそが本当に\n良い物なんだろう。だから、僕の音楽は、それが本当に楽しくなった、初期衝動の二、三年目で\n終わってしまっているんだ。有り体に言ってしまえば、賞味期限が切れたんだ。\n僕には音楽しかない。それでも思うように作れず、かと言って現状を打開する心意気も\nなく、目標もなく、ただだらだらと、漫然と、鈍重な動きで、芸術の真似事を続けていた。\nブレーキの壊れた自転車を漕ぐみたいに。ここ数年はずっと、朔太郎の詩集に書かれている\nあの一節が散ら付く。\n「ぼくの感情を燃え爛すやうな構想は　ああもう　どこにだつてありはしない。」",
+        "source": {
+          "sourceUrl": "https://d.namu.moe/w/엘마에게%20보내는%20편지",
+          "cacheFile": ".research/elma-text-review/letters-ja-namu.html",
+          "tableIndexZeroBased": 29,
+          "includesDateHeader": true
+        },
+        "reviewStatus": "source-transcription; not-fully-verified-against-official"
+      },
+      "en": {
+        "paragraphs": [
+          "North of Lund, on a road towards Stockholm, I was pickpocketed.",
+          "Well, I don't really have anything left to lose, but I was bothered that they stole some cash that I had and the extra ink that I had brought with me. As you know, I'm determined to use this old pen and this ink when I write things, so, well, I will use it sparingly so it does not run out.",
+          "I’ve been thinking about life’s expiration date.",
+          "I think that since life is similar to music to me, you can also say it's the same with the expiration date of a work of art. Matsuo Basho left a quote saying \"Let your haikus be written as if by a child.\"",
+          "I think that can also be said about music.",
+          "Rather than focusing on works of music that we have been used to, music that focus on technical skills to create, the really good ones are the works that have been made poorly but have inspirational impulse within them.",
+          "And so, that's what made my music really fun to me, but it stopped 2 or 3 years after my initial impulse. And if I am to be honest, it’s already passed its expiration date.",
+          "There’s nothing but music for me.",
+          "Still, I couldn't create as much music as I wanted to, I didn't have the heart to break out of the current problems, nor did I have any goals, and I just continued to imitate the art in a sluggish, aimless, slow manner. It’s like pedaling a bicycle with broken brakes. For the past few years, this passage from Hagiwara Sakutarō’s poetry collection has kept flickering through my mind.",
+          "\"The thoughts that burn my emotions, alas, they are no longer to be found anywhere\""
+        ],
+        "source": {
+          "sourceUrl": "https://docs.google.com/document/d/1AYYdLls9-Q9GX0WNGIxoXgt_6Ne4jr6-bvVPd43UsGg/edit",
+          "cacheFile": ".research/elma-text-review/letters-en-complete.html",
+          "headingParagraphIndexZeroBased": 983,
+          "bodyParagraphStartInclusive": 985,
+          "bodyParagraphEndExclusive": 996,
+          "credits": [
+            "(Translated by anko;-;)"
+          ]
+        },
+        "reviewStatus": "Japanese-comparison-editorial-pass-complete; not-independent-certification",
+        "editor": "OpenAI Codex",
+        "edition": "editorially-revised-reading-version",
+        "originalFile": "content-research/moonlight/letters.en.source.json",
+        "editorialChangeIds": [
+          "R079",
+          "R080",
+          "R081",
+          "R082"
+        ],
+        "translatorCredits": [
+          "(Translated by anko;-;)"
+        ]
+      },
+      "editorialReview": {
+        "reviewer": "OpenAI Codex",
+        "reviewedOn": "2026-11-29",
+        "scope": "existing-three-language-text-comparison; targeted-manuscript-checks; original-source-wording-preserved-or-logged"
+      }
+    },
+    {
+      "id": "05-17-linkoping",
+      "order": 6,
+      "date": "5/17",
+      "sourceChineseDate": "5/17",
+      "zhCN": {
+        "text": "我现在住在一座叫Rinshoopin的城镇里。\n日语里的发音应该更接近Rinnsheepin也说不定。\n这里虽然不大，但是街景非常美丽。\n离市中心不远处，有一座叫Gamra Rinnshoopin的野外博物馆。\n虽说是博物馆，但并不是什么宏伟的建筑。\nGamra在这个国家的语言里，有着「古老」的意思。\n只是把Rinshoopin曾经的街容与日常按原样保存了下来，\n非要形容一下的话就是只有一部分街道回到了十九世纪的感觉。\n要是哪一天你也造访了这个国家的话，来看看这座美丽的城镇也不错。\n\n关于几天前写下的那首诗。里面所谓的花绿青，也就是祖母绿。\n因为我在诗词方面是平庸到无可救药啊，\n有些诗句如果不先定下主题，就写不出好的内容。\n花绿青是有毒性的人工染料。那首诗里全都是用来描述泪水的喔。\n泪水一定和毒药类似。\n痛苦的泪、喜悦的泪、不甘的泪、\n同情的泪，感动的泪以及后悔的泪，全都是有毒性的。\n不管是为了从压力中保护身体的防御措施、\n还是在整理情绪，这些说法怎样都好。\n但要我来说的话就是逃避吧。\n是软弱哦。感情太过软弱的话，泪水就是将这份软弱正当化的麻醉剂。\n为了欺骗内心的泪水，完全是自我陶醉罢了。是麻痹人格的，毒药。\n那时候的我并不知道这些。\n要是能在回忆和作品被嘲笑的当场\n把那些家伙全都打飞的话，那样就太好了。\n隐藏在自尊深处的泪水，根本算不上是慰藉，而是实实在在的毒啊。\n真的，我是这样想的。",
+        "translator": "Odeinjul",
+        "sourceUrl": "https://www.bilibili.com/opus/768391708440264726",
+        "image": ".research/elma-text-review/odeinjul/letter-images/09-01.png",
+        "issues": [
+          {
+            "type": "inline-annotation",
+            "location": "首句Rinshoopin上方",
+            "note": "图片在拉丁字母地名上方另写“林雪平”，这里单独保留注记，不改变原文拼写。",
+            "status": "resolved-with-source-note"
+          }
+        ]
+      },
+      "ja": {
+        "text": "リンショーピン\nリンショーピンという街にいる。日本語での発音はたぶん、\nリンシェーピン\nの方が近いんだろうか。\nそこまで大きくなく、でも美しい街だよ。街の中心部から少しした所に、ガムラリンショーピンという野外博物館がある。博物館と言っても仰々しい建物があるわけじゃない。ガムラはこの国の言葉で、「古い」という意味で、リンショーピンの昔の街並みや暮らしをそのまま保存した、言ってみれば街の一部分だけ19世紀に戻ったような場所だよ。もしいつか君がこの国を訪れるなら、素敵な街だから行ってみると良い。\n数日前書いた詩\nについて。\n花緑青\nと云うのは、つまり此れは\nエメラルドグリーン\nだ。僕は詩に関してどうしようもなく凡庸だから、先ずテーマを据えないと碌にものが書けない節がある。花緑青は毒性の人工染料だ。あの詩に書かれているのは全て涙のことだよ。涙というのはきっと毒に近い。\n苦しさからの涙も、嬉しさからの涙も、悔しさの涙も、同情の涙も、感動の涙も、後悔の涙も、\n全て毒性の何かだ。ストレスから身を守るための防衛機能だとか、感情の整理だとかも、そんなことはどうでも良い。僕に言わせれば逃避だ。弱さなんだよ。感情が弱さなら、涙は弱さを正当化するための麻酔だ。心を誤魔化すための涙は、全て自己陶酔でしかない。人格を麻痺させる、毒だ。あの頃の僕にはそれがわからなかった。想い出を、作品を笑われたならその場でそいつを殴り飛ばしてやれたら、それだけで良かったんだ。自尊感情の裏に隠れて流す涙なんてのは、慰めにもならない、\n本当の毒だ。本当に、そう思うよ。",
+        "source": {
+          "sourceUrl": "https://d.namu.moe/w/엘마에게%20보내는%20편지",
+          "cacheFile": ".research/elma-text-review/letters-ja-namu.html",
+          "tableIndexZeroBased": 19,
+          "includesDateHeader": true
+        },
+        "reviewStatus": "source-transcription; not-fully-verified-against-official"
+      },
+      "en": {
+        "paragraphs": [
+          "I'm in a city called Linköping",
+          "In Japanese, perhaps pronouncing it Rinshēpin would be closer to the actual pronunciation.",
+          "It's not that big of a city, but it's beautiful.",
+          "Close to the city center, there's an open air museum called Gamla Linköping.",
+          "I said it's an open air museum, but there's actually no building there that's big or eye-catching or anything of the sort.",
+          "Gamla means \"old\" in swedish, and there, the townscape and livelihood of early Linköping is preserved as-is. Should I try to put it into words, it's only this part of the city that feels like one is being taken back to the 19th century; it's that kind of place.",
+          "It's a wonderful city, so should you ever visit this country, I think you should try going here too.",
+          "I'll talk about the song I wrote some days ago. This thing called \"Flower Verdigris\" is, in other words, \"Emerald Green.\"",
+          "I'm hopelessly mediocre when it comes to writing lyrics so if I don't come up with a theme first, I can hardly write anything worthwhile.",
+          "The Emerald Green is an artificial poisonous dye. In that song, it all refers to \"tears.\"",
+          "\"Tears\" are surely similar to poison.",
+          "Tears that come from suffering, happiness, bitterness, sympathy, being deeply moved, regret, they all are some sort of a poison.",
+          "I don't care whether they're a defense mechanism to protect the body against stress or if they're to sort out feelings.",
+          "To me, they're all escapism.",
+          "They're a weakness. If feelings are a weakness, then tears are an anesthesia to justify that weakness.",
+          "Tears that come out in order to deceive the heart, are nothing but narcissism. They're a poison that numbs character.",
+          "Back then, I didn't know that.",
+          "If my memories and work were laughed at back then,",
+          "If only I could have punched the person who laughed at them and sent him flying, that alone would have been enough.",
+          "Tears that are hidden behind feelings of pride or self-esteem don't provide comfort, they're truly a poison.",
+          "I really, truly think they are."
+        ],
+        "source": {
+          "sourceUrl": "https://docs.google.com/document/d/1AYYdLls9-Q9GX0WNGIxoXgt_6Ne4jr6-bvVPd43UsGg/edit",
+          "cacheFile": ".research/elma-text-review/letters-en-complete.html",
+          "headingParagraphIndexZeroBased": 603,
+          "bodyParagraphStartInclusive": 605,
+          "bodyParagraphEndExclusive": 631,
+          "credits": [
+            "(Translated by Night Deer Translations)"
+          ]
+        },
+        "reviewStatus": "Japanese-comparison-editorial-pass-complete; not-independent-certification",
+        "editor": "OpenAI Codex",
+        "edition": "editorially-revised-reading-version",
+        "originalFile": "content-research/moonlight/letters.en.source.json",
+        "editorialChangeIds": [
+          "R083",
+          "R084"
+        ],
+        "translatorCredits": [
+          "(Translated by Night Deer Translations)"
+        ]
+      },
+      "editorialReview": {
+        "reviewer": "OpenAI Codex",
+        "reviewedOn": "2026-11-29",
+        "scope": "existing-three-language-text-comparison; targeted-manuscript-checks; original-source-wording-preserved-or-logged"
+      }
+    },
+    {
+      "id": "05-17-gamla-stan",
+      "order": 7,
+      "date": "5/29",
+      "sourceChineseDate": "5/17",
+      "zhCN": {
+        "text": "我现在留宿在斯德哥尔摩的Gamla Stan中的一间旅社里。\n这几天的大雨令我陷入了进退不得的窘境。\nGamla的意思我想之前已经写过，总之，这里是用石头铺地的老城区。\n虽然从窗边望下，鹅卵石铺成的窄巷每时每刻都映射着魅力，\n但是如此的骤雨，就算踏出屋外一步都很麻烦，所以只好呆在房间\n里书写诗歌。\n想和你聊聊Henry Darger的故事。\n他在伊利诺伊州芝加哥市里的一间一室公寓里，\n独自一人坚持撰写故事长达六十年之久。你知道吗？\n从未给谁读过的，写了一遍又一遍的故事，\n在他死前半年搬到养老院之后，才第一次被他人所见。\n那可是有着1万5145页原稿以及数百张插画的小说哦。\n直到今天，也还是世界上最长的长篇小说。\n身为创作者的我们，本应都是Henry Darger的模样。\n评价也好名声也好，金钱也好权力也好，都应视若浮云。\n但仅仅是无欲地，真正为了自己去创作的人，这世间又剩下多少呢。\n我一直在思考。他们一定是在创作本身中寻到了幸福吧。\n虽说幸福的价值因人而异，但若连幸福都不能被客观地测量的话，\n如果生活方式本身成为了那个指标的话。\n那样，我的所作所为不过是本末倒置罢了。\n只是怀揣着「想做出能热卖的作品、想能写下比他人更优异的文字、\n仅仅想要被认可」这些理由。\n一直「凭什么只有那些家伙大受好评」地埋怨着。\n以嫉妒和愤懑作为原动力将创作继续着。\n那样的话，就应该因为卖不出去而心安理得地割舍掉它。\n随便找一份什么工作，在闲暇之余创作，\n即使在苦难中也必须寻找幸福。\n我对待音乐的态度，完全是错误的啊。\n我渐渐明白了这些。\n原来是这么简单的道理啊。\n但是，如果是那样的话，我曾经的生活方式与正解毫不沾边的话，\n\n那我的人生，岂不是毫无意义吗？\n如此生活至今的我们，也太不值得了吧？\nElma。你是怎么想的呢。",
+        "translator": "Odeinjul",
+        "sourceUrl": "https://www.bilibili.com/opus/770577971346931785",
+        "image": ".research/elma-text-review/odeinjul/letter-images/10-01.png",
+        "issues": [
+          {
+            "type": "source-date-error",
+            "location": "日期",
+            "note": "Odeinjul图片误标5/17；已对照官方slide21确认该封为5/29。保留原图日期，并单列官方日期。",
+            "authorityImage": ".research/official/moonlight/slide21.webp",
+            "status": "resolved-with-source-note"
+          }
+        ],
+        "editorialNotes": [
+          {
+            "type": "translation-comparison",
+            "editor": "OpenAI Codex",
+            "note": "“割り切れば良かった”宜理解为接受作品卖不出去的现实；Odeinjul“割舍掉它”容易被理解为舍弃创作，原录文保留。人物对达格作品纪录的说法按作品原文保留，不当作本项目独立核实的当代事实。",
+            "status": "source-wording-preserved-with-editorial-note"
+          }
+        ]
+      },
+      "ja": {
+        "text": "ストックホルムのガムラスタンという街のホテルにて、数日間の大雨で立ち往生する羽目になった。ガムラの意味は確か以前書いていたかな。要するに、この街は石畳の旧市街だよ。窓辺から見下ろす玉石敷きの細通りはいつ見ても魅力には映るけど、こうまで雨が降ると一足外に出るのも億劫だから、部屋でただ曲と詩を書いてる。\nヘンリーダーガーのことを一度話したかったんだ。イリノイ州シカゴのワンルームのアパートで、\n彼は60年以上に渡ってずっと一人で物語を描き続けた。知ってるかな。誰に見せるわけでもなく書き重ねられた彼の作品は、彼が死の半年前、施設へ入れられた後になって、初めて他人の目に触れることになった。1万5145ページの小説原稿と、数百枚の挿絵だよ。今でも、単一では世界一長い長編小説なんだ。\n本当は僕たち創作家は、みんなヘンリーダーガーであるべきなんだ。評価や名声や、お金や権力なんてどうでも良い筈なんだ。ただ無欲に、本当に自分の為だけにものを作れる人間が、世の中にどれくらい居るだろう。ずっと考えていた。彼はきっと作る行為自体に幸せを見出していたんだろう。\n幸せの価値なんて人次第だけど、その幸せすら客観的に測れるものでないのなら。生き方自体がその指標になるのだと云うのなら。それなら、僕のしてきたことは\nただの倒錯だ。\n売れるものを作りたい、他人よりも良いものが書きたい、ただ\n認められたい\nという理由しかなかった。どうして彼奴だけが評価されるんだと愚痴を垂れる。妬み、嫉みを原動力に創作を続ける。それなら売れないなりに割り切れば良かった。何か仕事を見つけて、生活の合間にものを書いて、苦し紛れでも幸せを見つけなければいけなかった。僕の音楽への在り方は、間違いだ。そういうことが漸く解ったんだ。それだけのことだったんだよ。でも、もし仮にそうだとして、僕のしてきた生き方が少しも\n正解\nに掠らないものだったとして、\nそれじゃあ、あんまりにも不毛じゃないか。こうまでして生きてきた僕たちが、あまりに報われないじゃないか。\nエルマ。君ならどう思うんだろうか。",
+        "source": {
+          "sourceUrl": "https://d.namu.moe/w/엘마에게%20보내는%20편지",
+          "cacheFile": ".research/elma-text-review/letters-ja-namu.html",
+          "tableIndexZeroBased": 21,
+          "includesDateHeader": true
+        },
+        "reviewStatus": "source-transcription; not-fully-verified-against-official"
+      },
+      "en": {
+        "paragraphs": [
+          "I'm staying in a hotel in Gamla Stan. It's bad, but it's been raining heavily for some days and I've been stuck inside my room.",
+          "I think I've written about the meaning of Gamla before. In short, this town is an old town where the pavements are made out of stones.",
+          "The pebbles-covered alley I looked down from the window is always fascinating, but with the rain falling so heavily like this, even going out for a bit is a bother so I'm just writing songs and lyrics in my room.",
+          "I want to talk about Henry Darger for a bit.",
+          "For more than 60 years, he kept writing stories alone in a one-room apartment in Chicago, Illinois. Perhaps you know about him.",
+          "He ended up in a retirement home, and half a year before he died, for the first time others finally got to see his hidden works that he piled up.",
+          "It's a 15,145 page manuscript of a novel and some hundred illustrations. Even now, it's still the world's longest novel ever written.",
+          "The truth is, all of us creative artists should be like Henry Darger.",
+          "We shouldn't care about things like praise, fame, money, or power.",
+          "Purely making something just for the sake of their own without thinking about gaining anything out of it… How many people in this world are capable of that, I wonder.",
+          "I've always been thinking about this - he must've found happiness in the act of creating itself.",
+          "Each person considers what happiness is differently, but if even that happiness isn't something that can be objectively measured,",
+          "If it's measured by one's way of life itself,",
+          "Then what I've been doing up until now is just some deviancy.",
+          "I want to make something that sells, I want to write something better than what other people write, I just want to be recognized; I've been doing everything with these as the only motive.",
+          "\"Why is he, and only he who gets all the recognition?\" - I grumble like that over and over.",
+          "I continue making works with envy and jealousy as the driving force.",
+          "If that was so, I should have come to terms with my work not selling. I should've found some job, then write something when I have the time. I should've gone looking for happiness even in desperation.",
+          "I've been doing music wrong this whole time.",
+          "I finally realized that.",
+          "That's all there is to it.",
+          "But supposing that is true, if the way I've been living my life isn't correct in the slightest,",
+          "then it really is fruitless, isn't it?",
+          "Isn't there no reward for us who've been living like this?",
+          "What do you think, Elma?"
+        ],
+        "source": {
+          "sourceUrl": "https://docs.google.com/document/d/1AYYdLls9-Q9GX0WNGIxoXgt_6Ne4jr6-bvVPd43UsGg/edit",
+          "cacheFile": ".research/elma-text-review/letters-en-complete.html",
+          "headingParagraphIndexZeroBased": 752,
+          "bodyParagraphStartInclusive": 755,
+          "bodyParagraphEndExclusive": 786,
+          "credits": [
+            "(Translated by Night Deer Translations)"
+          ]
+        },
+        "reviewStatus": "Japanese-comparison-editorial-pass-complete; not-independent-certification",
+        "editor": "OpenAI Codex",
+        "edition": "editorially-revised-reading-version",
+        "originalFile": "content-research/moonlight/letters.en.source.json",
+        "editorialChangeIds": [
+          "R085"
+        ],
+        "translatorCredits": [
+          "(Translated by Night Deer Translations)"
+        ]
+      },
+      "editorialReview": {
+        "reviewer": "OpenAI Codex",
+        "reviewedOn": "2026-11-29",
+        "scope": "existing-three-language-text-comparison; targeted-manuscript-checks; original-source-wording-preserved-or-logged"
+      }
+    },
+    {
+      "id": "06-26",
+      "order": 8,
+      "date": "6/26",
+      "sourceChineseDate": "6/26",
+      "zhCN": {
+        "text": "哥特兰岛上的维斯比是座曾在维京时代繁荣过，现已衰落的\n贸易之城。如今这里依然能感受到残留着的中世纪色彩。\n这里的「环城城墙」包围着整个城镇，听说中世纪时就已建成。\n可以在这里看到千年未变的风景。\n我就在这座城镇的一室里写着这封信。\n城中央有一座名叫阿尔梅达伦的公园，正值群花绽放的时节。\n坐在木长椅上，能看到海鸟从面前走过，听见镇里教会遥远的钟声\n回响。除此之外还有什么来着，对了，这里的海非常漂亮哦！\n已经到了这么远的地方了。想起启程前的时光，总觉得有些怀念。\n\n今天想写的，不是有些晦涩的创作话题，而仅是我个人的事情。\n以前的我是有过自尊的。\n要是作品被贬低了的话，就会涌出与那份羞耻相当的愤怒。\n无论被怎样卑劣地否定，也只会想着要作出能颠覆他们印象的作品。\n每晚，借着皎明月光执笔的我，一直思考着如何报复那些我恨\n不得想杀掉的家伙。怎么可能败给他们，这种幼稚的反抗心就是激发\n我创作的汽油。创作的最大原动力是愤怒，我很好地理解了这句话。\n大概是去年初夏的时候。\n某日的斜阳下，我久违地一个人抱着吉他在车站旁的环形路口歌唱着。\n就是所谓的街头表演。\n辞去了一直在做的打工，靠着惯性继续着创作的那个时期。\n记得那是没多少人经过的小路，对面的商店街被灼烧般的橘红色\n夕阳照耀着。偶尔会有走过的学生或社畜、年轻男女、老人轻轻停\n下脚步聆听，不久没了兴趣便转身离开。\n那样反复的情形理所当然地没有什么变化。但在曲间调音结束时，\n我抬头一看，有一位中年男性站在那里远眺着我。\n我于是轻轻地点下头，重新拿好吉他。\n开始弹奏下一首曲子的几分钟内，他一言不发地静静听着。\n伴奏渐进尾声，他好像失去了兴趣般转回了身体。\n他的感想只有一句话。\n「真无趣的歌啊」\n你觉得我当时是怎么想的呢？\n一切都无所谓了。\n一切都没有意义啊，Elma。\n我即刻停下演奏，经由对面的商店街回到了家里。\n那一日所见难辨夜色的暮光，我至今仍无法忘怀。",
+        "translator": "Odeinjul",
+        "sourceUrl": "https://www.bilibili.com/opus/799228379651899392",
+        "image": ".research/elma-text-review/odeinjul/letter-images/13-01.png",
+        "issues": [],
+        "editorialNotes": [
+          {
+            "type": "translation-comparison",
+            "editor": "OpenAI Codex",
+            "note": "日文仅为“鸟”及“年月不变”；简中“海鸟”“千年”是来源具体化措辞，按选本保留，不据此改写日文。",
+            "status": "source-wording-preserved-with-editorial-note"
+          }
+        ]
+      },
+      "ja": {
+        "text": "ゴットランド島のヴィスビーはヴァイキング時代に繁栄し、衰退した貿易都市で、今も中世の匂いが色濃く残る遺跡の街だ。輪壁と呼ばれる、街の周囲をぐるりと囲む城壁は中世に作られたもので、年月が経っても変わらない姿を見ることが出来る。その街のホテルの一室で僕は筆を執っている。街の中央にあるアルメダールの公園はこの季節、花が咲き乱れていて、木造りのベンチに座れば目前を鳥が歩く。街の教会の鐘が遠くから鳴る。\n後は何だろう。海が凄く綺麗なんだ。随分遠くまで来た。旅に出る前が、何だか懐かしいよ。\n今日書くのは、小難しい創作の何たるかが云々じゃなくて、ただ僕個人の話だ。以前は僕にもプライドという物があって、作品を貶されれば、その貶された分だけ怒りが湧いてきた。どれだけこっ酷く否定されても、それすら覆すだけの作品を作ろうと思っていた。毎晩、月明かりを頼りにペンを執りながら、殺したい程憎い奴らを見返すことだけを考えた。負けて溜まるものかなんていう、青臭い反抗心が僕のガソリンだった。創作の一番の原動力は怒りだっていう言葉を、自分で良く理解していたものだ。\n昨夏の初め頃だったかな。ある日の夕方に、僕は久し振りに駅前のロータリーでギターを抱えて歌を歌っていたんだ。路上ライブというやつさ。ずっと続けていたバイトを辞めてから、\n惰性\nで曲を書いていた時期だ。人通りの少ない場所だった。向かいの商店街に燻るようなオレンジの茜が差していた。偶に通る学生や社会人、若い男女、老人が軽く足を止めて、興味を失ってまた去っていく。その繰り返しは当たり前のように変わっていなかった。曲間のチューニングを終えた時だった。ふと目の前を見ると、中年の男性が立ち止まって此方を眺めていた。僕は軽く頭を下げて、\nギター\nを持ち直した。次の曲を弾き始めてから数分間、彼は何も言わずに歌を聴いていた。伴奏も終盤に差し掛かった時、興味を失ったかのように身体を前に戻して、彼の感想は一言だった。\n「詰まんない歌だな。」って。僕はそれを聞いて何を思ったと思う？\nどうでもよかった。\nどうでもよかったんだ、エルマ。僕はそこで演奏を止めて、向かいの商店街から帰路に着いた。あの日見た夜紛いの夕暮れを、僕はまだ忘れられないままでいる。",
+        "source": {
+          "sourceUrl": "https://d.namu.moe/w/엘마에게%20보내는%20편지",
+          "cacheFile": ".research/elma-text-review/letters-ja-namu.html",
+          "tableIndexZeroBased": 24,
+          "includesDateHeader": true
+        },
+        "reviewStatus": "source-transcription; not-fully-verified-against-official"
+      },
+      "en": {
+        "paragraphs": [
+          "Visby, a city in Gotland, was a town that flourished in the viking age but over time declined as a trading port, and even now a middle age-like flavor strongly remains in the town. There's a rounded wall encircling the town built in the middle ages as castle defense, so you can see its form unchanged for centuries. I'm writing from a hotel room in that town. In Almedalen Park in the center of town, flowers are in full bloom this season; when I sit on a wooden bench, birds walk right in front of me. The bells of the town’s church ring in the distance. What else? The sea is incredibly beautiful. I have come a long way. The time before I set out feels somehow nostalgic.",
+          "What I want to write about today isn't the usual topic about the intricacies of works of art, but just a personal story. I once had something you could call pride, so whenever my work was disparaged, my anger rose in proportion to the criticism. No matter how harshly it was rejected, I meant to create something strong enough to overturn that judgment. Every night, relying on the moonlight to write, I'd think only of the ways to get back at those assholes. I hated them so much that I could kill them. That immature rebellious spirit refusing to accept a loss was my gasoline. I keenly understood that my single greatest driving force was rage.",
+          "I think it was around the start of last summer.",
+          "One evening, I went in front of the station for the first time in a while with my guitar to sing songs. It was a street performance.",
+          "It was just after I had quit my long-held part time job, so it was a period when I was writing out of force of habit. It was a place without much foot traffic. The sunset was casting an orange light on the shopping district on the other side of the street. Students, working men, young couples, and elderly people would occasionally lightly stop walking, before losing interest and leaving. It would repeat like that in an obvious loop without changing. It was right after I had finished tuning for the next song.",
+          "Looking up right in front of me, suddenly a middle aged man was standing there staring at me. I lightly bowed my head, then readied my guitar.",
+          "A few minutes after I had begun playing my song, he was still listening without saying a word. As the performance was drawing to a close, his body language returned to normal as if he had lost interest, as he left his impression in a single remark..",
+          "\"Boring song ain't it.\" He said.",
+          "What do you think I thought when I heard that?",
+          "I didn't care.",
+          "I didn't care at all, Elma.",
+          "I stopped playing there, and on my way home headed through the shopping district across the street. I still can't forget the sunset confused for the night* I saw that day."
+        ],
+        "source": {
+          "sourceUrl": "https://docs.google.com/document/d/1AYYdLls9-Q9GX0WNGIxoXgt_6Ne4jr6-bvVPd43UsGg/edit",
+          "cacheFile": ".research/elma-text-review/letters-en-complete.html",
+          "headingParagraphIndexZeroBased": 884,
+          "bodyParagraphStartInclusive": 886,
+          "bodyParagraphEndExclusive": 905,
+          "credits": []
+        },
+        "reviewStatus": "Japanese-comparison-editorial-pass-complete; not-independent-certification",
+        "sourceNotes": [
+          "*the term used is yoru magai, meaning something like ‘night-sham’ or ‘imitation of night’. Point being that it’s at the end of the sunset when it's fading into night. It’s also the title of the next song."
+        ],
+        "editor": "OpenAI Codex",
+        "edition": "editorially-revised-reading-version",
+        "originalFile": "content-research/moonlight/letters.en.source.json",
+        "editorialChangeIds": [
+          "R086",
+          "R087",
+          "R098"
+        ],
+        "translatorCredits": [],
+        "supplementaryTranslator": "OpenAI Codex（本轮按既有日文补译漏段）"
+      },
+      "editorialReview": {
+        "reviewer": "OpenAI Codex",
+        "reviewedOn": "2026-11-29",
+        "scope": "existing-three-language-text-comparison; targeted-manuscript-checks; original-source-wording-preserved-or-logged"
+      }
+    },
+    {
+      "id": "07-13",
+      "order": 9,
+      "date": "7/13",
+      "sourceChineseDate": "7/13",
+      "zhCN": {
+        "text": "哥特兰岛的邻旁，有一座叫做福尔的小岛。\n岛北端的石灰岩长年累月被海浪侵蚀，\n如今形成了形状奇特的物件镇守着海的一方。\n\n关于Parade这首诗。\n那是谁都没有见过，却又都拥有着的东西。\n明明谁都未曾见过，但谈起它就仿佛能看见样貌。\n它随着心情散落，有时温暖，亦有时冰冷。\n穿过气管，最后从口中落出。\n就是声音哦。\n正是在那空气的振动里，寄宿着心灵。\n\n关于神明大人。\n好的作品里栖居着神明\n每次创作的时候，总会有觉得是什么无形之物\n在让笔动着的错觉。\n可能那仅仅是虚无、悲愤、\n喜悦之类的感情或是感伤\n在推动着我继续动笔。\n但我却认为那都是神明大人所为。\n从心脏递至指尖，再于长方形的纸张上化为文字。\n我很喜欢这个瞬间。\n你也一定是这样想的吧。\n只是有一点，一定不能误解的一点，\n神明大人是栖于作品之上，\n而非寄于我们人类之中。\n这样的想法便是我们创作家的傲慢。\n因为我一直效仿着奥斯卡·王尔德的艺术至上主义呀。\n创作其实也是一种宗教。\n这和你一直存在于我的言语里是同样的道理。\n\n墨水已经不多了，看来要省着点用了。",
+        "translator": "Odeinjul",
+        "sourceUrl": "https://www.bilibili.com/opus/814177082050347096",
+        "image": ".research/elma-text-review/odeinjul/letter-images/16-02.png",
+        "issues": [],
+        "editorialNotes": [
+          {
+            "type": "translation-comparison",
+            "editor": "OpenAI Codex",
+            "note": "日文声音一段有“沿心脏、从肺部上来”，简中未逐项写出；此为选定译文差异，不是转录缺字，不在录文中补译。",
+            "status": "source-wording-preserved-with-editorial-note"
+          }
+        ]
+      },
+      "ja": {
+        "text": "ゴットランド島\nの隣、フォーレ島にいる。島の北端では長い年月をかけて海に削り出された石灰岩が、奇妙な形のオブジェになって海岸に鎮座している。\nパレード\nという詩について。\n誰にも見えないのに、誰もが持ってる。誰も見たことが無いのに、話をすると顔を見せる。気分によって暖かくもなり、冷たくも成る。そして心臓を伝って、肺から登ってきて、気管を通って、口から落ちる。\n声\nのことだよ。その空気の振動にこそ、心は宿る。\n神様について。\n良い作品の中には神様が宿る。\n何かものを作る度に、見えない何かに動かされているような錯覚を覚える。\nそれはもしかすると虚無感だったり、悲しさだったり、喜びだったりの感情や感傷の類いが筆を進めているだけなのかもしれない。でも僕はそれを神様の所為だと考える。心臓から指先を伝って、この長方形の紙に下りていく。その瞬間が僕は好きだった。君もきっとそう思うだろう。\nただ一つ、勘違いしちゃいけないのは、神様は作品に宿るわけであって、\n僕たち人間に宿っているわけじゃない。そう思うのは創作家の傲慢だ。\n僕はオスカーワイルドに倣う芸術至上主義だからね。\n創作なんてのは一種の宗教なんだ。僕の言葉の中にいつも君がいるのと全く同じだよ。\nインクも少なくなってきている。騙し騙し使わないと。",
+        "source": {
+          "sourceUrl": "https://d.namu.moe/w/엘마에게%20보내는%20편지",
+          "cacheFile": ".research/elma-text-review/letters-ja-namu.html",
+          "tableIndexZeroBased": 16,
+          "includesDateHeader": true
+        },
+        "reviewStatus": "source-transcription; not-fully-verified-against-official"
+      },
+      "en": {
+        "paragraphs": [
+          "I'm at the island next to Gotland called Fårö.",
+          "At the northern edge of the island, there's a limestone that has turned into a strange shape after being scraped by the sea for years. It became an object of art, enshrined by the coast.",
+          "About the song called Parade",
+          "No one can see it, but everyone has it.",
+          "No one has ever seen it, but it appears when we speak.",
+          "Depending on the mood, it can become either warm or cold.",
+          "Then, it goes through the heart, climbs up from the lung,",
+          "Passes the trachea, then falls from the mouth.",
+          "I'm talking about voice.",
+          "The heart resides in that very vibration of air.",
+          "About gods.",
+          "Gods make their home inside excellent works of art.",
+          "Every time someone makes a work of art, an illusion conjures up; they feel as if they're being moved by something unseen.",
+          "Perhaps, the brush is just being moved by emotions or sentiments such as feelings of emptiness, sadness or happiness.",
+          "But to me, gods are behind that.",
+          "From the heart, it goes through the fingertips, then it goes down into this rectangle-shaped paper.",
+          "I personally like that exact moment.",
+          "I'm sure you must think that way too.",
+          "The only thing you must not misunderstand is this: Gods make their home in works of art, they don't reside in us humans.",
+          "It's arrogant of the artist to think like that.",
+          "I'm saying this because I'm imitating Oscar Wilde's philosophy, \"making art for art's sake.\"",
+          "Yes, art-making is one kind of religion.",
+          "It's completely the same as you always being there, existing inside my words.",
+          "I'm getting low on ink. I have to be careful in how I use it."
+        ],
+        "source": {
+          "sourceUrl": "https://docs.google.com/document/d/1AYYdLls9-Q9GX0WNGIxoXgt_6Ne4jr6-bvVPd43UsGg/edit",
+          "cacheFile": ".research/elma-text-review/letters-en-complete.html",
+          "headingParagraphIndexZeroBased": 461,
+          "bodyParagraphStartInclusive": 464,
+          "bodyParagraphEndExclusive": 503,
+          "credits": [
+            "(Translated by Night Deer Translations)"
+          ]
+        },
+        "reviewStatus": "Japanese-comparison-editorial-pass-complete; not-independent-certification",
+        "sourceCaptions": [
+          "Visby",
+          "The road stretching out to the north outside of Almedalen",
+          "From the bench under the shadow of the tree",
+          "facing the wall that circles the coastline"
+        ],
+        "editor": "OpenAI Codex",
+        "edition": "editorially-revised-reading-version",
+        "originalFile": "content-research/moonlight/letters.en.source.json",
+        "editorialChangeIds": [
+          "R101"
+        ],
+        "translatorCredits": [
+          "(Translated by Night Deer Translations)"
+        ]
+      },
+      "editorialReview": {
+        "reviewer": "OpenAI Codex",
+        "reviewedOn": "2026-11-29",
+        "scope": "existing-three-language-text-comparison; targeted-manuscript-checks; original-source-wording-preserved-or-logged"
+      }
+    },
+    {
+      "id": "08-08",
+      "order": 10,
+      "date": "8/8",
+      "sourceChineseDate": "8/8",
+      "zhCN": {
+        "text": "维斯比真的是座很棒的城市。\n登上圣玛丽亚大教堂右侧的阶梯，便到了能将整座城市一览无余的山坡上。\n在晴日的傍晚，能从这里看到沉向地平线的落阳。\n就算这么说，我也在这里住的有些太久了。\n钱也好墨水也好，都快见底了\n这之后我会回到斯德哥尔摩。幼年时期的我曾走过的街道。\n\n大概正好是一年前的今天吧。\n我辞去了打工。这件事之前也写过。\n正确地说，并不是辞职。而是逃避啊。\n那天也因为一些琐碎的错误而遭店主呵斥，我低着头，一直在想别的事。\n罗伯·强森、吉米·亨德克里斯、布莱恩·琼斯和吉姆·莫里森\n那个时代不错的音乐家全都是在27岁逝世的。\n还有诸如27俱乐部这样的杂谈。也是挺有名的说法。\n在我人生终结之际，内心中是否留下了足以说「这就是对的」的东西呢？\n并不只是说27岁，而是说当残余的寿命被这样严格限定着的时候，\n那样的话，还不如干脆全身心投入到音乐中去。\n若以现状那种事是不可能的话，就只能麻木地继续现在的生活，\n一直到死之前都过着停滞、迟疑、毫无意义的日常吗？\n\n思考着这样的事，回过神来才发现行李就那样飞了出去\n那是个残月高挂的美丽夜晚。我跨上自行车，无心地到了东伏见的站前。\n要是能去远方就好了。\n现在想来。那个时候的我，已经决定要在这个夏天结束一切了。\n一年了啊。这一年就是我的一生啊。\n人生无所事事的话就太过漫长，如果去做点什么又显得过于短暂。\n你的这句话，是引自山月记的吧。\n如叶隙间的阳光般的月明之下。\n\n那个时候我终于回想起来了啊，Elma。",
+        "translator": "Odeinjul",
+        "sourceUrl": "https://www.bilibili.com/opus/833343162913128498",
+        "image": ".research/elma-text-review/odeinjul/letter-images/18-01.png",
+        "issues": [
+          {
+            "type": "obscured-text",
+            "location": "“人生无所事事的话”一句",
+            "note": "用户查看原图后确认：“如果去做点什么又显得过于短暂”。已按用户读文补入，移除缺字标记，原图泪痕保留。",
+            "status": "resolved-user-transcription"
+          }
+        ],
+        "editorialNotes": [
+          {
+            "type": "translation-comparison",
+            "editor": "OpenAI Codex",
+            "note": "“荷物だってそのままに、外へ飛び出していた”意为行李也留在原处、自己冲出门；Odeinjul“行李就那样飞了出去”主语易误解。保留原录文，另作校注；用户已确认的泪痕句不变。",
+            "status": "source-wording-preserved-with-editorial-note"
+          }
+        ]
+      },
+      "ja": {
+        "text": "ヴィスビーは本当に良い街だよ。サンタ・マリア大聖堂から右方の階段を登ると、街を一望出来る\n丘上の道に出られる。よく晴れた日の夕方は、ここから水平線へと沈む落陽が見えるんだ。\nとは言っても長居をし過ぎたと思う。お金もインクも、残り少ない。これから僕はストックホルムへ戻る。\n幼少期の僕が歩いた街だ。\nちょうど一年前のこの日くらいだったかな。僕がバイトを辞めたのは。辞めたことは前にも書いたっけ。\n正確に言えば、辞めたんじゃ無い。逃げたんだよ。その日も些細な失敗から店主に怒鳴られ\n頭を垂れながら、僕はずっと別の事を考えていた。ロバートジョンソンも、ジミヘンドリクスも、ブライアン\nジョーンズも、ジムモリソンも、あの頃の良いミュージシャンは皆27歳で死んだ。27クラブなんて\n言うジンクスもある。有名な話だ。僕には人生の終わり際、これで良かったと言えるだけのものが\n内側に残っているんだろうか。27とは言わない、残りの寿命はたったのこれだけですと\n限定された時、それならばいっそ、と全てを投げ出して音楽にだけ向き合うのだろうか。\nこのままそんな事は有り得ないと、今の生活を続けたまま、死ぬまで燻り、淀んだ、\n意味のない日常を送るんだろうか。\nそんな事を考えているうち、気付けば荷物だってそのままに、外へ飛び出していた。欠けた月の綺麗な夜\nだった。自転車に乗って、東伏見の駅前を無心になって漕いだ。何処か遠くへ行ければ良かった。\n今になって思う。あの時僕はもう、この夏に全て終わらせると決めていたんだ。\n一年だ。この一年が僕の一生だ。\n人生は何事をもなさぬにはあまりに長いが、何事かをなすにはあまりに短い。\n君の言葉、山月記の引用だったんだろう。木漏れ日みたいな月明かりの下で。\nその時やっと思い出したんだよ、エルマ。",
+        "source": {
+          "sourceUrl": "https://d.namu.moe/w/엘마에게%20보내는%20편지",
+          "cacheFile": ".research/elma-text-review/letters-ja-namu.html",
+          "tableIndexZeroBased": 32,
+          "includesDateHeader": true
+        },
+        "reviewStatus": "source-transcription; not-fully-verified-against-official"
+      },
+      "en": {
+        "paragraphs": [
+          "Visby really is a good town.",
+          "If you climb the steps to the right of Santa Maria Cathedral, you get a nice hilltop view of the whole town. On clear days at dusk, you can see the sun sink behind the horizon line over the ocean. Even though I say all this, I think I have stayed too long.",
+          "I only have a little money and ink left.",
+          "From here I'll return to Stockholm. It's the city that I walked in my childhood.",
+          "It must have been about a year ago.",
+          "It was when I quit my job. Have I written about quitting already? Well honestly, it wasn't quitting. It was escaping.",
+          "That day, too, I hung my head as the owner shouted at me over a trivial mistake, thinking all the while about something else. Robert Johnson, Jimi Hendrix, Brian Jones, Jim Morrison—the good musicians of that era all died at twenty-seven.",
+          "That's the jinx called the 27 club. It's pretty famous.",
+          "I wonder if at the end of my life, if the last thing remaining will be satisfaction. I won't say 27, but if the rest of my life was limited to just this time, I wondered if it'd be all for the better, to throw everything away and confront only music.",
+          "Would I be able to call such a thing impossible, rot and stagnate until my death, and return to meaningless ordinary life as it had been.",
+          "While thinking about such things, before I knew it, I had rushed outside, leaving even my belongings where they were. It was a beautiful waning moon night. I got on my bicycle and pedaled mindlessly past the front of Higashi-Fushimi Station. I thought it nice to go somewhere far away for some reason.",
+          "I think about it now. At that time, I had already decided to end it all this summer.",
+          "This single year. This single year is my entire life.",
+          "Life is too long to do nothing, but too short to do something.",
+          "That phrase of yours was probably pulled from The Moon Over the Mountain.",
+          "Under that moonlight, as if it were the sun shining through the trees.",
+          "Only then did I finally remember, Elma."
+        ],
+        "source": {
+          "sourceUrl": "https://docs.google.com/document/d/1AYYdLls9-Q9GX0WNGIxoXgt_6Ne4jr6-bvVPd43UsGg/edit",
+          "cacheFile": ".research/elma-text-review/letters-en-complete.html",
+          "headingParagraphIndexZeroBased": 1064,
+          "bodyParagraphStartInclusive": 1066,
+          "bodyParagraphEndExclusive": 1088,
+          "credits": []
+        },
+        "reviewStatus": "Japanese-comparison-editorial-pass-complete; not-independent-certification",
+        "sourceNotes": [
+          "[The writing gets faint from here due to the ink running out]"
+        ],
+        "editor": "OpenAI Codex",
+        "edition": "editorially-revised-reading-version",
+        "originalFile": "content-research/moonlight/letters.en.source.json",
+        "editorialChangeIds": [
+          "R088",
+          "R089",
+          "R090",
+          "R091",
+          "R092",
+          "R093",
+          "R100"
+        ],
+        "translatorCredits": []
+      },
+      "editorialReview": {
+        "reviewer": "OpenAI Codex",
+        "reviewedOn": "2026-11-29",
+        "scope": "existing-three-language-text-comparison; targeted-manuscript-checks; original-source-wording-preserved-or-logged"
+      }
+    },
+    {
+      "id": "08-31-closing",
+      "order": 11,
+      "date": "8/31",
+      "sourceChineseDate": "8/31",
+      "zhCN": {
+        "text": "墨水也快用完了，如果字迹有些模糊也请原谅我吧。\n\n即使如此Elma，我落到了这种地步，\n既不是因为对音乐感到了绝望，也不是因为有了放弃人生的念头。\n没有结尾的小说什么的过于无趣。拖延怠惰的物语则毫无美感。\n人生一定也是这样。\n如果要为我自身的故事写下结尾，除了用音乐表现也别无他法了。\n在这趟旅途中的见闻，感触，我仅凭这些创成了诗歌与音乐。\n放进这个木匣里的诗曲，是一件能代表我的作品。\n真要说的话，这些乐曲便是我的人生本身。\nElma，我只能把它交给你了。\n\n我不清楚装着这份信的木匣之后会怎样。\n只能祈祷我的某位亲戚能发现上面附着你的住址的纸条，\n然后将它寄给你。\n\n信纸也已经用完了。\n最近经常会想起那时候的种种。\n憧憬着钢琴家的自己，想成为小说家的自己，\n未能放弃对音乐的梦想而开始写诗的自己。\n至今为止，我的人生都是妥协的连续。\n真的，是靠着对一切的妥协才活到今日。\n\n因为是现在，我才能说得出口。那样的我。\n一度放弃音乐的我却又再次开始作曲，\n都是因为读了你的诗啊，Elma。\n你没有让我看到太多，但那时接触到的你的诗里，我看到了月光。\n\n仅在夜晚照耀的无谬之光。\n\n是那样的淡雅耀眼，实在无法相信那是浅浅的月光。",
+        "translator": "Odeinjul",
+        "sourceUrl": "https://www.bilibili.com/opus/835890731364122659",
+        "image": ".research/elma-text-review/odeinjul/letter-images/20-02.png",
+        "issues": [
+          {
+            "type": "faded-text",
+            "location": "末句",
+            "note": "用户已查看并确认淡出为原稿正常表现；保留原图淡出及录文中的可见内容，不作为缺字、错误或待补项，不擅自补全。",
+            "status": "intentional-source-style-user-confirmed"
+          }
+        ],
+        "editorialNotes": [
+          {
+            "type": "translation-comparison",
+            "editor": "OpenAI Codex",
+            "note": "“親切な誰か”为某位好心人，非“亲戚”；末句日文未完，简中收束成句属于选定译本处理。保留录文和淡出，不据此补全日文。",
+            "status": "source-wording-preserved-with-editorial-note"
+          }
+        ]
+      },
+      "ja": {
+        "text": "インクが切れた。もし文字が掠れていても許してくれよ。\nそれでもエルマ、僕がこうなったのは、音楽に絶望したからでも、人生に見切りをつけたからでもないんだ。終わりのない小説なんてものは詰まらない。だらだらと情性で続く物語は美しくない。それはきっと人生も同じだ。僕自身の物語の結末を書くなら、それは音楽でしか表せない。この旅で見たもの、感じたこと、僕はそれだけで詩と音楽を書いたんだ。\nこの箱に入れられた詩曲が、僕を象った一つの作品だ。\n言うなればこの楽曲達は僕の人生そのものだ。エルマ、君にしか渡せないんだよ。\nこの手紙を入れた箱がどうなるかはわからない。そのうち親切な誰かが、君の住所を添えたメモ書きを見て、箱を送ってくれることを祈ってる。\nもう紙も終わりだ。最近良くあの頃のことを思い出す。ピアニストに憧れていた自分、小説家になりたかった自分、音楽への夢を諦めきれずに詩を書き始めた自分。\n今まで、僕の人生は妥協の連続だった。本当に、全てに妥協して生きてきた。\n今だから言える。そんな僕が。一度音楽を辞めた僕がまた曲を書き始めたのは、\n君の詩を読んたからなんだよ、エルマ。君は中々見せてくれなかったけど、あの時触れた君の詩に、僕は月明かりを見たんだ。\n夜しか照らさない無謬の光だ。\n薄く眩しく、淡い月明かりとは、とても思えない程に",
+        "source": {
+          "sourceUrl": "https://d.namu.moe/w/엘마에게%20보내는%20편지",
+          "cacheFile": ".research/elma-text-review/letters-ja-namu.html",
+          "tableIndexZeroBased": 40,
+          "includesDateHeader": true
+        },
+        "reviewStatus": "source-transcription; not-fully-verified-against-official"
+      },
+      "en": {
+        "paragraphs": [
+          "I've run out of ink. Please forgive me if some of this is illegible.",
+          "Even so Elma, me ending up like this,",
+          "it's not that I despaired over music, or that I've abandoned life.",
+          "A story that doesn't end is boring. A tale that keeps dragging on isn't elegant.",
+          "Life has to be the same way.",
+          "If I am to write the ending of my own story, I can express it only through music.",
+          "What I've seen on this journey, what I've felt, I wrote my music with only that.",
+          "The songs I've put in this box are a single work that symbolizes me.",
+          "You could say that the music is itself my very life.",
+          "Elma, I could never give it to anyone but you.",
+          "I don't know what will happen to the box that I put this letter in.",
+          "I'm praying that some kind stranger will read the memo on it and return it to your address.",
+          "I'm all out of paper.",
+          "I've been remembering that time a lot lately.",
+          "Myself, longing to become a pianist... myself, wanting to become an author...",
+          "Myself, without being able to give up on my dream of music, starting to write songs.",
+          "Until now, my life has been a series of compromises.",
+          "Truly, I lived compromising everything.",
+          "Now I can say it. Now, even with who I am.",
+          "I once gave up on music. Why I started writing again...",
+          "was because I read your songs, Elma.",
+          "You didn't show me often, but that time when I felt you through your song, I saw the moonlight.",
+          "The unerring, faultless light that can only illuminate the night*.",
+          "So faint and dazzling that I could hardly believe it was pale moonlight—"
+        ],
+        "source": {
+          "sourceUrl": "https://docs.google.com/document/d/1AYYdLls9-Q9GX0WNGIxoXgt_6Ne4jr6-bvVPd43UsGg/edit",
+          "cacheFile": ".research/elma-text-review/letters-en-complete.html",
+          "headingParagraphIndexZeroBased": 1324,
+          "bodyParagraphStartInclusive": 1326,
+          "bodyParagraphEndExclusive": 1384,
+          "credits": []
+        },
+        "reviewStatus": "Japanese-comparison-editorial-pass-complete; not-independent-certification",
+        "sourceNotes": [
+          "*the japanese phrase is \"yoru shika terasanai mubyuu no hikari\". yoru shika... yorushika. yep."
+        ],
+        "editor": "OpenAI Codex",
+        "edition": "editorially-revised-reading-version",
+        "originalFile": "content-research/moonlight/letters.en.source.json",
+        "editorialChangeIds": [
+          "R094",
+          "R095",
+          "R096",
+          "R099"
+        ],
+        "translatorCredits": []
+      },
+      "editorialReview": {
+        "reviewer": "OpenAI Codex",
+        "reviewedOn": "2026-11-29",
+        "scope": "existing-three-language-text-comparison; targeted-manuscript-checks; original-source-wording-preserved-or-logged"
+      }
+    }
+  ],
+  "editorialReviewFile": "content-research/editorial-review.json"
+}

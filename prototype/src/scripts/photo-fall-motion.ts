@@ -1,8 +1,9 @@
 import { sitePath } from '../lib/site-path';
 import { Quaternion, Vector3 } from 'three';
+import { decodeMotionFrames } from '../lib/photo-motion-codec';
 
 type Clip = { name: string; duration: number; frames: number; offset: number; contactTime: number; initialHeight: number };
-type Metadata = { version: number; fps: number; segments: [number, number]; vertexCount: number; stride: number; clips: Clip[]; binaryGzip?: boolean };
+type Metadata = { version: number; fps: number; segments: [number, number]; vertexCount: number; stride: number; clips: Clip[]; binaryGzip?: boolean; binaryFrameXor?: boolean };
 
 /** Offline coupled dynamics, evaluated in Blender; playback only in browser. */
 export class PhotoFallMotion {
@@ -28,6 +29,7 @@ export class PhotoFallMotion {
       meta.clips.some(c => c.frames < 2 || c.duration <= 0 || !Number.isFinite(c.contactTime) || c.contactTime <= 0 || c.contactTime >= c.duration || (c.offset+c.frames*meta.stride)*4 > binary.byteLength)) {
       throw new Error('Invalid photo-motion asset');
     }
+    if (meta.binaryFrameXor) decodeMotionFrames(binary, meta.clips, meta.stride);
     return new PhotoFallMotion(meta, new Float32Array(binary));
   }
 

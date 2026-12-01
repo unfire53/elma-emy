@@ -17,10 +17,8 @@ let catalogPromise: Promise<ReadingCatalog> | undefined, scenePromise: Promise<S
 let generation = 0, routeLoading = false, failure = false;
 const phone = () => innerWidth <= 760;
 const siteBase = document.body.dataset.siteBase || sitePath('/site');
-const requestedLight = new URLSearchParams(location.search).get('light');
-const lightOverride = requestedLight === 'soft' || requestedLight === 'warm' || requestedLight === 'sunlit' ? requestedLight : null;
-const siteLight = lightOverride ?? 'sunlit';
-if (siteLight !== 'soft') document.body.dataset.siteLight = siteLight;
+const siteLight = 'sunlit';
+document.body.dataset.siteLight = siteLight;
 function sectionFrom(url: URL): SiteSection | 'about' {
   const path = url.pathname.startsWith(`${siteBase}/`) ? url.pathname.slice(siteBase.length) : '';
   return path === '/about/' || path === '/about' ? 'about' : path === '/letters/' || path === '/letters' ? 'letters' : path === '/elma/' || path === '/elma' ? 'elma' : 'photos';
@@ -81,7 +79,6 @@ async function getScene() {
   return scenePromise;
 }
 async function navigate(url: URL, push = false) {
-  if (lightOverride) url.searchParams.set('light', lightOverride);
   const ticket = ++generation;
   stopPhotoFallback();
   document.documentElement.dataset.siteReady='false';
@@ -130,11 +127,6 @@ async function navigate(url: URL, push = false) {
   if(ticket===generation){document.body.removeAttribute('data-site-routing');routeLoading=false;document.documentElement.dataset.siteReady=String(ready);if(ready)status.hidden=true;}
 }
 document.querySelectorAll<HTMLAnchorElement>("[data-site-nav], #about-content footer a").forEach(link => {
-  if (lightOverride) {
-    const url = new URL(link.href);
-    url.searchParams.set('light', lightOverride);
-    link.href = url.href;
-  }
   link.addEventListener('click', event => {
     if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
     event.preventDefault();

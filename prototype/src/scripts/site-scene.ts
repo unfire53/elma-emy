@@ -88,7 +88,7 @@ export async function createSiteScene(canvas: DrawableCanvas, reader: () => Site
   scene.background = null;
   const camera = new THREE.PerspectiveCamera(22, 1, .01, 12);
   const loader = new THREE.TextureLoader();
-  const lightingAssets = sitePath(sunlit ? '/assets/site/sunlit' : warmSun ? '/assets/site/warm-sun' : '/assets/site');
+  const lightingAssets = sitePath('/assets/site/sunlit');
   // Lighting is attached to world positions, so it follows the same physical
   // projection as the table and paper when the single camera approaches.
   const deskView = { value: new THREE.Vector4(.045, 0, .82, .82 / 1.5) }, deskPixels = { value: new THREE.Vector2(1, 1) };
@@ -435,7 +435,9 @@ export async function createSiteScene(canvas: DrawableCanvas, reader: () => Site
   if(nativeText)canvas.addEventListener('paint',draw);
   function photoTexture(index:number) {
     const photo = photos[index];
-    const source = !mobile() && devicePixelRatio > 1.5 ? photo.highSrc ?? photo.src : photo.src;
+    // Select by the physical print's projected pixels, rather than DPR alone.
+    const printPixels = .21 / Math.max(.01, frustumWidth) * innerWidth * Math.min(devicePixelRatio, 2);
+    const source = !mobile() && printPixels > 800 ? photo.highSrc ?? photo.src : photo.src;
     if(!photoTextures.has(index))photoTextures.set(index,loader.loadAsync(source).then(t=>{if(disposed){t.dispose();throw Error('Scene closed');}t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return t;}).catch(error=>{photoTextures.delete(index);throw error;}));
     return photoTextures.get(index)!;
   }

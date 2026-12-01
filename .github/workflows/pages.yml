@@ -33,6 +33,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
       - run: pnpm test:reading-core
+      - run: pnpm test:assets
       - run: pnpm build:site
         env:
           PAGES_BASE: ${{ steps.pages.outputs.base_path }}/

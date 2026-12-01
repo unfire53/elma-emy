@@ -4,10 +4,7 @@
 @media (min-width:761px) { :root { --site-standard-font-size:27px; } }
 * { box-sizing:border-box; }
 html, body { margin:0; min-height:100%; }
-body { background:#493a2b var(--site-desk-image,url('/assets/site/desk.webp')) var(--site-desk-x,center) center / var(--site-desk-width,cover) var(--site-desk-height,auto) fixed no-repeat; color:var(--site-ui); font:14px/1.65 'Microsoft YaHei','PingFang SC',sans-serif; }
-body[data-site-light='warm'] { --site-desk-image:url('/assets/site/warm-sun/desk.webp'); }
-body[data-site-light='sunlit'] { --site-desk-image:url('/assets/site/sunlit/desk.webp'); }
-body[data-site-renderer='dom'] { background:#493a2b var(--site-desk-image,url('/assets/site/desk.webp')) var(--site-desk-x,center) center / var(--site-desk-width,cover) var(--site-desk-height,auto) fixed no-repeat; }
+body { background:#493a2b url('/assets/site/sunlit/desk.webp') var(--site-desk-x,center) center / var(--site-desk-width,cover) var(--site-desk-height,auto) fixed no-repeat; color:var(--site-ui); font:14px/1.65 'Microsoft YaHei','PingFang SC',sans-serif; }
 button, select, input { font:inherit; }
 button, a, select { -webkit-tap-highlight-color:transparent; }
 button { cursor:pointer; }
