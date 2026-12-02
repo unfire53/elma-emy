@@ -74,7 +74,7 @@ vec3 siteAgX(vec3 color) {
 }`;
 
 /** One renderer, desk, camera and world origin survive every in-site navigation. */
-export async function createSiteScene(canvas: DrawableCanvas, reader: () => SiteReader | undefined, light: 'soft' | 'warm' | 'sunlit') {
+export async function createSiteScene(canvas: DrawableCanvas, reader: () => SiteReader | undefined, light: 'soft' | 'warm' | 'sunlit', opening?: Promise<{photos: Photo[]; sequence: ReturnType<typeof createPhotoSequence>; image: HTMLImageElement} | undefined>) {
   // The sunlit rig shares the warm rig's sun direction and paper shading.
   const warmSun = light !== 'soft', sunlit = light === 'sunlit';
   const requestedShadows = new URLSearchParams(location.search).get('photoShadows');
@@ -551,7 +551,7 @@ export async function createSiteScene(canvas: DrawableCanvas, reader: () => Site
     if(!photoTextures.has(index))photoTextures.set(index,loader.loadAsync(source).then(t=>{if(disposed){t.dispose();throw Error('Scene closed');}t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return t;}).catch(error=>{photoTextures.delete(index);throw error;}));
     return photoTextures.get(index)!;
   }
-  function place(print:Print,rank:number) {
+  function samplePose(print: Print) {
     const points=mobile()?phonePoints:desktopPoints,[x,y,angle]=points[print.pose.slot%points.length];
     const width=mobile()?Math.min(.21,Math.max(.145,frustumWidth*.62)):.21,height=width*photos[print.pose.photo].height/photos[print.pose.photo].width;
     motion!.sample(print.pose.clip,reduced.matches?1:print.progress,print.geometry.attributes.position.array as Float32Array,sampledLocation,sampledRotation);
@@ -567,10 +567,31 @@ export async function createSiteScene(canvas: DrawableCanvas, reader: () => Site
     const yaw=angle+print.pose.turn;
     print.mesh.position.set(x*frustumWidth+width*(sampledLocation.x*Math.cos(yaw)-sampledLocation.y*Math.sin(yaw)),y*frustumHeight+width*(sampledLocation.x*Math.sin(yaw)+sampledLocation.y*Math.cos(yaw)),photoRestHeight+sampledLocation.z*width);
     print.mesh.scale.set(width,height,width);yawRotation.setFromAxisAngle(new THREE.Vector3(0,0,1),yaw);print.mesh.quaternion.multiplyQuaternions(yawRotation,sampledRotation);
+    print.mesh.updateMatrix();
+  }
+  function openingOffset(print: Print) {
+    const frustum = new THREE.Frustum().setFromProjectionMatrix(
+      new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
+    );
+    const point = new THREE.Vector3();
+    const vertices = print.geometry.attributes.position;
+    const duration = motion!.duration(print.pose.clip);
+    for (let elapsed = 0; elapsed < duration; elapsed += 60) {
+      print.progress = elapsed / duration;
+      samplePose(print);
+      for (let i = 0; i < vertices.count; i++) {
+        point.fromBufferAttribute(vertices, i).applyMatrix4(print.mesh.matrix);
+        if (frustum.containsPoint(point)) return Math.max(0, elapsed - 150);
+      }
+    }
+    return 0;
+  }
+  function place(print:Print,rank:number) {
+    samplePose(print);
+    const width = print.mesh.scale.x;
     // Solve the whole overlapping triangle regions, not just sampled vertices.
     // Move contact vertices locally in world Z, preserving the authored pose
     // and edge curl away from contact instead of raising the entire card.
-    print.mesh.updateMatrix();
     const vertices = print.geometry.attributes.position;
     const worldPoints=Array.from({length:vertices.count},(_,i)=>new THREE.Vector3().fromBufferAttribute(vertices,i).applyMatrix4(print.mesh.matrix));
     const reverseOffset=new THREE.Vector3(0,0,-.001*width).applyQuaternion(print.mesh.quaternion);
@@ -632,15 +653,25 @@ export async function createSiteScene(canvas: DrawableCanvas, reader: () => Site
     const deskShadow = photoShadows !== 'pcss' && photoSun.value
       ? createPhotoProjectedShadow(geometry,sunDirection,illumination,photoSun.value,mobile(),photoShadows==='pcf-contact') : undefined;
     if(deskShadow)group.add(deskShadow);
-    const print:Print={pose,mesh:group,geometry,front,back,deskShadow,start:performance.now(),progress:falling?0:1};prints.push(print);place(print,prints.length-1);
+    const print:Print={pose,mesh:group,geometry,front,back,deskShadow,start:performance.now(),progress:falling?0:1}; 
+    if (falling && prints.length === 0 && !reduced.matches) {
+      const offset = openingOffset(print);
+      print.progress = offset / motion!.duration(pose.clip);
+      print.start = performance.now() - offset;
+    }
+    prints.push(print);
+    place(print, prints.length - 1);
     if(falling)document.documentElement.dataset.photoOpening=prints.filter(item=>item.fadeStart===undefined).length>=5?'crowded':'started';
     if(falling)window.dispatchEvent(new Event('site-photo-started'));
     return print;
   }
+  let openingSequence: ReturnType<typeof createPhotoSequence> | undefined;
   async function ensurePhotos() {
     if(!photoPromise)photoPromise=(async()=>{
+      const prepared = await opening;
+      openingSequence = prepared?.sequence;
       const [[manifest, fall], lighting] = await Promise.all([
-        Promise.all([fetch(sitePath('/assets/photos-study/manifest.json')).then(r=>{if(!r.ok)throw Error('照片清单未能载入');return r.json();}),PhotoFallMotion.load('fall-classic')]),
+        Promise.all([prepared?.photos ?? fetch(sitePath('/assets/photos-study/manifest.json')).then(r=>{if(!r.ok)throw Error('照片清单未能载入');return r.json();}),PhotoFallMotion.load('fall-classic')]),
         sunlit && !photoEnvironment ? Promise.all([
           new EXRLoader().loadAsync(`${lightingAssets}/photo-environment.exr`),
           new EXRLoader().loadAsync(`${lightingAssets}/photo-sun.exr`),
@@ -677,7 +708,8 @@ export async function createSiteScene(canvas: DrawableCanvas, reader: () => Site
     if(disposed||generation!==photoGeneration||current!=='photos')return;
     for(const print of [...prints])removePrint(print);
     delete document.documentElement.dataset.photoOpening;
-    photoSequence=createPhotoSequence(photos.length,cap(),allowedClips);
+    photoSequence=openingSequence ?? createPhotoSequence(photos.length,cap(),allowedClips);
+    openingSequence=undefined; opening=undefined;
     photoSession=crypto.randomUUID();sequence=0;failureCount=0;
     nextPose=photoSequence.next();cursor=nextPose.photo;
     trimTextures();requestFrame();

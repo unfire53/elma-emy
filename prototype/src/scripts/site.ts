@@ -96,9 +96,32 @@ async function getReader(language = routeLanguage()) {
   const catalog = await loadLanguage(language);
   return reader ??= createSiteReader(catalog, changed, loadLanguage);
 }
+async function prepareOpeningPhoto() {
+  const ticket = generation;
+  try {
+    const desk = document.querySelector<HTMLLinkElement>('link[rel="preload"][as="image"][type="image/avif"]');
+    if (desk) {
+      const image = new Image();
+      image.src = desk.href;
+      await image.decode().catch(() => undefined);
+    }
+    if (generation !== ticket || section !== 'photos') return;
+    const response = await fetch(sitePath('/assets/photos-study/manifest.json'));
+    if (!response.ok) return;
+    const photos: {id:string; src:string; highSrc?:string; width:number; height:number}[] = await response.json();
+    if (generation !== ticket) return;
+    const sequence = createPhotoSequence(photos.length, phone() ? 8 : 12, [0,1,2,4,5,6,7,8]);
+    const photo = photos[sequence.order[0]];
+    const image = new Image();
+    image.crossOrigin = 'anonymous';
+    image.src = !phone() && devicePixelRatio > 1.5 ? photo.highSrc ?? photo.src : photo.src;
+    return {photos, sequence, image};
+  } catch { return undefined; }
+}
 async function getScene(target: SiteSection | 'about' = section) {
   if ((paper2d && target !== 'photos') || failure) return undefined;
-  if (!scenePromise) scenePromise = import('./site-scene').then(module => module.createSiteScene(canvas as Parameters<typeof module.createSiteScene>[0],()=>reader,siteLight)).then(value => {
+  const opening = !scenePromise && target === 'photos' ? prepareOpeningPhoto() : undefined;
+  if (!scenePromise) scenePromise = import('./site-scene').then(module => module.createSiteScene(canvas as Parameters<typeof module.createSiteScene>[0],()=>reader,siteLight,opening)).then(value => {
     scene=value; return value;
   }).catch(error => { failure=true; console.warn('采用纸面阅读显示。',error); if (section === 'photos' || !paper2d) { canvas.hidden=true; document.body.dataset.siteRenderer='dom'; } return undefined; });
   return scenePromise;
