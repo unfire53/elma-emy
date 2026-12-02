@@ -1,5 +1,6 @@
 ---
 import { sitePath } from '../lib/site-path';
+import { sunlitDesk, sunlitDeskBackground } from '../lib/site-desk';
 import '../styles/site.css';
 import SiteAbout from './SiteAbout.astro';
 interface Props { section?: 'photos' | 'letters' | 'elma' | 'about'; study?: boolean }
@@ -15,9 +16,10 @@ const publicRelease = true;
     <meta name="theme-color" content="#493a2b" />
     <meta name="description" content="窗光下的旅行照片、音辞书信与 Elma 日记。" />
     <title>照片 · 音辞与 Elma</title>
+    {section === 'photos' && <link rel="preload" as="image" type="image/avif" fetchpriority="high" href={sunlitDesk.avif} />}
     <link rel="icon" href="data:," />
   </head>
-  <body data-site-light="sunlit" data-site-section={section} data-site-base={base} data-ui-study={study || undefined}>
+  <body style={{ '--site-sunlit-desk-image': sunlitDeskBackground }} data-site-renderer="paper-2d" data-site-light="sunlit" data-site-section={section} data-site-base={base} data-ui-study={study || undefined}>
     <a class="site-skip" href="#site-tools">跳到阅读操作</a>
     <main id="site-stage" aria-label="窗边的木桌">
       <canvas id="site-canvas" content="drawable" aria-label="木桌与阅读纸页">
@@ -59,7 +61,7 @@ const publicRelease = true;
       <div class="site-turning"><button data-prev aria-label="上一阅读页">‹</button><output data-counter aria-live="polite"></output><button data-next aria-label="下一阅读页">›</button></div>
       <div class="site-view-tools"><button data-view>近看信纸 ↗</button><button data-view-right hidden>近看右页 ↗</button></div>
     </footer>
-    <p class="site-status" role="status" hidden={section !== 'photos'}>{section === 'photos' ? '正在铺开桌面…' : ''}</p>
+    <p class="site-status" role="status" hidden></p>
     <dialog class="site-menu" aria-labelledby="site-menu-title">
       {study && <p class="study-menu-kicker">书信与日记</p>}
       <header><h1 id="site-menu-title">阅读目录</h1><button data-dialog-close>关闭</button></header>

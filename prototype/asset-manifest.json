@@ -246,6 +246,16 @@
       "sha256": "ab69ebd223b8ebd43a665bd384893b66364c0835abf7480d2ae5e3a5a6fb577c"
     },
     {
+      "path": "assets/site/sunlit/desk-detail.avif",
+      "bytes": 420871,
+      "sha256": "2e74ee86f9da89bdabc8afccebd4b1d943b04b18fda1ca17720ea04fbe004637"
+    },
+    {
+      "path": "assets/site/sunlit/desk-display.avif",
+      "bytes": 94749,
+      "sha256": "36234bb98fc277e0750f2a487122b755b061e5d7137f250e58a5d2497c703ab0"
+    },
+    {
       "path": "assets/site/sunlit/desk.avif",
       "bytes": 620954,
       "sha256": "fff32793bc7a93c821a19c14c0f6be1431d5135591ecf146eaf405a3d3c59b88"

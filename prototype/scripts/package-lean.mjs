@@ -6,8 +6,9 @@ const input = join(root, 'dist'), output = join(root, 'dist-site');
 const base = (process.env.PAGES_BASE || '/').replace(/\/$/, '');
 assert(!base || /^\/[A-Za-z0-9._-]+$/.test(base), 'PAGES_BASE must be / or /repository-name/');
 assert.equal(output, root + sep + 'dist-site');
-await rm(output, { recursive: true, force: true });
 await mkdir(output, { recursive: true });
+// Keep the directory itself: a Windows preview may use it as its cwd.
+for (const name of await readdir(output)) await rm(join(output, name), { recursive: true, force: true });
 async function copy(path) {
   const target = join(output, path);
   await mkdir(resolve(target, '..'), { recursive: true });

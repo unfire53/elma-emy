@@ -57,10 +57,10 @@ function fillCopy(article: HTMLElement, blocks: readonly TextSpan[], faded = fal
     return p;
   }));
 }
-export function createSiteReader(catalog: ReadingCatalog, changed: (writeAddress?: boolean) => void) {
+export function createSiteReader(catalog: ReadingCatalog, changed: (writeAddress?: boolean) => void, loadLanguage: (language: Language) => Promise<ReadingCatalog>) {
   let state: SiteReadingState;
   let active = false, painting = false, font = 24;
-  let renderGeneration = 0;
+  let renderGeneration = 0, languageGeneration = 0;
   let pendingAnchor: SourceAnchor | undefined;
   let pendingViewPersist = false;
   const cache = new Map<string, SiteFrame[]>();
@@ -347,8 +347,19 @@ export function createSiteReader(catalog: ReadingCatalog, changed: (writeAddress
   }
   scanButton?.addEventListener('click',showScan);mobileScanButton?.addEventListener('click',showScan);
   fontSelect.addEventListener('change', () => { const anchor = capture(); font = Number(fontSelect.value); menu.close(); render(anchor); changed(); });
-  languageSelect?.addEventListener('change', () => {
+  languageSelect?.addEventListener('change', async () => {
     const nextLang = languageSelect.value as Language;
+    const ticket = ++languageGeneration;
+    const previous = state;
+    try { await loadLanguage(nextLang); }
+    catch {
+      if (active && ticket === languageGeneration && previous === state && languageSelect.value === nextLang) {
+        languageSelect.value = state.language;
+        results.textContent = t('正文暂未载入，请刷新重试');
+      }
+      return;
+    }
+    if (!active || ticket !== languageGeneration || previous !== state || languageSelect.value !== nextLang) return;
     const anchor = capture();
     const prevView = state.view;
     setLanguage(nextLang);
@@ -428,7 +439,7 @@ export function createSiteReader(catalog: ReadingCatalog, changed: (writeAddress
   return {
     open, turn, setView, persist, capture, papers: allPapers,
     state: () => state, active: () => active,
-    hide() { persist(); active = false; allPapers.forEach(p => { p.hidden = true; }); menu.close(); scan?.close(); },
+    hide() { ++languageGeneration; persist(); active = false; allPapers.forEach(p => { p.hidden = true; }); menu.close(); scan?.close(); },
     address(url: URL) {
       if (!active) return;
       url.searchParams.set('entry', state.entry.id); url.searchParams.set('lang', state.language);
@@ -439,7 +450,7 @@ export function createSiteReader(catalog: ReadingCatalog, changed: (writeAddress
     inspect() { return { active, section: state?.section, entry: state?.entry.id, language: state?.language, frame: state?.frame, frames: state?.frames.length, unit: state?.unit,
       units:state?.units.map(u=>u.id), restoring:Boolean(pendingAnchor && !state?.mobile),
       original: currentPiece()?.unit.id, verified: currentPiece()?.unit.verified, view: state?.view, side: state?.side, mobile: state?.mobile, cameraX: state?.cameraX,
-      anchor: capture(), font, entries: catalog.entries.length, documents: catalog.entries.length * 3 }; },
+      anchor: capture(), font, entries: catalog.entries.length, documents: catalog.entries.reduce((count, entry) => count + Object.keys(entry.documents).length, 0) }; },
   };
 }
 export type SiteReader = ReturnType<typeof createSiteReader>;

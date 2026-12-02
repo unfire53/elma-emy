@@ -1,3 +1,4 @@
+export const MOBILE_DESK_HEIGHT = .66;
 export const READING_OBJECT_SCALE = 1.75;
 export const READING_ORIGIN_X = .045;
 

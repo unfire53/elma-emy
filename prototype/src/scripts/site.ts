@@ -1,9 +1,9 @@
 import { sitePath } from '../lib/site-path';
 import { applyLanguage, getLanguage, setLanguage, t } from './site-i18n';
 import { createSiteReader, type SiteReader, type SiteSection } from './site-reader';
-import type { ReadingCatalog } from '../lib/reading';
+import type { Language, ReadingCatalog } from '../lib/reading';
 import type { SiteScene } from './site-scene';
-import { deskLayout, paperLayout, READING_OBJECT_SCALE, READING_ORIGIN_X } from './site-layout';
+import { deskLayout, paperLayout, MOBILE_DESK_HEIGHT, READING_OBJECT_SCALE, READING_ORIGIN_X } from './site-layout';
 import { createPhotoSequence } from './site-photo-sequence';
 import { siteTransitions } from './site-transitions';
 
@@ -13,7 +13,7 @@ const dom = document.querySelector<HTMLElement>('.site-dom')!;
 const dialogs = [...document.querySelectorAll<HTMLDialogElement>('dialog')];
 let section = document.body.dataset.siteSection as SiteSection | 'about';
 let reader: SiteReader | undefined, scene: SiteScene | undefined;
-let catalogPromise: Promise<ReadingCatalog> | undefined, scenePromise: Promise<SiteScene | undefined> | undefined;
+let scenePromise: Promise<SiteScene | undefined> | undefined;
 let generation = 0, routeLoading = false, failure = false;
 // Reading stays in 2D; only photos lazily load the live scene.
 const paper2d = import.meta.env.PUBLIC_RELEASE === 'true' || new URL(location.href).searchParams.get('renderer') !== '3d';
@@ -60,50 +60,83 @@ function changed(writeAddress = true) {
   }
 }
 function updateDeskFallback(){
-  if(phone())return;
   const frame=deskLayout(innerWidth,innerHeight);
-  document.body.style.setProperty('--site-desk-width',`${1.6/frame.width*innerWidth}px`);
-  document.body.style.setProperty('--site-desk-height',`${1.2/frame.height*innerHeight}px`);
+  if(phone()) { frame.height=MOBILE_DESK_HEIGHT; frame.width=frame.height*innerWidth/innerHeight; }
+  document.body.style.setProperty('--site-desk-size',`${1.6/frame.width*innerWidth}px ${1.2/frame.height*innerHeight}px`);
   document.body.style.setProperty('--site-desk-x',`${innerWidth/2-(.8+frame.x)/frame.width*innerWidth}px`);
 }
 updateDeskFallback();window.addEventListener('resize',updateDeskFallback);
-async function getReader() {
-  if (reader) return reader;
-  if (!catalogPromise) catalogPromise = fetch(sitePath('/api/reading/catalog.json')).then(response => {
-    if (!response.ok) throw new Error(t('正文暂未载入，请刷新重试'));
-    return response.json();
-  }).catch(error => { catalogPromise=undefined; throw error; });
-  const catalog = await catalogPromise;
-  if (!reader) reader = createSiteReader(catalog,changed);
-  return reader;
+const catalogs = new Map<Language, Promise<ReadingCatalog>>();
+let readerCatalog: ReadingCatalog | undefined;
+function routeLanguage(url = new URL(location.href)): Language {
+  const lang = url.searchParams.get('lang');
+  return lang === 'en' || lang === 'ja' || lang === 'zh-CN' ? lang : getLanguage();
+}
+async function loadLanguage(language: Language) {
+  let pending = catalogs.get(language);
+  if (!pending) {
+    pending = fetch(sitePath(`/api/reading/catalog/${language}.json`)).then(response => {
+      if (!response.ok) throw new Error(t('正文暂未载入，请刷新重试'));
+      return response.json() as Promise<ReadingCatalog>;
+    }).then(data => {
+      if (!readerCatalog) readerCatalog = data;
+      else {
+        const byId = new Map(data.entries.map(entry => [entry.id, entry]));
+        for (const entry of readerCatalog.entries) Object.assign(entry.documents, byId.get(entry.id)!.documents);
+        const originals = new Map(data.originals.map(original => [original.id, original]));
+        for (const original of readerCatalog.originals) Object.assign(original.ranges, originals.get(original.id)!.ranges);
+      }
+      return readerCatalog;
+    }).catch(error => { catalogs.delete(language); throw error; });
+    catalogs.set(language, pending);
+  }
+  return pending;
+}
+async function getReader(language = routeLanguage()) {
+  const catalog = await loadLanguage(language);
+  return reader ??= createSiteReader(catalog, changed, loadLanguage);
 }
 async function getScene(target: SiteSection | 'about' = section) {
   if ((paper2d && target !== 'photos') || failure) return undefined;
   if (!scenePromise) scenePromise = import('./site-scene').then(module => module.createSiteScene(canvas as Parameters<typeof module.createSiteScene>[0],()=>reader,siteLight)).then(value => {
     scene=value; return value;
-  }).catch(error => { failure=true; console.warn('采用纸面阅读显示。',error); canvas.hidden=true; document.body.dataset.siteRenderer='dom'; return undefined; });
+  }).catch(error => { failure=true; console.warn('采用纸面阅读显示。',error); if (section === 'photos' || !paper2d) { canvas.hidden=true; document.body.dataset.siteRenderer='dom'; } return undefined; });
   return scenePromise;
 }
-async function prepareDestination(target: SiteSection | 'about') {
+async function prepareDestination(target: SiteSection | 'about', language = routeLanguage()) {
   if (target !== 'letters' && target !== 'elma') return;
-  // Fetch the reader and build its scene resources concurrently, before fading out.
-  await Promise.all([getReader(), phone() ? undefined : getScene(target).then(stage => stage?.prepareReading())]);
+  // Share the current-language request with clicks and direct reading routes.
+  await Promise.all([getReader(language), phone() ? undefined : getScene(target).then(stage => stage?.prepareReading())]);
 }
-function warmDestination(target: SiteSection | 'about') {
-  void prepareDestination(target).catch(() => { /* Navigation retries and reports failures. */ });
+function warmDestination(target: SiteSection | 'about', language = routeLanguage()) {
+  void prepareDestination(target, language).catch(() => { /* Navigation retries and reports failures. */ });
 }
+async function startPhotoScene(ticket: number) {
+  const stage = await getScene('photos');
+  if (ticket !== generation) {
+    if (section !== 'photos' && paper2d) stage?.suspend();
+    return;
+  }
+  if (stage) await stage.activate('photos');
+  else {
+    document.body.dataset.siteRenderer = 'dom';
+    await startPhotoFallback();
+  }
+}
+
 async function navigate(url: URL, push = false) {
   if (import.meta.env.PUBLIC_RELEASE === 'true') url.searchParams.delete('renderer');
   else url.searchParams.set('renderer', paper2d ? '2d' : '3d');
   const ticket = ++generation;
-  warmDestination(sectionFrom(url));
+  warmDestination(sectionFrom(url), routeLanguage(url));
   stopPhotoFallback();
   document.documentElement.dataset.siteReady='false';
   document.body.setAttribute('data-site-routing','');
   reader?.persist(); routeLoading=true;
   let ready=false;
   dialogs.forEach(d => d.close());
-  await siteTransitions.run('route', async () => {
+  siteTransitions.cancel();
+  const enter = async () => {
     if(ticket!==generation)return;
     section = sectionFrom(url);
     document.body.dataset.siteRenderer = paper2d && section !== 'photos' ? 'paper-2d' : '3d';
@@ -117,7 +150,7 @@ async function navigate(url: URL, push = false) {
     document.querySelectorAll<HTMLAnchorElement>('[data-site-nav]').forEach(link => {
       if(link.dataset.siteNav===section)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
     });
-    status.hidden=section!=='photos';status.textContent=section==='photos'?t('正在铺开桌面…'):'';
+    status.hidden=true;
     window.scrollTo({top:0,behavior:'instant'});
     try {
       if(section==='about') {
@@ -126,13 +159,15 @@ async function navigate(url: URL, push = false) {
         document.title=getLanguage()==='zh-CN'?'关于 · 音辞与 Elma':getLanguage()==='ja'?'このサイトについて · 音辞と Elma':'About · Letters and Elma';
       } else if(section==='photos') {
         reader?.hide(); document.title=`${t('照片')} · ${t('音辞')} & Elma`;
-        const stage=await getScene();if(ticket!==generation)return;
-        if(stage)await stage.activate('photos');else {document.body.dataset.siteRenderer='dom';await startPhotoFallback();}
+        void startPhotoScene(ticket).catch(error => {
+          if (ticket !== generation) return;
+          status.hidden=false;
+          status.textContent=String(error);
+        });
       } else {
+        reader?.hide();
         if (paper2d) { scene?.suspend(); canvas.hidden=true; }
-        const reading=await getReader();if(ticket!==generation)return;
-        await document.fonts.ready;
-        if(ticket!==generation)return;
+        const reading=await getReader(routeLanguage(url));if(ticket!==generation)return;
         reading.open(section,url);
         if(!phone()) {const stage=await getScene();if(ticket!==generation)return;if(stage)await stage.activate(section);}
         else { canvas.hidden=true; if(!paper2d)scene?.activate(section); }
@@ -142,7 +177,8 @@ async function navigate(url: URL, push = false) {
       ready=true;
       if(section!=='about'&&reader?.active()){const address=new URL(location.href);reader.address(address);history.replaceState(null,'',address);}
     }catch(error){if(ticket!==generation)return;routeLoading=false;status.hidden=false;status.textContent=error instanceof Error?error.message:t('暂未能展开纸页，请刷新重试。');console.error(error);}
-  });
+  };
+  await enter();
   if(ticket===generation){document.body.removeAttribute('data-site-routing');routeLoading=false;document.documentElement.dataset.siteReady=String(ready);if(ready)status.hidden=true;}
 }
 document.querySelectorAll<HTMLAnchorElement>("[data-site-nav], [data-photo-entry], #about-content footer a").forEach(link => {
@@ -165,7 +201,7 @@ window.addEventListener('resize',()=>{
   projectFallback();
 });
 window.addEventListener('scroll',projectFallback,{passive:true});
-window.addEventListener('site-render-failed',()=>{failure=true;scene=undefined;document.body.dataset.siteRenderer='dom';if(section==='photos')void startPhotoFallback();else projectFallback();});
+window.addEventListener('site-render-failed',()=>{failure=true;scene?.suspend();scene=undefined;if(section==='photos'){document.body.dataset.siteRenderer='dom';void startPhotoFallback();}else{if(!paper2d)document.body.dataset.siteRenderer='dom';projectFallback();}});
 
 let fallbackTimer=0, fallbackGeneration=0, fallbackPhotos:{src:string}[]=[];
 let fallbackSequence: ReturnType<typeof createPhotoSequence> | undefined;
@@ -212,9 +248,5 @@ window.addEventListener('pagehide',stopPhotoFallback);
 Object.assign(window,{__site:{inspect:()=>({section,ready:document.documentElement.dataset.siteReady,reader:reader?.inspect(),scene:scene?.inspect(),fallback:failure,renderer:section==='photos'&&!failure?'3d':paper2d?'2d':'3d'}),navigate:(path:string)=>navigate(new URL(path,location.href),true)}});
 void navigate(new URL(location.href));
 
-// Warm the likely next section after the first photograph is ready to animate.
-window.addEventListener('site-photo-started', () => {
-  const warm = () => { if (!document.hidden && !routeLoading) warmDestination('letters'); };
-  if ('requestIdleCallback' in window) window.requestIdleCallback(warm, { timeout: 1200 });
-  else setTimeout(warm, 100);
-}, { once: true });
+// Share the catalog request with an immediate click, including on touch devices.
+if (section === 'photos') warmDestination('letters');

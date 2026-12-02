@@ -1,4 +1,5 @@
 import { sitePath } from '../lib/site-path';
+import { sunlitDesk } from '../lib/site-desk';
 import * as THREE from 'three';
 import { EXRLoader } from 'three/addons/loaders/EXRLoader.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -6,7 +7,7 @@ import { PhotoFallMotion } from './photo-fall-motion';
 import { createPhotoSequence, photoFadeOpacity } from './site-photo-sequence';
 import { sizeReadingCanvas, textRasterSize } from './study-resolution';
 import type { SiteReader, SiteSection } from './site-reader';
-import { deskLayout, paperLayout, READING_OBJECT_SCALE, READING_ORIGIN_X } from './site-layout';
+import { deskLayout, paperLayout, MOBILE_DESK_HEIGHT, READING_OBJECT_SCALE, READING_ORIGIN_X } from './site-layout';
 import { siteTransitions } from './site-transitions';
 import { ForegroundCompositor } from './site-foreground-compositor';
 import { photoSoftShadows } from './photo-soft-shadows';
@@ -100,7 +101,12 @@ export async function createSiteScene(canvas: DrawableCanvas, reader: () => Site
   // projection as the table and paper when the single camera approaches.
   const deskView = { value: new THREE.Vector4(.045, 0, .82, .82 / 1.5) }, deskPixels = { value: new THREE.Vector2(1, 1) };
   const [desk, illumination, display] = await Promise.all([
-    (sunlit ? loader.loadAsync(`${lightingAssets}/desk.avif`).catch(() => loader.loadAsync(`${lightingAssets}/desk.webp`)) : loader.loadAsync(`${lightingAssets}/desk.webp`)), new EXRLoader().loadAsync(`${lightingAssets}/paper-light.exr`), loader.loadAsync(sitePath('/assets/site/display-lut.png')),
+    (sunlit ? loader.loadAsync(sunlitDesk.avif).catch(() => {
+      // image-set selects a supported format, but cannot recover from an AVIF
+      // network/decode failure. Keep CSS and WebGL on the same fallback too.
+      document.body.style.setProperty('--site-sunlit-desk-image', `url("${sunlitDesk.fallback}")`);
+      return loader.loadAsync(sunlitDesk.fallback);
+    }) : loader.loadAsync(`${lightingAssets}/desk.webp`)), new EXRLoader().loadAsync(`${lightingAssets}/paper-light.exr`), loader.loadAsync(sitePath('/assets/site/display-lut.png')),
   ]);
   desk.colorSpace = THREE.SRGBColorSpace; display.colorSpace = THREE.NoColorSpace;
   display.generateMipmaps = false; display.minFilter = display.magFilter = THREE.LinearFilter;
@@ -349,7 +355,7 @@ export async function createSiteScene(canvas: DrawableCanvas, reader: () => Site
     const reading = state && current!=='photos' && state.view==='reading' && !mobile();
     const deskFrame=deskLayout(w,h);
     const layout=current==='photos'?undefined:paperLayout(current,reading?'reading':'overview',w,h);
-    const targetHeight = mobile() ? .66 : layout?.height ?? deskFrame.height;
+    const targetHeight = mobile() ? MOBILE_DESK_HEIGHT : layout?.height ?? deskFrame.height;
     const targetY = layout&&!mobile() ? layout.pageHeight/2-targetHeight/2+layout.top*targetHeight/h-scrollY*targetHeight/h : 0;
     const targetX = reading ? READING_ORIGIN_X + (current==='elma' ? (state.side===0?-.107:.107)*READING_OBJECT_SCALE : 0) : deskFrame.x;
     const target={x:targetX,y:targetY,height:targetHeight,z:reading?(current==='elma'?.010:.00065)*READING_OBJECT_SCALE:0};
@@ -633,12 +639,16 @@ export async function createSiteScene(canvas: DrawableCanvas, reader: () => Site
   }
   async function ensurePhotos() {
     if(!photoPromise)photoPromise=(async()=>{
-      [photos,motion]=await Promise.all([fetch(sitePath('/assets/photos-study/manifest.json')).then(r=>{if(!r.ok)throw Error('照片清单未能载入');return r.json();}),PhotoFallMotion.load('fall-classic')]);
-      if (sunlit && !photoEnvironment) {
-        const [probe, direct] = await Promise.all([
+      const [[manifest, fall], lighting] = await Promise.all([
+        Promise.all([fetch(sitePath('/assets/photos-study/manifest.json')).then(r=>{if(!r.ok)throw Error('照片清单未能载入');return r.json();}),PhotoFallMotion.load('fall-classic')]),
+        sunlit && !photoEnvironment ? Promise.all([
           new EXRLoader().loadAsync(`${lightingAssets}/photo-environment.exr`),
           new EXRLoader().loadAsync(`${lightingAssets}/photo-sun.exr`),
-        ]);
+        ]) : undefined,
+      ]);
+      photos = manifest; motion = fall;
+      if (lighting) {
+        const [probe, direct] = lighting;
         if (disposed) { probe.dispose(); direct.dispose(); return; }
         probe.mapping = THREE.EquirectangularReflectionMapping;
         const pmrem = new THREE.PMREMGenerator(renderer);
@@ -774,7 +784,7 @@ export async function createSiteScene(canvas: DrawableCanvas, reader: () => Site
   });
   const debugPhotoContacts = new URLSearchParams(location.search).has('photoContacts');
   return { activate, prepareReading, resetPhotos, suspend(){ suspended=true; ++activationGeneration; settle(); cancelAnimationFrame(raf); framePending=false; canvas.hidden=true; }, refresh:requestFrame, resize,
-    inspect(){const frame=deskLayout(canvas.clientWidth||innerWidth,canvas.clientHeight||innerHeight);return{sceneId,section:current,nativeText,readingPrepared,sharedHeight:frame.height,sharedWidth:frame.width,camera:camera.position.toArray(),deskCamera:camera.position.toArray(),deskRenderCamera:camera.position.toArray(),sharedCamera:true,contentHeight:frustumHeight,cameraMoving,cameraFov:camera.fov,paperPositions:surfaces.map(s=>s.mesh.position.toArray()),paperScales:surfaces.map(s=>s.mesh.scale.toArray()),gutterClearance:surfaces.filter(s=>s.cssHeight===1000).map(s=>s.mesh.position.z+Math.min(...Array.from((s.mesh.geometry as THREE.PlaneGeometry).attributes.position.array).filter((_,i)=>i%3===2))-(.003+14*.00044+.0002)),propsVisible:false,deskExposureEV:0,paperExposureEV:0,photoExposureEV:0,deskSize:[1.6,1.2],deskRepeat:desk.repeat.toArray(),deskOffset:desk.offset.toArray(),renders,uploads,prints:prints.length,cursor,sequence,
+    inspect(){const frame=deskLayout(canvas.clientWidth||innerWidth,canvas.clientHeight||innerHeight);return{sceneId,section:current,nativeText,readingPrepared,sharedHeight:frame.height,sharedWidth:frame.width,camera:camera.position.toArray(),deskCamera:camera.position.toArray(),deskRenderCamera:camera.position.toArray(),sharedCamera:true,contentHeight:frustumHeight,cameraMoving,cameraFov:camera.fov,paperPositions:surfaces.map(s=>s.mesh.position.toArray()),paperScales:surfaces.map(s=>s.mesh.scale.toArray()),gutterClearance:surfaces.filter(s=>s.cssHeight===1000).map(s=>s.mesh.position.z+Math.min(...Array.from((s.mesh.geometry as THREE.PlaneGeometry).attributes.position.array).filter((_,i)=>i%3===2))-(.003+14*.00044+.0002)),propsVisible:false,deskExposureEV:0,paperExposureEV:0,photoExposureEV:0,deskSize:[1.6,1.2],deskTexture:{url:desk.image?.currentSrc||desk.image?.src,width:desk.image?.width,height:desk.image?.height},deskRepeat:desk.repeat.toArray(),deskOffset:desk.offset.toArray(),renders,uploads,prints:prints.length,cursor,sequence,
       photoShadowBlends:prints.map(p=>p.shadowBlend??0),photoShadows,shadowMapSize,photoShadowCasters,photoShadowReceivers,photoShadowUpdates,photoSession,photoOrder:photoSequence?.order??[],photoPoses:prints.map(p=>({...p.pose,opacity:p.front.opacity,progress:p.progress,z:p.mesh.position.z,contacts:p.contacts,maxPenetration:p.maxPenetration,substeps:p.substeps,transparent:p.front.transparent})),
       photoGeometry:debugPhotoContacts?prints.map(p=>({
         vertices:Array.from({length:p.geometry.attributes.position.count},(_,i)=>new THREE.Vector3().fromBufferAttribute(p.geometry.attributes.position,i).applyMatrix4(p.mesh.matrix).toArray()),
