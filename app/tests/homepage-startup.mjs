@@ -43,12 +43,18 @@ for(const viewport of [{width:1440,height:960,dpr:1},{width:1440,height:960,dpr:
  assert.equal(await page.locator('[data-photo-reset]').isDisabled(),true);
  assert.equal(before[2].opacity,'1');
  assert.equal(await page.evaluate(()=>getComputedStyle(document.body).backgroundColor),'rgb(73, 58, 43)');
- assert.equal(await page.evaluate(()=>getComputedStyle(document.body).backgroundSize),'cover');
+ const wood=await page.evaluate(()=>{const s=getComputedStyle(document.body);return {size:s.backgroundSize,position:s.backgroundPosition,image:s.backgroundImage};});
+ const mobile=viewport.width<=760, aspect=viewport.width/viewport.height;
+ const frameHeight=mobile?.66:Math.max(.82/aspect,.82/1.5), scale=viewport.height/frameHeight;
+ const [w,h]=wood.size.split(',')[0].split(' ').map(parseFloat);
+ assert(Math.abs(w-(mobile?.8:1.2)*scale)<.1 && Math.abs(h-(mobile?.8:1216/1920)*scale)<.1,'Critical CSS must already align the selected crop');
+ assert(wood.image.includes(mobile?'desk-portrait.avif':'desk-landscape.avif'));
  await page.locator('[data-photo-entry], [data-site-nav="letters"]').first().focus();
  assert.equal(await page.locator('[data-photo-entry], [data-site-nav="letters"]').first().evaluate(e=>getComputedStyle(e).outlineStyle),'solid');
  await page.screenshot({path:`test-results/startup/critical-${viewport.width}.png`});
  release();await page.waitForFunction(()=>document.querySelector('link[data-site-styles]').media==='all');
  assert.deepEqual(await inspect(),before,'Complete stylesheet must preserve shell geometry');
+ assert.deepEqual(await page.evaluate(()=>{const s=getComputedStyle(document.body);return {size:s.backgroundSize,position:s.backgroundPosition,image:s.backgroundImage};}),wood,'Full stylesheet must preserve the desk crop');
  await page.locator('[data-photo-entry], [data-site-nav="letters"]').first().click();
  await page.waitForURL('**/site/letters/');
  assert.equal(await page.locator('link[data-site-styles]').getAttribute('media'),'all');
@@ -113,4 +119,23 @@ await direct.waitForFunction(()=>window.__site?.inspect().scene?.prints>0);
 assert(!backRequests.some(p=>p.endsWith('/fall-classic.bin.gz')),'Direct reading-to-home must also load one clip');
 assert(backRequests.some(p=>/fall-classic-\d+\.bin\.gz$/.test(p)));
 console.log('PASS direct reading-to-home uses motion chunks');await direct.close();
+// The photo entrance remains visible even when the browser requests reduced motion.
+const reduced=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
+await reduced.goto(base);
+await reduced.waitForFunction(()=>window.__site?.inspect().scene?.photoPoses.some(p=>p.progress<1));
+const first=await reduced.evaluate(()=>window.__site.inspect().scene.photoPoses[0]);
+await reduced.waitForFunction(()=>window.__site.inspect().scene.photoPoses[0]?.progress===1);
+const landed=await reduced.evaluate(()=>window.__site.inspect().scene.photoPoses[0]);
+assert.notEqual(first.z,landed.z,'Reduced-motion photos must change height while falling');
+console.log('PASS reduced-motion 3D photos fall');await reduced.close();
+// Simulate a browser without WebGL and inspect the actual fallback animation.
+const fallback=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
+await fallback.addInitScript(()=>{const get=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type,...args){return /^webgl/.test(type)?null:get.call(this,type,...args);};});
+await fallback.goto(base);
+await fallback.waitForFunction(()=>document.querySelector('.site-photo-fallback img')?.getAnimations().length>0);
+const animation=await fallback.locator('.site-photo-fallback img').first().evaluate(e=>{const a=e.getAnimations()[0];return {duration:a.effect.getTiming().duration,frames:a.effect.getKeyframes()};});
+assert.equal(animation.duration,900);
+assert.match(animation.frames[0].transform,/translateY\(-90px\)/);
+assert.match(animation.frames[1].transform,/translateY\(0/);
+console.log('PASS reduced-motion WebGL fallback photos fall');await fallback.close();
 }finally{await browser.close();await new Promise(r=>server.close(r));}

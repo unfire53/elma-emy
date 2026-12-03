@@ -277,8 +277,8 @@
     },
     {
       "path": "assets/site/display-lut.png",
-      "bytes": 85965,
-      "sha256": "050ced4c13f38e3fdfdbb3246ac0a081e156e2a2a4e0ed3d4a44056d22f2b6eb"
+      "bytes": 48333,
+      "sha256": "9d177b3cd923448bb91fabf8c956e58fbfd6a4118099f9c918e7af59489f82e1"
     },
     {
       "path": "assets/site/paper-2d/site-diary-0.webp",
@@ -304,6 +304,16 @@
       "path": "assets/site/sunlit/desk-display.avif",
       "bytes": 94749,
       "sha256": "36234bb98fc277e0750f2a487122b755b061e5d7137f250e58a5d2497c703ab0"
+    },
+    {
+      "path": "assets/site/sunlit/desk-landscape.avif",
+      "bytes": 169595,
+      "sha256": "7153b21927f3817ba6d57bea196623b6be488794bfe524046459493eebc044e7"
+    },
+    {
+      "path": "assets/site/sunlit/desk-portrait.avif",
+      "bytes": 144257,
+      "sha256": "db824cd461b8c2bfc597cefb57ddb8e3e5610d987a837578a54c4f8eb4b0003c"
     },
     {
       "path": "assets/site/sunlit/desk.avif",

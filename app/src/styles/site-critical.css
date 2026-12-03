@@ -2,10 +2,10 @@
 @media (min-width:761px) { :root { --site-standard-font-size:27px; } }
 * { box-sizing:border-box; }
 html, body { margin:0; min-height:100%; }
-body { background:#493a2b var(--site-desk-image,url('/assets/site/desk.webp')) var(--site-desk-x,center) center / var(--site-desk-size,cover) fixed no-repeat; color:var(--site-ui); font:14px/1.65 'Microsoft YaHei','PingFang SC',sans-serif; }
+body { background:var(--site-desk-image,url('/assets/site/desk.webp')) var(--site-desk-x,center) center / var(--site-desk-size,cover) fixed no-repeat, #493a2b var(--site-desk-underlay-image,none) var(--site-desk-underlay-x,center) center / var(--site-desk-underlay-size,cover) fixed no-repeat; color:var(--site-ui); font:14px/1.65 'Microsoft YaHei','PingFang SC',sans-serif; }
 body[data-site-light='warm'] { --site-desk-image:url('/assets/site/warm-sun/desk.webp'); }
 body[data-site-light='sunlit'] { --site-desk-image:var(--site-sunlit-desk-image); }
-body[data-site-renderer='dom'] { background:#493a2b var(--site-desk-image,url('/assets/site/desk.webp')) var(--site-desk-x,center) center / var(--site-desk-size,cover) fixed no-repeat; }
+
 button, select, input { font:inherit; }
 button, a, select { -webkit-tap-highlight-color:transparent; }
 button { cursor:pointer; }

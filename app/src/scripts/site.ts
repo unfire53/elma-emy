@@ -4,7 +4,7 @@ import { applyLanguage, getLanguage, setLanguage, t } from './site-i18n';
 import { createSiteReader, type SiteReader, type SiteSection } from './site-reader';
 import type { Language, ReadingCatalog } from '../lib/reading';
 import type { SiteScene } from './site-scene';
-import { deskLayout, paperLayout, MOBILE_DESK_HEIGHT, READING_OBJECT_SCALE, READING_ORIGIN_X } from './site-layout';
+import { paperLayout, READING_OBJECT_SCALE, READING_ORIGIN_X } from './site-layout';
 import { createPhotoSequence } from './site-photo-sequence';
 import { siteTransitions } from './site-transitions';
 
@@ -68,13 +68,6 @@ function changed(writeAddress = true) {
     if (url.href !== location.href) history.pushState(null,'',url);
   }
 }
-function updateDeskFallback(){
-  const frame=deskLayout(innerWidth,innerHeight);
-  if(phone()) { frame.height=MOBILE_DESK_HEIGHT; frame.width=frame.height*innerWidth/innerHeight; }
-  document.body.style.setProperty('--site-desk-size',`${1.6/frame.width*innerWidth}px ${1.2/frame.height*innerHeight}px`);
-  document.body.style.setProperty('--site-desk-x',`${innerWidth/2-(.8+frame.x)/frame.width*innerWidth}px`);
-}
-updateDeskFallback();window.addEventListener('resize',updateDeskFallback);
 const catalogs = new Map<Language, Promise<ReadingCatalog>>();
 let readerCatalog: ReadingCatalog | undefined;
 function routeLanguage(url = new URL(location.href)): Language {
@@ -236,7 +229,6 @@ async function startPhotoFallback(reset = true){
   const startup=reset||!fallbackSequence ? takePhotoStartup() : undefined;
   let firstPose=startup?.pose;
   if(reset||!fallbackSequence){host.replaceChildren();delete document.documentElement.dataset.photoOpening;fallbackSequence=startup?.sequence ?? createPhotoSequence(fallbackPhotos.length,phone()?10:16,[0,1,2,4,5,6,7,8]);}
-  const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
   const drop=async()=>{
     if(ticket!==fallbackGeneration||section!=='photos'||document.hidden)return;
     const pose=firstPose ?? fallbackSequence!.next();firstPose=undefined;
@@ -246,11 +238,12 @@ async function startPhotoFallback(reset = true){
     if(ticket!==fallbackGeneration||section!=='photos'||document.hidden)return;
     host.append(image);
     document.documentElement.dataset.photoOpening=host.querySelectorAll('img:not([data-retiring])').length>=5?'crowded':'started';
-    image.animate(reduced?[{opacity:0},{opacity:1}]:[{opacity:0,translate:'0 -45px'},{opacity:1,translate:'0 0'}],{duration:reduced?0:900,easing:'ease-out'});
+    const turn=pose.turn*180/Math.PI;
+    image.animate([{opacity:0,transform:`translateY(-90px) rotate(${turn}deg)`},{opacity:1,transform:`translateY(0) rotate(${turn}deg)`}],{duration:900,easing:'ease-out'});
     const active=[...host.querySelectorAll<HTMLImageElement>('img:not([data-retiring])')];
     for(const old of active.slice(0,Math.max(0,active.length-(phone()?10:16)))){
       old.dataset.retiring='true';
-      void old.animate([{opacity:1},{opacity:0}],{duration:reduced?0:1500,fill:'forwards'}).finished.then(()=>old.remove(),()=>old.remove());
+      void old.animate([{opacity:1},{opacity:0}],{duration:1500,fill:'forwards'}).finished.then(()=>old.remove(),()=>old.remove());
     }
     fallbackTimer=window.setTimeout(()=>void drop(),fallbackSequence!.delay());
   };

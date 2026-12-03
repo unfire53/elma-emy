@@ -1,6 +1,6 @@
 import { getPhotoStartup, takePhotoStartup } from './site-photo-startup';
 import { sitePath } from '../lib/site-path';
-import { sunlitDesk } from '../lib/site-desk';
+import { getDesk, type DeskVariant } from '../lib/site-desk';
 import * as THREE from 'three';
 import { EXRLoader } from 'three/addons/loaders/EXRLoader.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -101,12 +101,9 @@ export async function createSiteScene(canvas: DrawableCanvas, reader: () => Site
   if (sunlit) void loadPhotoLighting().catch(() => {});
   performance.mark('photo:base-assets-start');
   const baseAssets = Promise.all([
-    (sunlit ? deskLoader.loadAsync(sunlitDesk.avif).catch(() => {
-      // image-set selects a supported format, but cannot recover from an AVIF
-      // network/decode failure. Keep CSS and WebGL on the same fallback too.
-      document.body.style.setProperty('--site-sunlit-desk-image', `url("${sunlitDesk.fallback}")`);
-      return deskLoader.loadAsync(sunlitDesk.fallback);
-    }) : deskLoader.loadAsync(`${lightingAssets}/desk.webp`)), new EXRLoader().loadAsync(`${lightingAssets}/paper-light.exr`), loader.loadAsync(sitePath('/assets/site/display-lut.png')),
+    (sunlit ? getDesk().ready().then(({ image, variant }) => ({ texture: new THREE.Texture(image), variant }))
+      : deskLoader.loadAsync(lightingAssets + '/desk.webp').then(texture => ({ texture, variant: undefined }))),
+    new EXRLoader().loadAsync(`${lightingAssets}/paper-light.exr`), loader.loadAsync(sitePath('/assets/site/display-lut.png')),
   ]);
   void baseAssets.catch(() => {});
   performance.mark('photo:scene-enter');
@@ -147,7 +144,9 @@ export async function createSiteScene(canvas: DrawableCanvas, reader: () => Site
     return pending;
   }
   void opening?.then(prepared => prepared && loadClip(prepared.pose.clip)).catch(() => {});
-  const [desk, illumination, display] = await baseAssets;
+  const [initialDesk, illumination, display] = await baseAssets;
+  let desk = initialDesk.texture;
+  desk.needsUpdate = true;
   performance.mark('photo:base-assets-ready');
   desk.colorSpace = THREE.SRGBColorSpace; display.colorSpace = THREE.NoColorSpace;
   display.generateMipmaps = false; display.minFilter = display.magFilter = THREE.LinearFilter;
@@ -158,8 +157,24 @@ export async function createSiteScene(canvas: DrawableCanvas, reader: () => Site
   const deskCasterMax = { value: Array.from({length:24}, () => new THREE.Vector3(-2,-2,-2)) };
   const deskCasterWeight = { value: Array(24).fill(0) as number[] };
   let photoEnvironment: THREE.WebGLRenderTarget | undefined;
-  const table = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.2), new THREE.MeshBasicMaterial({ map: desk, toneMapped: false }));
-  table.position.z = -.0005; deskScene.add(table);
+  const table = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: desk, toneMapped: false }));
+  function placeDesk(variant?: DeskVariant) {
+    table.position.set(variant?.x ?? 0, 0, -.0005);
+    table.scale.set(variant?.width ?? 1.6, variant?.height ?? 1.2, 1);
+  }
+  placeDesk(initialDesk.variant); deskScene.add(table);
+  const deskPreview = sunlit ? getDesk().preview : undefined;
+  const previewTexture = deskPreview ? new THREE.Texture(deskPreview) : undefined;
+  const previewPlane = previewTexture ? new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.2),
+    new THREE.MeshBasicMaterial({ map: previewTexture, toneMapped: false })) : undefined;
+  if (previewTexture && previewPlane && deskPreview) {
+    previewTexture.colorSpace = THREE.SRGBColorSpace;
+    const previewReady = () => { previewTexture.needsUpdate = true; };
+    if (deskPreview.complete && deskPreview.naturalWidth) previewReady();
+    else deskPreview.addEventListener('load', previewReady, { once: true });
+    previewPlane.position.z = -.00051;
+    previewPlane.visible = false; deskScene.add(previewPlane);
+  }
   const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.2), new THREE.ShadowMaterial({ opacity: .18, depthWrite: false }));
   if (sunlit) {
     shadow.material.onBeforeCompile = shader => {
@@ -216,7 +231,7 @@ export async function createSiteScene(canvas: DrawableCanvas, reader: () => Site
   let cameraTween: { from: { x: number; y: number; height: number; z: number }; start: number } | undefined;
   let cameraView = '', cameraMoving = false;
 
-  const disposables: THREE.Texture[] = [desk, illumination, display];
+  const disposables: THREE.Texture[] = [illumination, display];
   const reduced = matchMedia('(prefers-reduced-motion:reduce)');
   const photoTextures = new Map<number, Promise<THREE.Texture>>();
   let photos: Photo[] = [], prints: Print[] = [], photoPromise: Promise<void> | undefined;
@@ -542,7 +557,7 @@ export async function createSiteScene(canvas: DrawableCanvas, reader: () => Site
         // Every pose is sampled afresh and projected against the complete overlap
         // regions. Intermediate projections are discarded by the next sample;
         // solve the displayed pose once instead of amplifying slow frames.
-        print.progress=reduced.matches?Math.min(1,(performance.now()-print.start)/1400):print.motion.progressAt(print.pose.clip,performance.now()-print.start,1,false);
+        print.progress=print.motion.progressAt(print.pose.clip,performance.now()-print.start,1,false);
         print.substeps=1;
         place(print,prints.indexOf(print));
         moving ||= print.progress<1;
@@ -575,6 +590,7 @@ export async function createSiteScene(canvas: DrawableCanvas, reader: () => Site
       sun.shadow.autoUpdate=false;sun.shadow.needsUpdate=updateShadows;
       const firstPhotoFrame = current === 'photos' && prints.length > 0 && !performance.getEntriesByName('photo:first-render-end').length;
       if(firstPhotoFrame)performance.mark('photo:first-render-start');
+      if (previewPlane) previewPlane.visible = document.documentElement.dataset.deskUnderlay === 'true' && Boolean(deskPreview?.naturalWidth);
       renderer.autoClear=true;renderer.render(deskScene,camera);
       renderer.autoClear=false;renderer.clearDepth();foregroundCompositor.render(renderer,scene,camera);renderer.autoClear=true;
       if(projectedPhotos) {
@@ -599,9 +615,9 @@ export async function createSiteScene(canvas: DrawableCanvas, reader: () => Site
   function samplePose(print: Print) {
     const points=mobile()?phonePoints:desktopPoints,[x,y,angle]=points[print.pose.slot%points.length];
     const width=mobile()?Math.min(.21,Math.max(.145,frustumWidth*.62)):.21,height=width*photos[print.pose.photo].height/photos[print.pose.photo].width;
-    print.motion.sample(print.pose.clip,reduced.matches?1:print.progress,print.geometry.attributes.position.array as Float32Array,sampledLocation,sampledRotation);
+    print.motion.sample(print.pose.clip,print.progress,print.geometry.attributes.position.array as Float32Array,sampledLocation,sampledRotation);
     if (sunlit) {
-      const settle = reduced.matches ? 1 : THREE.MathUtils.smoothstep(print.progress, .86, 1);
+      const settle = THREE.MathUtils.smoothstep(print.progress, .86, 1);
       const position = print.geometry.attributes.position;
       for (let i = 0; i < position.count; i++) {
         const curl = .0007 * (2 * position.getX(i)) ** 6 + .00035 * (2 * position.getY(i)) ** 8;
@@ -665,7 +681,7 @@ export async function createSiteScene(canvas: DrawableCanvas, reader: () => Site
     print.shadowFootprint=footprint;photoShadowsDirty=true;
     photoSupports.delete(print);
     print.geometry.attributes.position.needsUpdate=true;print.geometry.computeVertexNormals();
-    print.front.opacity=print.back.opacity=print.fadeStart===undefined?(reduced.matches?print.progress:1):photoFadeOpacity(performance.now(),print.fadeStart,reduced.matches?200:1500);
+    print.front.opacity=print.back.opacity=print.fadeStart===undefined?1:photoFadeOpacity(performance.now(),print.fadeStart,reduced.matches?200:1500);
     if(print.deskShadow)print.deskShadow.material.uniforms.opacity.value=print.front.opacity;
   }
   function removePrint(print:Print) {
@@ -701,7 +717,7 @@ export async function createSiteScene(canvas: DrawableCanvas, reader: () => Site
       ? createPhotoProjectedShadow(geometry,sunDirection,illumination,photoSun.value,mobile(),photoShadows==='pcf-contact') : undefined;
     if(deskShadow)group.add(deskShadow);
     const print:Print={pose,motion,mesh:group,geometry,front,back,deskShadow,start:performance.now(),progress:falling?0:1};
-    if (falling && prints.length === 0 && !reduced.matches) {
+    if (falling && prints.length === 0) {
       const offset = openingOffset(print);
       print.progress = offset / print.motion.duration(pose.clip);
       print.start = performance.now() - offset;
@@ -854,7 +870,7 @@ export async function createSiteScene(canvas: DrawableCanvas, reader: () => Site
   window.addEventListener('pagehide',event=>{
     settle();if(event.persisted)return;disposed=true;cancelAnimationFrame(raf);
     textObserver.disconnect();document.fonts.removeEventListener('loadingdone',invalidateText);
-    unsubscribeTransitions();foregroundCompositor.dispose();
+    unsubscribeTransitions();unsubscribeDesk?.();desk.dispose();previewTexture?.dispose();foregroundCompositor.dispose();
     if (!photoEnvironment) void photoLighting?.then(textures => textures.forEach(texture => texture.dispose())).catch(() => {});
     photoEnvironment?.dispose();
     for(const print of [...prints])removePrint(print);
@@ -874,6 +890,14 @@ export async function createSiteScene(canvas: DrawableCanvas, reader: () => Site
     textOffset.value = state.kind === 'text' ? state.offset / 800 : 0;
     requestFrame();
   });
+  const unsubscribeDesk = sunlit ? getDesk().subscribe(({ image, variant }) => {
+    if (desk.image === image || disposed) return;
+    const previous = desk;
+    desk = new THREE.Texture(image);
+    desk.colorSpace = THREE.SRGBColorSpace; desk.needsUpdate = true;
+    table.material.map = desk; placeDesk(variant);
+    previous.dispose(); requestFrame();
+  }) : undefined;
   const debugPhotoContacts = new URLSearchParams(location.search).has('photoContacts');
   return { activate, prepareReading, resetPhotos, suspend(){ suspended=true; ++activationGeneration; settle(); cancelAnimationFrame(raf); framePending=false; canvas.hidden=true; }, refresh:requestFrame, resize,
     inspect(){const frame=deskLayout(canvas.clientWidth||innerWidth,canvas.clientHeight||innerHeight);return{sceneId,section:current,nativeText,readingPrepared,sharedHeight:frame.height,sharedWidth:frame.width,camera:camera.position.toArray(),deskCamera:camera.position.toArray(),deskRenderCamera:camera.position.toArray(),sharedCamera:true,contentHeight:frustumHeight,cameraMoving,cameraFov:camera.fov,paperPositions:surfaces.map(s=>s.mesh.position.toArray()),paperScales:surfaces.map(s=>s.mesh.scale.toArray()),gutterClearance:surfaces.filter(s=>s.cssHeight===1000).map(s=>s.mesh.position.z+Math.min(...Array.from((s.mesh.geometry as THREE.PlaneGeometry).attributes.position.array).filter((_,i)=>i%3===2))-(.003+14*.00044+.0002)),propsVisible:false,deskExposureEV:0,paperExposureEV:0,photoExposureEV:0,deskSize:[1.6,1.2],deskTexture:{url:desk.image?.currentSrc||desk.image?.src,width:desk.image?.width,height:desk.image?.height},deskRepeat:desk.repeat.toArray(),deskOffset:desk.offset.toArray(),renders,uploads,prints:prints.length,cursor,sequence,

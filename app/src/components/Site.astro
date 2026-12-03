@@ -1,6 +1,8 @@
 ---
 import { sitePath } from '../lib/site-path';
-import { sunlitDesk, sunlitDeskBackground } from '../lib/site-desk';
+import { bootstrapDesk, deskFallback, deskVariants } from '../lib/site-desk';
+import { deskLayout, MOBILE_DESK_HEIGHT } from '../scripts/site-layout';
+import deskPreview from '../lib/desk-preview.webp?inline';
 import criticalCss from '../styles/site-critical.css?inline';
 import siteCssUrl from '../styles/site.css?url';
 import photoManifest from '../../public/assets/photos-study/manifest.json';
@@ -24,6 +26,8 @@ const startupMotion = { version: motionMetadata.version, fps: motionMetadata.fps
   stride: motionMetadata.stride, clips: motionMetadata.clips, binaryGzip: publicRelease, binaryFrameXor: publicRelease, ...(publicRelease ? { clipFiles: motionMetadata.clips.map((_, index) => sitePath(`/assets/photos-study/fall-classic-${index}.bin.gz`)) } : {}) };
 const json = (value: unknown) => JSON.stringify(value).replaceAll('<', '\\u003c').replaceAll('\u2028', '\\u2028').replaceAll('\u2029', '\\u2029');
 const startupScript = `(${bootstrapPhotos.toString()})(${json(startupRows)},${json(publicRelease ? sitePath('/assets/photos/') : '')},${json(startupMotion)},${createPhotoSequence.toString()},${json(sitePath('/assets/site/'))});`;
+const deskStartupScript = '(' + bootstrapDesk.toString() + ')(' + [json(deskVariants), json(deskFallback), deskLayout.toString(), MOBILE_DESK_HEIGHT, json(section), json(deskPreview)].join(',') + ');';
+const noScriptDesk = ':root{--site-sunlit-desk-image:url("' + deskFallback + '")}';
 ---
 <!doctype html>
 <html lang="zh-CN">
@@ -33,14 +37,15 @@ const startupScript = `(${bootstrapPhotos.toString()})(${json(startupRows)},${js
     <meta name="theme-color" content="#493a2b" />
     <meta name="description" content="窗光下的旅行照片、音辞书信与 Elma 日记。" />
     <title>照片 · 音辞与 Elma</title>
-    {section === 'photos' && <link rel="preload" as="image" type="image/avif" fetchpriority="high" href={sunlitDesk.avif} />}
+    <script is:inline set:html={deskStartupScript} />
+    <noscript><style is:inline set:html={noScriptDesk} /></noscript>
     {section === 'photos' && <style is:inline set:html={criticalCss} />}
     <link rel="stylesheet" href={siteCssUrl} media={section === 'photos' ? 'print' : 'all'} onload="this.setAttribute('media','all')" data-site-styles />
     {section === 'photos' && <noscript><link rel="stylesheet" href={siteCssUrl} /></noscript>}
     {section === 'photos' && <script is:inline set:html={startupScript} />}
     <link rel="icon" href="data:," />
   </head>
-  <body style={{ '--site-sunlit-desk-image': sunlitDeskBackground }} data-site-renderer="paper-2d" data-site-light="sunlit" data-site-section={section} data-site-base={base} data-ui-study={study || undefined}>
+  <body data-site-renderer="paper-2d" data-site-light="sunlit" data-site-section={section} data-site-base={base} data-ui-study={study || undefined}>
     <a class="site-skip" href="#site-tools">跳到阅读操作</a>
     <main id="site-stage" aria-label="窗边的木桌">
       <canvas id="site-canvas" content="drawable" aria-label="木桌与阅读纸页">
