@@ -21,7 +21,7 @@ interface DrawableGL extends WebGL2RenderingContext { texElementSubImage2D(targe
 type Surface = { element: HTMLElement; mesh: THREE.Mesh; raw: WebGLTexture | null; texture: THREE.Texture; width: number; height: number; cssHeight: number };
 type Photo = { id: string; src: string; highSrc?: string; width: number; height: number };
 type Pose = { photo: number; slot: number; clip: number; turn: number };
-type Print = { pose: Pose; motion: PhotoFallMotion; mesh: THREE.Group; geometry: THREE.PlaneGeometry; front: THREE.MeshPhysicalMaterial; back: THREE.MeshPhysicalMaterial; deskShadow?: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>; shadowFootprint?: PhotoShadowFootprint; start: number; progress: number; settledAt?: number; shadowBlend?: number; fadeStart?: number; contacts?: number; maxPenetration?: number; substeps?: number };
+type Print = { pose: Pose; motion: PhotoFallMotion; mesh: THREE.Group; geometry: THREE.PlaneGeometry; front: THREE.MeshPhysicalMaterial; back: THREE.MeshPhysicalMaterial; softReceiver: { value: number }; deskShadow?: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>; shadowFootprint?: PhotoShadowFootprint; start: number; progress: number; settledAt?: number; shadowBlend?: number; fadeStart?: number; contacts?: number; maxPenetration?: number; substeps?: number };
 const desktopPoints = [[-.04,-.02,-.19],[.14,.09,.13],[-.05,-.18,-.08],[.27,-.19,.25],[-.30,-.12,-.29],[.02,.25,.16],[.29,.20,-.23],[-.20,-.28,.11],[.04,-.04,-.24],[.18,-.32,.08],[-.34,.28,.12],[.35,-.02,-.15],[.01,.10,.22],[-.11,-.32,-.13],[.20,.30,-.12],[-.28,.01,.26]];
 const phonePoints = [[-.04,-.02,-.15],[.10,.02,.18],[-.09,-.22,-.12],[.14,.27,-.24],[-.17,-.04,.20],[.13,-.32,.12],[-.13,.29,.10],[.13,-.12,-.18],[-.02,.10,-.28],[.01,-.35,.22]];
 const allowedClips = [0,1,2,4,5,6,7,8];
@@ -236,7 +236,7 @@ export async function createSiteScene(canvas: DrawableCanvas, reader: () => Site
   const photoTextures = new Map<number, Promise<THREE.Texture>>();
   let photos: Photo[] = [], prints: Print[] = [], photoPromise: Promise<void> | undefined;
   const photoSupports = new Map<Print, PhotoSupport>();
-  let photoShadowsDirty = true, photoShadowCasters = 0, photoShadowReceivers = 0, photoShadowUpdates = 0;
+  let photoShadowsDirty = true, photoShadowCasters = 0, photoShadowReceivers = 0, photoSoftReceivers = 0, photoShadowUpdates = 0;
   let cursor = 0, sequence = 0, dropTimer = 0, dropping = false, photoGeneration = 0, failureCount = 0;
   const sampledLocation = new THREE.Vector3(), sampledRotation = new THREE.Quaternion(), yawRotation = new THREE.Quaternion();
   const dom = document.querySelector<HTMLElement>('.site-dom')!;
@@ -245,7 +245,7 @@ export async function createSiteScene(canvas: DrawableCanvas, reader: () => Site
   const cap = () => mobile() ? 8 : 12;
   let photoSequence: ReturnType<typeof createPhotoSequence> | undefined, nextPose: Pose | undefined;
   let photoSession = '', nextDropDelay = 0;
-  function applyDisplay(material: THREE.MeshStandardMaterial, kind: 'paper' | 'photo' | 'back' | 'cloth' | 'edge', external = false, color?: THREE.Texture, gutter = false) {
+  function applyDisplay(material: THREE.MeshStandardMaterial, kind: 'paper' | 'photo' | 'back' | 'cloth' | 'edge', external = false, color?: THREE.Texture, gutter = false, softReceiver?: { value: number }) {
     material.onBeforeCompile = shader => {
       if (kind === 'paper' && external) {
         shader.uniforms.siteTextOpacity = textOpacity;
@@ -264,7 +264,11 @@ export async function createSiteScene(canvas: DrawableCanvas, reader: () => Site
         '#include <shadowmap_pars_fragment>',
         '#include <shadowmap_pars_fragment>\n#include <shadowmask_pars_fragment>',
       );
-      if (sunlit && (kind === 'photo' || kind === 'back')) shader.fragmentShader = photoSoftShadows(shader.fragmentShader, innerWidth <= 760, photoShadowFilter);
+      if (sunlit && (kind === 'photo' || kind === 'back')) {
+        const filter = softReceiver && photoShadows === 'projected' ? 'airborne' : photoShadowFilter;
+        if (filter === 'airborne') shader.uniforms.siteSoftPhotoReceiver = softReceiver!;
+        shader.fragmentShader = photoSoftShadows(shader.fragmentShader, mobile(), filter);
+      }
       if (external) shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', '#ifdef USE_MAP\ndiffuseColor *= sRGBTransferEOTF(texture2D(map, vMapUv));\n#endif');
       if (kind === 'paper' && external) shader.fragmentShader = shader.fragmentShader.replace(
         'diffuseColor *= sRGBTransferEOTF(texture2D(map, vMapUv));',
@@ -489,13 +493,18 @@ export async function createSiteScene(canvas: DrawableCanvas, reader: () => Site
     if(nativeText)canvas.requestPaint();else raf=requestAnimationFrame(draw);
   }
   function selectLivePhotoShadows() {
-    const { casters, receivers } = selectPhotoShadows(prints.map(print => print.fadeStart === undefined ? print.shadowFootprint : undefined));
+    const { casters, receivers, softReceivers } = selectPhotoShadows(
+      prints.map(print => print.fadeStart === undefined ? print.shadowFootprint : undefined),
+      prints.map(print => print.progress < 1),
+    );
     // Keep desk casters until their post-settle transition has finished.
     prints.forEach((print, index) => {
       if (print.fadeStart === undefined && (print.shadowBlend ?? 0) < 1) casters.add(index);
     });
     photoShadowCasters = casters.size; photoShadowReceivers = receivers.size;
+    photoSoftReceivers = softReceivers.size;
     prints.forEach((print, index) => {
+      print.softReceiver.value = softReceivers.has(index) ? 1 : 0;
       for (const face of print.mesh.children) if (face instanceof THREE.Mesh && face !== print.deskShadow) {
         face.castShadow = casters.has(index);
         face.receiveShadow = receivers.has(index);
@@ -711,12 +720,14 @@ export async function createSiteScene(canvas: DrawableCanvas, reader: () => Site
       front.envMapIntensity = back.envMapIntensity = 1;
       front.ior = 1.47;
     }
-    applyDisplay(front,'photo');applyDisplay(back,'back');
+    const softReceiver = { value: 0 };
+    applyDisplay(front,'photo',false,undefined,false,softReceiver);
+    applyDisplay(back,'back',false,undefined,false,softReceiver);
     const group=new THREE.Group(),a=new THREE.Mesh(geometry,front),b=new THREE.Mesh(geometry,back);a.castShadow=a.receiveShadow=true;b.castShadow=true;b.receiveShadow=warmSun;b.position.z=-.001;group.add(a,b);photographs.add(group);
     const deskShadow = photoShadows !== 'pcss' && photoSun.value
       ? createPhotoProjectedShadow(geometry,sunDirection,illumination,photoSun.value,mobile(),photoShadows==='pcf-contact') : undefined;
     if(deskShadow)group.add(deskShadow);
-    const print:Print={pose,motion,mesh:group,geometry,front,back,deskShadow,start:performance.now(),progress:falling?0:1};
+    const print:Print={pose,motion,mesh:group,geometry,front,back,softReceiver,deskShadow,start:performance.now(),progress:falling?0:1};
     if (falling && prints.length === 0) {
       const offset = openingOffset(print);
       print.progress = offset / print.motion.duration(pose.clip);
@@ -901,7 +912,7 @@ export async function createSiteScene(canvas: DrawableCanvas, reader: () => Site
   const debugPhotoContacts = new URLSearchParams(location.search).has('photoContacts');
   return { activate, prepareReading, resetPhotos, suspend(){ suspended=true; ++activationGeneration; settle(); cancelAnimationFrame(raf); framePending=false; canvas.hidden=true; }, refresh:requestFrame, resize,
     inspect(){const frame=deskLayout(canvas.clientWidth||innerWidth,canvas.clientHeight||innerHeight);return{sceneId,section:current,nativeText,readingPrepared,sharedHeight:frame.height,sharedWidth:frame.width,camera:camera.position.toArray(),deskCamera:camera.position.toArray(),deskRenderCamera:camera.position.toArray(),sharedCamera:true,contentHeight:frustumHeight,cameraMoving,cameraFov:camera.fov,paperPositions:surfaces.map(s=>s.mesh.position.toArray()),paperScales:surfaces.map(s=>s.mesh.scale.toArray()),gutterClearance:surfaces.filter(s=>s.cssHeight===1000).map(s=>s.mesh.position.z+Math.min(...Array.from((s.mesh.geometry as THREE.PlaneGeometry).attributes.position.array).filter((_,i)=>i%3===2))-(.003+14*.00044+.0002)),propsVisible:false,deskExposureEV:0,paperExposureEV:0,photoExposureEV:0,deskSize:[1.6,1.2],deskTexture:{url:desk.image?.currentSrc||desk.image?.src,width:desk.image?.width,height:desk.image?.height},deskRepeat:desk.repeat.toArray(),deskOffset:desk.offset.toArray(),renders,uploads,prints:prints.length,cursor,sequence,
-      photoShadowBlends:prints.map(p=>p.shadowBlend??0),photoShadows,shadowMapSize,photoShadowCasters,photoShadowReceivers,photoShadowUpdates,photoSession,photoOrder:photoSequence?.order??[],photoPoses:prints.map(p=>({...p.pose,opacity:p.front.opacity,progress:p.progress,z:p.mesh.position.z,contacts:p.contacts,maxPenetration:p.maxPenetration,substeps:p.substeps,transparent:p.front.transparent})),
+      photoShadowBlends:prints.map(p=>p.shadowBlend??0),photoShadows,shadowMapSize,photoShadowCasters,photoShadowReceivers,photoSoftReceivers,photoShadowUpdates,photoSession,photoOrder:photoSequence?.order??[],photoPoses:prints.map(p=>({...p.pose,opacity:p.front.opacity,progress:p.progress,z:p.mesh.position.z,contacts:p.contacts,maxPenetration:p.maxPenetration,substeps:p.substeps,transparent:p.front.transparent})),
       photoGeometry:debugPhotoContacts?prints.map(p=>({
         vertices:Array.from({length:p.geometry.attributes.position.count},(_,i)=>new THREE.Vector3().fromBufferAttribute(p.geometry.attributes.position,i).applyMatrix4(p.mesh.matrix).toArray()),
         indices:Array.from(p.geometry.index!.array), reverseOffset:new THREE.Vector3(0,0,-.001*p.mesh.scale.z).applyQuaternion(p.mesh.quaternion).toArray(),

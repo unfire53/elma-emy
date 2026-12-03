@@ -4,8 +4,8 @@ export type PhotoShadowFootprint = {
 };
 
 /** Conservative bounds in sunlight space, so airborne shadows follow the light. */
-export function selectPhotoShadows(footprints: readonly (PhotoShadowFootprint | undefined)[]) {
-  const casters = new Set<number>(), receivers = new Set<number>();
+export function selectPhotoShadows(footprints: readonly (PhotoShadowFootprint | undefined)[], airborne: readonly boolean[] = []) {
+  const casters = new Set<number>(), receivers = new Set<number>(), softReceivers = new Set<number>();
   for (let i = 0; i < footprints.length; i++) {
     const caster = footprints[i];
     if (!caster) continue;
@@ -17,8 +17,11 @@ export function selectPhotoShadows(footprints: readonly (PhotoShadowFootprint | 
       if (Math.min(caster.right, receiver.right) - Math.max(caster.left, receiver.left) > .00025 &&
           Math.min(caster.top, receiver.top) - Math.max(caster.bottom, receiver.bottom) > .00025) {
         casters.add(i); receivers.add(j);
+        // Only a settled sheet under an airborne caster needs a wider filter.
+        // Nearly touching sheets already look right with the fixed contact filter.
+        if (airborne[i] && !airborne[j] && caster.maxZ > receiver.maxZ + .004) softReceivers.add(j);
       }
     }
   }
-  return { casters, receivers };
+  return { casters, receivers, softReceivers };
 }

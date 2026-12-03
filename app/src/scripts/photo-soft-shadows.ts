@@ -4,14 +4,16 @@ import * as THREE from 'three';
  * Read blocker depth from BasicShadowMap; a fixed PCF radius cannot describe
  * both a print in the air and its sub-millimetre contact with the desk.
  */
-export function photoSoftShadows(fragment: string, mobile: boolean, filter: 'pcss' | 'pcf' = 'pcss', deskHybrid = false) {
-  const searchSamples = mobile ? 4 : 12, filterSamples = mobile ? 8 : 24;
+export function photoSoftShadows(fragment: string, mobile: boolean, filter: 'pcss' | 'pcf' | 'airborne' = 'pcss', deskHybrid = false) {
+  const searchSamples = mobile ? 4 : filter === 'airborne' ? 6 : 12;
+  const filterSamples = mobile ? 8 : filter === 'airborne' ? 12 : 24;
   const source = THREE.ShaderChunk.shadowmap_pars_fragment;
   // Published Three chunks strip comments; identify the Basic overload itself.
   const start = source.lastIndexOf('float getShadow( sampler2D shadowMap');
   const end = source.indexOf('\n\t#endif', start);
   if (start < 0 || end < 0) throw new Error('Unsupported Three shadow shader');
   const replacement = `
+    ${filter === 'airborne' ? 'uniform float siteSoftPhotoReceiver;' : ''}
     ${deskHybrid ? `
     uniform vec3 siteCasterMin[24], siteCasterMax[24];
     uniform float siteCasterWeight[24];
@@ -87,6 +89,7 @@ export function photoSoftShadows(fragment: string, mobile: boolean, filter: 'pcs
       // Fixed PCF keeps receiver-plane correction without a blocker search.
       return mix(1.0, siteContactShadow(map, p.xy, mapSize, p.z), intensity);
       ` : `
+      ${filter === 'airborne' ? 'if (siteSoftPhotoReceiver < 0.5) return mix(1.0, siteContactShadow(map, p.xy, mapSize, p.z), intensity);' : ''}
       // Orthographic shadow camera: 1.4 x 1.3 m, depth range 6.9 m.
       vec2 angularScale = vec2(0.04503 / 1.4, 0.04503 / 1.3);
       float phi = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) * PI2;
