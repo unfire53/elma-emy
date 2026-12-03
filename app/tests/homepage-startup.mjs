@@ -103,6 +103,31 @@ for(const profile of [
  await overlay.waitFor({state:'visible'});
  assert.equal(await toggle.getAttribute('aria-expanded'),'true');
  assert.equal(await overlay.evaluate(e=>e.inert),false);
+ if(name==='desktop'){
+  const frames=await overlay.evaluate(async element=>{
+   const toggle=document.querySelector('[data-photo-ui-toggle]');
+   const sample=async()=>{
+    getComputedStyle(element).opacity;
+    toggle.click();
+    getComputedStyle(element).opacity;
+    const animations=element.getAnimations();
+    const fade=animations.find(animation=>animation.transitionProperty==='opacity');
+    if(!fade)return null;
+    const duration=fade.effect.getTiming().duration;
+    fade.currentTime=duration/2;
+    const style=getComputedStyle(element);
+    const frame={duration,opacity:Number(style.opacity),visibility:style.visibility};
+    await Promise.all(animations.map(animation=>animation.finished));
+    return frame;
+   };
+   await Promise.all(element.getAnimations().map(animation=>animation.finished));
+   return [await sample(),await sample()];
+  });
+  for(const frame of frames){
+   assert(frame&&frame.duration>=400,'The overlay should use a visible fade in both directions: '+JSON.stringify(frames));
+   assert(frame.opacity>0&&frame.opacity<1&&frame.visibility==='visible','The overlay must remain visible at intermediate opacity');
+  }
+ }
  await entries.first().click();
  await page.waitForURL(url=>url.pathname.endsWith('/site/letters/'));
  await toggle.waitFor({state:'hidden'});
