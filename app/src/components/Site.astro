@@ -62,7 +62,10 @@ const noScriptDesk = ':root{--site-sunlit-desk-image:url("' + deskFallback + '")
       <div class="site-photo-fallback" aria-hidden="true"></div>
       <div class="site-scroll" aria-hidden="true"></div>
     </main>
-    <div class="site-photo-welcome">
+    <button class="site-photo-ui-toggle" type="button" aria-controls="site-photo-welcome" aria-expanded="true" data-photo-ui-toggle hidden>
+      <span class="site-photo-ui-hide">收起界面</span><span class="site-photo-ui-show">显示界面</span>
+    </button>
+    <div class="site-photo-welcome" id="site-photo-welcome">
       <img class="site-photo-logo" src={sitePath('/assets/site/yorushika-white.svg')} alt="ヨルシカ" width="880" height="590" />
       <nav class="site-photo-entries" aria-label="书信与日记">
         <a href={`${base}/letters/`} data-photo-entry>Emy的信</a>

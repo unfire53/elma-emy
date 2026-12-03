@@ -20,6 +20,15 @@ const canvas = document.querySelector<HTMLCanvasElement>('#site-canvas')!;
 const status = document.querySelector<HTMLElement>('.site-status')!;
 const dom = document.querySelector<HTMLElement>('.site-dom')!;
 const dialogs = [...document.querySelectorAll<HTMLDialogElement>('dialog')];
+const photoUiToggle = document.querySelector<HTMLButtonElement>('[data-photo-ui-toggle]');
+const photoWelcome = document.getElementById('site-photo-welcome');
+if (photoUiToggle && photoWelcome) {
+  photoUiToggle.addEventListener('click', () => {
+    photoWelcome.inert = !photoWelcome.inert;
+    photoUiToggle.setAttribute('aria-expanded', String(!photoWelcome.inert));
+  });
+  photoUiToggle.hidden = false;
+}
 let section = document.body.dataset.siteSection as SiteSection | 'about';
 let reader: SiteReader | undefined, scene: SiteScene | undefined;
 let scenePromise: Promise<SiteScene | undefined> | undefined;

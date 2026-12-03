@@ -3,6 +3,7 @@ import type { Language } from '../lib/reading';
 
 const key = 'elma-emy:language:v1';
 const translations: Record<string, [string, string]> = {
+  '收起界面':['表示を隠す','Hide overlay'], '显示界面':['表示を戻す','Show overlay'],
   '重置照片':['写真をリセット','Reset photos'], '跳到正文':['本文へ','Skip to content'],
   '栏目':['セクション','Sections'], '语言':['言語','Language'], '照片':['写真','Photos'], '音辞':['音辞','Letters'], '关于':['このサイトについて','About'],
   '跳到阅读操作':['読書メニューへ','Skip to reading controls'], '窗边的木桌':['窓辺の木机','Wooden desk by the window'], '木桌与阅读纸页':['木机と紙のページ','Wooden desk and reading pages'], '阅读正文':['本文','Reading text'],

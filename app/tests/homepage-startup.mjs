@@ -28,6 +28,7 @@ for(const viewport of [{width:1440,height:960,dpr:1},{width:1440,height:960,dpr:
  await page.goto(base,{waitUntil:'domcontentloaded'});
  const inspect=()=>page.evaluate(()=>[...document.querySelectorAll('.site-header,.site-header nav,.site-photo-logo,.site-photo-entries,.site-photo-entries a,.site-photo-tools')].map(e=>{const b=e.getBoundingClientRect(),s=getComputedStyle(e);return {x:b.x,y:b.y,w:b.width,h:b.height,display:s.display,font:s.fontSize,opacity:s.opacity};}));
  const before=await inspect();
+ assert.equal(await page.locator('[data-photo-ui-toggle]').isVisible(),false,'No toggle if JavaScript is unavailable');
  assert.equal(await page.locator('link[fetchpriority="high"]').getAttribute('as'),'image');
  if(await page.evaluate(()=>!!window.__photoStartup.metadata.clipFiles)) {
    await page.waitForFunction(()=>window.__photoStartup.motionPayload);
@@ -61,6 +62,53 @@ for(const viewport of [{width:1440,height:960,dpr:1},{width:1440,height:960,dpr:
  console.log(`PASS critical CSS, layout continuity and native navigation: ${viewport.width}, DPR ${viewport.dpr}`);
  await page.close();
 }
+// The manual switch only affects the opening logo and the two reading entrances.
+for(const profile of [
+ {name:'desktop',viewport:{width:1440,height:960}},
+ {name:'phone',viewport:{width:390,height:844},hasTouch:true,isMobile:true,deviceScaleFactor:3,reducedMotion:'reduce'},
+ {name:'landscape',viewport:{width:667,height:375},hasTouch:true,isMobile:true}
+]){
+ const {name,...options}=profile;
+ const page=await browser.newPage(options);
+ await page.goto(base,{waitUntil:'domcontentloaded'});
+ const toggle=page.locator('[data-photo-ui-toggle]');
+ const overlay=page.locator('#site-photo-welcome');
+ const entries=overlay.locator('a');
+ await toggle.waitFor({state:'visible'});
+ await entries.first().waitFor({state:'visible'});
+ assert.equal(await entries.count(),2);
+ assert.equal(await toggle.getAttribute('aria-expanded'),'true');
+ const buttonBox=await toggle.boundingBox();
+ assert(buttonBox&&buttonBox.height>=44&&buttonBox.x>=0&&buttonBox.y>=0);
+ for(const selector of ['#site-photo-welcome a','.site-header nav','[data-photo-reset]']){
+  for(const element of await page.locator(selector).all()){
+   const b=await element.boundingBox();
+   assert(b&&!(b.x<buttonBox.x+buttonBox.width&&b.x+b.width>buttonBox.x&&b.y<buttonBox.y+buttonBox.height&&b.y+b.height>buttonBox.y),name+' toggle overlaps '+selector);
+  }
+ }
+ if(name!=='landscape')await page.screenshot({path:'test-results/startup/overlay-'+name+'-visible.png'});
+ if(name==='desktop'){
+  await toggle.focus();
+  await page.keyboard.press('Enter');
+  assert.equal(await toggle.evaluate(e=>e.matches(':focus-visible')),true);
+ }else await toggle.tap();
+ assert.equal(await toggle.getAttribute('aria-expanded'),'false');
+ assert.equal(await overlay.evaluate(e=>e.inert),true);
+ await overlay.waitFor({state:'hidden'});
+ assert.equal(await page.getByRole('navigation',{name:'书信与日记'}).count(),0);
+ assert.equal(await page.locator('.site-header nav').isVisible(),true);
+ if(name==='phone')assert.equal(await overlay.evaluate(e=>getComputedStyle(e).transitionDuration),'0s');
+ if(name!=='landscape')await page.screenshot({path:'test-results/startup/overlay-'+name+'-hidden.png'});
+ if(name==='desktop')await page.keyboard.press('Space'); else await toggle.tap();
+ await overlay.waitFor({state:'visible'});
+ assert.equal(await toggle.getAttribute('aria-expanded'),'true');
+ assert.equal(await overlay.evaluate(e=>e.inert),false);
+ await entries.first().click();
+ await page.waitForURL(url=>url.pathname.endsWith('/site/letters/'));
+ await toggle.waitFor({state:'hidden'});
+ console.log('PASS manual photo overlay switch, controls do not overlap: '+name);
+ await page.close();
+}
 // Loaded entry code must not make native links wait for the scene or full CSS.
 const early=await browser.newPage({viewport:{width:390,height:844}});
 let releaseStyles;const stylesGate=new Promise(r=>releaseStyles=r);
@@ -86,7 +134,12 @@ await live.goto(base);
 await live.waitForFunction(()=>window.__site?.inspect().ready==='true');
 await live.waitForFunction(()=>!document.querySelector('[data-photo-reset]').disabled);
 assert.equal(await live.evaluate(()=>window.__photoStartup.claimed),true);
-await live.waitForFunction(()=>window.__site.inspect().scene?.prints>0);
+const liveToggle=live.locator('[data-photo-ui-toggle]');
+await liveToggle.click();
+const atHide=await live.evaluate(()=>window.__site.inspect().scene.renders);
+await live.waitForFunction(atHide=>window.__site.inspect().scene?.prints>0&&window.__site.inspect().scene.renders>atHide,atHide);
+assert.equal(await liveToggle.getAttribute('aria-expanded'),'false','Photo activity must not restore the overlay');
+await liveToggle.click();
 assert.equal(await live.evaluate(()=>window.__site.inspect().scene.photoPoses[0].photo),await live.evaluate(()=>window.__photoStartup.pose.photo));
 assert.equal(await live.evaluate(()=>window.__site.inspect().scene.photoPoses[0].clip),await live.evaluate(()=>window.__photoStartup.pose.clip));
 assert.equal(await live.evaluate(()=>window.__site.inspect().scene.photoPoses[0].turn),await live.evaluate(()=>window.__photoStartup.pose.turn));
