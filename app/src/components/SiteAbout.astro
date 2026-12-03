@@ -1,0 +1,70 @@
+---
+import { sitePath } from '../lib/site-path';
+interface Props { visible?: boolean }
+const { visible = false } = Astro.props;
+const credits = [
+  { name: '不想努力的阿姨', platform: '小红书', count: '7 张', url: 'https://www.xiaohongshu.com/explore/68a715a0000000001c00bebb' },
+  { name: 'Lokeyli', platform: 'bilibili', count: '13 张' },
+  { name: 'からし', platform: 'note · sweden_escape', count: '1 张', url: 'https://note.com/sweden_escape/n/na05c95792fc6' },
+];
+---
+<main id="about-content" hidden={!visible}>
+      <div class="language-setting"><label for="site-language" data-i18n="language">语言</label><select id="site-language" data-language><option value="zh-CN">简体中文</option><option value="ja">日本語</option><option value="en">English</option></select></div>
+      <header><p class="eyebrow">ABOUT THIS ARCHIVE</p><h1>关于这个小小的档案</h1><p class="intro">在窗光、照片与纸页之间，收集一段与ヨルシカ有关的阅读和旅行记忆。</p></header>
+      <section><h2><span>01</span> 照片</h2><p>照片墙中的旅行影像来自以下创作者。为适应照片的展示比例，图片经过裁切和缩放。</p>
+        <ul>{credits.map(credit => <li><strong>{credit.name}</strong><span><span>{credit.platform}</span> · <span>{credit.count}</span></span>{credit.url && <a href={credit.url} target="_blank" rel="noreferrer">查看来源 ↗</a>}</li>)}</ul>
+      </section>
+      <section><h2><span>02</span> 文字与翻译</h2><p>书信、日记与回忆的原作属于 n-buna／ヨルシカ，原件扫描来自官方资料。这里呈现的是便于阅读的整理版本。</p>
+        <h3>音辞 · 写给 Elma 的信</h3>
+        <p><b>简体中文</b><br />翻译与原图排版由 <a href="https://www.bilibili.com/read/readlist/rl656977" target="_blank" rel="noreferrer">Odeinjul ↗</a> 完成。</p>
+        <p><b>日文</b><br />依据既有日文转录整理。</p>
+        <p><b>英文</b><br />原译按篇来自 EJ Translations、Night Deer Translations、anko;-; 及现有英文整理文档；部分篇目未记录译者。英文阅读版由 OpenAI Codex 校订，并补译个别段落。</p>
+        <h3>Elma · 日记与回忆</h3>
+        <p><b>日文</b><br />依据 <a href="https://docs.google.com/document/d/1v3jewbCoq3mP-7qKevFgUA5WSX795oqW1VDxc3zAm_c/edit" target="_blank" rel="noreferrer">theyleaveshadows 的日英对照文档 ↗</a>中的转录整理。</p>
+        <p><b>简体中文</b><br />由 OpenAI Codex 根据日文翻译。</p>
+        <p><b>英文</b><br />原译为 theyleaveshadows；阅读版由 OpenAI Codex 校订，并补译个别段落。</p>
+      </section>
+      <section><h2><span>03</span> 场景与材质</h2><p>木桌使用 <a href="https://polyhaven.com/a/oak_wood_planks" target="_blank" rel="noreferrer">Poly Haven 的橡木材质 ↗</a>；和纸使用 <a href="https://ambientcg.com/view?id=Paper002" target="_blank" rel="noreferrer">ambientCG Paper002 ↗</a>。桌面、窗光和静物由项目制作及渲染。</p><p>咖啡液面使用了 Maxstein5 的作品 <a href="https://commons.wikimedia.org/wiki/File:Latte_art_%22Rosetta%22.jpg" target="_blank" rel="noreferrer">Latte art “Rosetta” ↗</a>，经过透视校正与纹理处理，采用 <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0 ↗</a>。木材与纸材的来源记录为 CC0。</p></section>
+      <section><h2><span>04</span> 制作</h2><p>网站使用 Astro、Three.js 和 Blender 制作。阅读文字优先使用设备上的字体，因此不同设备上的字形可能略有不同。</p><p>感谢每一位创作者、译者与记录者，让这些风景和文字得以在这里相遇。</p></section>
+      <section><h2><span>05</span> 项目感想</h2>
+        <p>这是做完这个项目后的一些总结和感想。</p>
+        <p>首页参考了《心上破了个洞》的月光 Live，以及<a href="https://www.bilibili.com/video/BV12Fap6WEir/?spm_id_from=333.337.search-card.all.click&amp;vd_source=7edb224675c3ecd86c7811d521bdc61d" target="_blank" rel="noreferrer">《前世 Prelife》的 MV</a>。当时看到就觉得，画面很适合做成 3D 场景（这算不算一种盗作，哈哈）。</p>
+        <p>这半年来，Coding Agent 的能力提升得很快。以前 AI 只能用 2D 实现的网站，现在已经能尝试用 3D 来制作了。虽然它还是写出了不少“屎山代码”，但能力的进步是毋庸置疑的。有时候我甚至会怀疑，是不是自己没沟通清楚，反而拖慢了 AI 的进度。说实话，也许再过半年，做出这样的网站就不需要我盯着了，只要用几句话把想法描述清楚就够了。</p>
+        <p>不过，3D 场景的制作还是遇到了一些困难。一开始让 AI 直接在网页里实现，做出来的总是比较简陋，有种纯代码堆出来的感觉。后来还是让它先在 Blender 里生成场景，再把贴图、光照等效果保存下来，复用到浏览器里，才有了现在的样子。AI 赶紧进化吧！</p>
+        <p>后半部分的日记与书信，是我一直想做的另一件事。以前大家大多只能看照片，或者阅读别人翻译好的文本。我就想着，能不能把它们做成网页，方便大家阅览，于是也一并做了进来。</p>
+        <p>这次大概是吸取了之前的教训，手机版的界面更简单，只保留了必要的功能；桌面版则做得更花哨一些，也是我自己更喜欢的版本。</p>
+        <p>GitHub Pages 的网络体验真的一言难尽，这么一点内容也要加载很久。优化传输内容反而成了最耗精力的事情，可能也是整个项目里我插手最多的地方——难得有机会纠正一下 AI 的判断。</p>
+      </section>
+      <footer><a href={sitePath('/site/')}>← 返回照片墙</a><span>PHOTOGRAPH / LETTER / MEMORY</span></footer>
+    </main>
+<style>
+  /* Navigation, palette and responsive header come from the shared site styles. */
+  main { max-width:800px; margin:108px auto 64px; padding:64px 74px 48px; background:#faf8f1 linear-gradient(155deg,rgba(255,252,241,.25),rgba(255,250,235,.18)); background-image:linear-gradient(155deg,rgba(255,252,241,.25),rgba(255,250,235,.18)),url('/assets/site/paper-2d/site-letter.webp'); background-size:115% 115%; background-position:center; background-repeat:no-repeat; color:#4d5559; box-shadow:0 16px 60px #1b110d55; }
+  .language-setting { display:flex; justify-content:flex-end; align-items:center; gap:12px; margin-bottom:32px; font-size:13px; }
+  .language-setting select { font:inherit; color:inherit; background:transparent; border:1px solid #4d55592e; border-radius:8px; padding:7px 10px; }
+  .eyebrow, section h2 span, footer span { font:11px/1.5 Georgia,serif; letter-spacing:.18em; color:#85847c; }
+  h1,h2,h3 { font-family:var(--letter-font); font-weight:400; color:var(--site-ink); }
+  h1 { font-size:32px; letter-spacing:.12em; margin:18px 0; }
+  .intro { color:#77796f; line-height:2; }
+  section { margin-top:48px; }
+  h2 { font-size:22px; letter-spacing:.1em; border-bottom:1px solid #4d555929; padding-bottom:14px; }
+  h2 span { margin-right:16px; }
+  h3 { font-size:20px; margin-top:28px; }
+  p { font-size:15px; line-height:2.05; overflow-wrap:anywhere; }
+  a { text-underline-offset:4px; }
+  ul { padding:0; list-style:none; }
+  li { display:flex; gap:16px; align-items:baseline; padding:12px 0; border-bottom:1px solid #4d55591f; font-size:14px; }
+  li strong { font-weight:500; }
+  li > span { color:#77796f; font-size:12px; flex:1; }
+  li a { font-size:12px; }
+  footer { display:flex; justify-content:space-between; gap:16px; margin-top:64px; border-top:1px solid #4d555929; padding-top:22px; font-size:13px; }
+  @media(max-width:760px) {
+    main { margin:62px 0 0; padding:27px 27px 32px; background:transparent; box-shadow:none; max-width:none; }
+    h1 { font-size:26px; }
+    section { margin-top:36px; }
+    footer { flex-direction:column; }
+    li { flex-wrap:wrap; gap:5px 12px; }
+    li > span { min-width:50%; }
+    .language-setting { margin-bottom:25px; }
+  }
+</style>

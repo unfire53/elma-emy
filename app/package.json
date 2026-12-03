@@ -1,0 +1,35 @@
+{
+  "name": "elma-emy-site",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.25.0",
+  "scripts": {
+    "dev": "node scripts/run-astro.mjs dev --host 127.0.0.1 --port 4321",
+    "check": "astro check",
+    "check:assets": "node scripts/check-assets.mjs",
+    "build": "node scripts/build-site.mjs",
+    "build:site": "node scripts/build-site.mjs",
+    "preview:release": "node scripts/run-astro.mjs preview --outDir dist-site --host 127.0.0.1 --port 4322",
+    "test:homepage-css": "node tests/homepage-critical-css.mjs",
+    "test:homepage-startup": "node tests/homepage-startup.mjs",
+    "test:motion-chunks": "node tests/photo-motion-chunks.mjs",
+    "test:reading-core": "node --test tests/reading-core.mjs",
+    "test:assets": "node --test tests/photo-motion-codec.mjs tests/site-photo-sequence.mjs tests/photo-support.mjs tests/photo-shadow-selection.mjs",
+    "test:release": "node tests/release.mjs",
+    "test": "node --test tests/reading-core.mjs tests/photo-motion-codec.mjs tests/site-photo-sequence.mjs tests/photo-support.mjs tests/photo-shadow-selection.mjs",
+    "test:site": "node tests/release.mjs",
+    "check:reading-identities": "node scripts/register-reading-blocks.mjs"
+  },
+  "dependencies": {
+    "astro": "7.4.13",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@types/three": "^0.187.0",
+    "playwright": "1.65.1",
+    "sharp": "0.35.5",
+    "typescript": "5.9.3"
+  }
+}

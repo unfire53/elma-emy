@@ -1,4 +1,4 @@
-# Source assets stay local; the prototype tracks only its small derived assets.
+# Original asset libraries stay local; app/public contains verified release assets.
 /.research/
 /models/
 /materials/
@@ -23,9 +23,45 @@
 
 # Full local research and Blender workspaces stay on the workstation.
 /content-research/
-/docs/
+/docs/history/
 /scenes/
 /web/
 
 # Blender comparison renders are local-only.
 /scenes/*/renders/
+
+# Local integration candidates and pre-update backups.
+/.integration/
+
+# Frozen source snapshots, old packaging copies, generated evidence and caches.
+/archive/
+/artifacts/
+/.audit/
+/.pnpm-store/
+/.astro/
+**/dist-experiments/
+*.tsbuildinfo
+
+# Local-only experiments, research tools and historical evidence.
+/app/experiments/
+/tools/
+/docs/assets/
+/docs/asset-library.md
+/启动历史实验.bat
+/项目导航.md
+/file-manifest.json
+/materials-manifest.json
+/models-manifest.json
+/verification.json
+/SOURCES.md
+/app/tests/dev-entrypoints.mjs
+/app/tests/experiments-smoke.mjs
+/app/tests/source-unification.mjs
+/app/tests/cold-start-timing.mjs
+/app/tests/photo-startup-diagnostic.mjs
+/app/tests/photo-startup-visual.mjs
+/app/scripts/run-experiment.mjs
+/app/scripts/build-desk-display.mjs
+/app/scripts/bake-site-paper-2d.mjs
+/app/scripts/compress-motion.mjs
+/app/scripts/split-photo-motion.mjs

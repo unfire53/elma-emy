@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: prototype
+        working-directory: app
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -27,20 +27,19 @@ jobs:
           node-version: 24
       - uses: pnpm/action-setup@v4
         with:
-          package_json_file: prototype/package.json
+          package_json_file: app/package.json
       - uses: actions/configure-pages@v5
         id: pages
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
-      - run: pnpm test:reading-core
-      - run: pnpm test:assets
+      - run: pnpm test
       - run: pnpm build:site
         env:
           PAGES_BASE: ${{ steps.pages.outputs.base_path }}/
           PUBLIC_RELEASE: 'true'
       - uses: actions/upload-pages-artifact@v4
         with:
-          path: prototype/dist-site
+          path: app/dist-site
 
   deploy:
     needs: build

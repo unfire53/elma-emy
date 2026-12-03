@@ -1,22 +1,48 @@
-# 音辞与 Elma · 精简公开站
+# 音辞与 Elma
 
-包含照片、音辞书信、Elma 日记／回忆和三语阅读功能。此版本可以独立构建；正文和线上所需素材均在仓库中。
+唯一开发与发布源码在 **`app/`**。默认采用照片 3D、阅读 2D，沿用已确认的发布版视觉。`prototype` 已改名；相邻 `elma-emy-release` 工作树与归档只用于历史参考。
 
-在 prototype 中执行：
+## 开始使用
+
+首次安装，在项目根运行 `pnpm --dir app install --frozen-lockfile`。
+
+| 操作 | 项目根命令 | 地址/产物 |
+| --- | --- | --- |
+| 正式站开发 | `pnpm dev`，或双击 `启动网页.bat` | http://127.0.0.1:4321/ |
+| 类型检查 | `pnpm check` | 只检查正式源码 |
+| 核心测试 | `pnpm test` | 正文、身份、分页、书签、动作、照片支撑 |
+| 正式构建 | `pnpm build` | `app/dist-site` |
+| 发布预览 | `pnpm preview:release` | http://127.0.0.1:4322/ |
+
+每个预览启动时会输出用途。正式构建的 `build-info.json` 记录来源、提交、分支和工作区状态；不要只凭端口或旧产物判断版本。
+
+## 按 GitHub Pages 子路径验收
+
+在项目根 PowerShell 执行：
 
 ```powershell
-pnpm install --frozen-lockfile
-pnpm check
-pnpm test:reading-core
-pnpm test:assets
-pnpm build:site
+$env:PAGES_BASE='/elma-emy/'
+pnpm build
 pnpm preview:release
 ```
 
-部署目录为 prototype/dist-site。GitHub Actions 负责生成 GitHub Pages 子路径，图片与动画无需在 CI 中重新压缩。
+打开 http://127.0.0.1:4322/elma-emy/ 。另一个终端执行：
 
-支持的页面为首页、/site/、/site/letters/、/site/elma/ 和 /site/about/。公开站没有原件扫描入口；物理分页和原文锚点保留在阅读核心中。
+```powershell
+$env:SITE_URL='http://127.0.0.1:4322/elma-emy'
+pnpm test:release
+```
 
-原始素材、其他灯光方案、扫描和实验页面保留在本地完整版中。仓库中的旧研究说明、辅助脚本是历史参考；正式构建和启动以本文件、prototype/RELEASE.md 为准。
+生产由 `.github/workflows/pages.yml` 从 `app` 构建。以后不用在完整版和精简版之间手工同步业务代码；发布使用统一源码的 `app/dist-site`。
 
-优化结果、范围与验收口径见 [体积报告](prototype/SIZE-REPORT.md)。照片与文字来源见网站“关于”页面以及素材清单，原有署名保留。
+## 从哪里读
+
+- [当前架构](docs/architecture.md)：模块、内容来源、实验隔离和发布流程。
+- [两版差异与整理记录](docs/version-unification.md)：比较结果、取舍、回退位置与验收。
+- [接手规则](AGENTS.md)：修改与验证约定。
+
+原始模型、材质、Blender、来源与内容研究保留原位置。截图、视频和旧交付包在 `artifacts`；回退快照和旧临时副本在 `archive`。它们不参与正式构建。
+
+## GitHub 保存范围
+
+仓库仅保存正式站源码、正式素材、构建配置、验收测试及必要说明。实验、研究资料、录制工具和生成的测试证据仅留在本地，不随提交上传。历史实验通过本地 `app/experiments` 保留，可运行 `pnpm --dir app exec node scripts/run-astro.mjs dev --experiments --host 127.0.0.1 --port 4323`。

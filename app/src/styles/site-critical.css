@@ -1,0 +1,89 @@
+:root { color-scheme: light; --site-ink:#526e9f; --site-paper:#faf8f1; --site-ui:#f3ede2; --site-font-size:24px; }
+@media (min-width:761px) { :root { --site-standard-font-size:27px; } }
+* { box-sizing:border-box; }
+html, body { margin:0; min-height:100%; }
+body { background:#493a2b var(--site-desk-image,url('/assets/site/desk.webp')) var(--site-desk-x,center) center / var(--site-desk-size,cover) fixed no-repeat; color:var(--site-ui); font:14px/1.65 'Microsoft YaHei','PingFang SC',sans-serif; }
+body[data-site-light='warm'] { --site-desk-image:url('/assets/site/warm-sun/desk.webp'); }
+body[data-site-light='sunlit'] { --site-desk-image:var(--site-sunlit-desk-image); }
+body[data-site-renderer='dom'] { background:#493a2b var(--site-desk-image,url('/assets/site/desk.webp')) var(--site-desk-x,center) center / var(--site-desk-size,cover) fixed no-repeat; }
+button, select, input { font:inherit; }
+button, a, select { -webkit-tap-highlight-color:transparent; }
+button { cursor:pointer; }
+button:disabled { opacity:.32; cursor:default; }
+a { color:inherit; }
+[hidden] { display:none !important; }
+button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible { outline:2px solid #9db5c8; outline-offset:5px; }
+.site-skip { position:fixed; z-index:20; left:20px; top:-100px; background:var(--site-paper); color:#353e47; padding:12px; }
+.site-skip:focus { top:10px; }
+#site-canvas { position:fixed; inset:0; width:100%; height:100%; display:block; }
+.site-header { position:fixed; z-index:4; left:32px; right:32px; top:max(22px,env(safe-area-inset-top)); display:flex; justify-content:space-between; gap:20px; pointer-events:none; transition:opacity .35s ease; }
+.site-header nav, .site-reader-tools, .site-photo-tools { display:flex; align-items:center; pointer-events:auto; }
+.site-header nav { gap:4px; padding:4px; border:1px solid rgba(242,235,222,.22); border-radius:999px; background:rgba(43,31,21,.42); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); }
+.site-header nav a { position:relative; text-decoration:none; font:15px/1.4 'SimSun','Songti SC',serif; letter-spacing:.14em; opacity:.76; padding:6px 14px; border-radius:999px; transition:opacity .2s ease, background-color .2s ease; }
+.site-header nav a:hover { opacity:1; background:rgba(242,235,222,.08); }
+.site-header nav a[aria-current] { opacity:1; background:rgba(242,235,222,.16); }
+.site-reader-tools button, .site-controls button, .site-photo-tools button { border:1px solid rgba(242,235,222,.22); border-radius:999px; background:rgba(43,31,21,.42); color:inherit; min-height:38px; padding:6px 16px; font-size:13px; letter-spacing:.06em; backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); transition:background-color .2s ease, border-color .2s ease, transform .2s ease; }
+.site-reader-tools button:hover:not(:disabled), .site-controls button:hover:not(:disabled), .site-photo-tools button:hover:not(:disabled) { background:rgba(56,41,28,.64); border-color:rgba(242,235,222,.42); }
+.site-reader-tools { gap:10px; }
+.site-controls { position:fixed; z-index:4; bottom:max(22px,env(safe-area-inset-bottom)); left:32px; right:32px; display:flex; align-items:center; justify-content:space-between; gap:20px; transition:opacity .35s ease; }
+body[data-site-view='reading'] .site-header, body[data-site-view='reading'] .site-controls { opacity:.42; }
+body[data-site-view='reading'] .site-header:hover, body[data-site-view='reading'] .site-header:focus-within, body[data-site-view='reading'] .site-controls:hover, body[data-site-view='reading'] .site-controls:focus-within { opacity:1; }
+.site-turning { display:flex; gap:6px; align-items:center; padding:3px 6px; border:1px solid rgba(242,235,222,.22); border-radius:999px; background:rgba(43,31,21,.42); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); }
+.site-turning button { font:20px/1 Georgia,serif; min-width:34px; min-height:32px; padding:0 8px; border:0; background:transparent; backdrop-filter:none; -webkit-backdrop-filter:none; }
+.site-turning button:hover:not(:disabled) { background:rgba(242,235,222,.14); border-color:transparent; }
+.site-turning output { font-size:12px; letter-spacing:.04em; padding:0 6px; max-width:60vw; opacity:.92; }
+body[data-site-section='photos'] .site-controls, body[data-site-section='photos'] .site-reader-tools { display:none; }
+body:not([data-site-section='photos']) .site-photo-tools { display:none; }
+body[data-site-routing] .site-controls, body[data-site-routing] .site-reader-tools, body[data-site-routing] .site-photo-tools { pointer-events:none; }
+.site-scroll { height:100dvh; pointer-events:none; }
+
+.site-photo-welcome{position:fixed;inset:0;z-index:3;pointer-events:none}body:not([data-site-section='photos']) .site-photo-welcome{display:none}.site-photo-logo{position:absolute;left:50%;top:43%;transform:translate(-50%,-50%);width:min(40vw,520px,57dvh);height:auto;filter:drop-shadow(0 2px 10px #24170f35)}.site-photo-entries{position:absolute;bottom:max(12dvh,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:clamp(32px,10vw,180px);width:min(72vw,1000px)}.site-photo-entries a{flex:1;pointer-events:auto;text-align:center;text-decoration:none;padding:16px 20px;border:1px solid rgba(242,235,222,.22);border-radius:999px;background:rgba(43,31,21,.42);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font:clamp(17px,1.5vw,24px)/1.5 'SimSun','Songti SC',serif;letter-spacing:.14em;transition:background-color .2s ease,border-color .2s ease}.site-photo-entries a:hover{background:rgba(56,41,28,.64);border-color:rgba(242,235,222,.42)}@media(max-width:760px){.site-photo-logo{width:min(70vw,45dvh);top:42%}.site-photo-entries{width:88vw;gap:16px;bottom:max(13dvh,env(safe-area-inset-bottom))}.site-photo-entries a{padding:13px 10px;letter-spacing:.06em}}
+
+/* Vector emblem and quieter reading entrances. */
+.site-photo-logo { width:min(40vw,520px,57dvh); }
+.site-photo-entries { width:min(62vw,800px); }
+.site-photo-entries a { flex:0 1 280px; padding:11px 18px; font-size:clamp(16px,1.25vw,20px); }
+@media(max-width:760px) {
+  .site-photo-logo { width:min(70vw,60dvh); }
+  .site-photo-entries { width:80vw; gap:20px; }
+  .site-photo-entries a { flex:1; padding:10px 8px; font-size:15px; }
+}
+
+/* Keep the emblem quiet so the photographs remain the focal point. */
+.site-photo-logo { width:min(27vw,347px,38dvh); top:37%; opacity:.85; }
+@media(max-width:760px) { .site-photo-logo { width:min(47vw,40dvh); top:36%; } }
+
+
+/* Reveal the emblem together with the first ready photograph, once per load. */
+.site-photo-logo { opacity:1; }
+
+@media(prefers-reduced-motion:reduce) { .site-photo-logo { transition:none; } }
+
+/* Bright white emblem, slightly larger during the sparse opening. */
+.site-photo-logo { width:min(30vw,385px,42dvh); }
+html[data-photo-opening='started'] .site-photo-logo { opacity:1; }
+@media(max-width:760px) { .site-photo-logo { width:min(52vw,44dvh); } }
+
+/* Soft contour and a lower cast shadow lift the white emblem off the desk. */
+.site-photo-logo {
+  filter:drop-shadow(0 0 3px rgba(36,23,15,.28)) drop-shadow(0 4px 6px rgba(36,23,15,.32));
+}
+
+.site-status { position:fixed; z-index:5; left:50%; top:46%; transform:translate(-50%,-50%); max-width:90vw; padding:15px 22px; color:#eee6d8; background:#37291de6; }
+.site-photo-fallback { position:fixed; inset:0; pointer-events:none; }
+.site-photo-fallback img { position:absolute; width:30%; max-width:380px; box-shadow:0 3px 8px #18130e50; }
+body:not([data-site-section='photos']) .site-photo-fallback { visibility:hidden; }
+@media (max-width:760px) { .site-photo-tools { position:fixed; right:17px; bottom:max(12px,env(safe-area-inset-bottom)); } .site-photo-tools button { padding:6px 12px; font-size:12px; min-height:34px; white-space:nowrap; } }
+.site-noscript { position:fixed; inset:40% 10% auto; padding:20px; background:#faf8f1; color:#353e47; }
+body[data-site-section='photos'] .site-dom { visibility:hidden; }
+@media(max-width:760px) {
+  .site-header { left:17px; right:17px; top:max(12px,env(safe-area-inset-top)); }
+}
+@media(max-width:760px) {
+  .site-header nav { gap:2px; padding:3px; }
+}
+@media(max-width:760px) {
+  .site-header nav a { font-size:14px; padding:5px 10px; }
+}
+
+body[data-site-section='photos'] .site-diary-binding { display:none; }

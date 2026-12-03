@@ -1,0 +1,18 @@
+{
+  "name": "elma-emy",
+  "private": true,
+  "packageManager": "pnpm@11.25.0",
+  "scripts": {
+    "dev": "pnpm --dir app dev",
+    "check": "pnpm --dir app check",
+    "build": "pnpm --dir app build",
+    "build:site": "pnpm --dir app build:site",
+    "preview:release": "pnpm --dir app preview:release",
+    "test": "pnpm --dir app test",
+    "test:assets": "pnpm --dir app test:assets",
+    "test:release": "pnpm --dir app test:release",
+    "test:homepage-css": "pnpm --dir app test:homepage-css",
+    "test:homepage-startup": "pnpm --dir app test:homepage-startup",
+    "test:motion-chunks": "pnpm --dir app test:motion-chunks"
+  }
+}

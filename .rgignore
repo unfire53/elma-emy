@@ -1,0 +1,12 @@
+# Frozen evidence, generated artifacts, caches and old Git worktrees are not active source.
+archive/
+artifacts/
+.audit/
+.integration/
+.pnpm-store/
+docs/history/
+app/node_modules/
+app/dist/
+app/dist-site/
+app/dist-experiments/
+app/.astro/

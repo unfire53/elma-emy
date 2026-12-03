@@ -1,0 +1,105 @@
+---
+import { sitePath } from '../lib/site-path';
+import { sunlitDesk, sunlitDeskBackground } from '../lib/site-desk';
+import criticalCss from '../styles/site-critical.css?inline';
+import siteCssUrl from '../styles/site.css?url';
+import photoManifest from '../../public/assets/photos-study/manifest.json';
+import motionMetadata from '../../public/assets/photos-study/fall-classic.json';
+import { createPhotoSequence } from '../scripts/site-photo-sequence';
+import { bootstrapPhotos } from '../scripts/site-photo-startup';
+import SiteAbout from './SiteAbout.astro';
+interface Props { section?: 'photos' | 'letters' | 'elma' | 'about'; study?: boolean }
+const { section = 'photos', study = false } = Astro.props;
+const base = sitePath(study ? '/ui-study' : '/site');
+const publicRelease = true;
+const seenPhotos = new Set<string>();
+const startupRows = photoManifest.map(photo => {
+  if (!/^[a-z0-9-]+$/.test(photo.id) || seenPhotos.has(photo.id) || !(photo.width > 0 && photo.height > 0)) throw Error('Invalid startup photo');
+  seenPhotos.add(photo.id);
+  return publicRelease ? [photo.id, photo.width, photo.height]
+    : [photo.id, photo.width, photo.height, sitePath(photo.src)];
+});
+const startupMotion = { version: motionMetadata.version, fps: motionMetadata.fps,
+  segments: motionMetadata.segments, vertexCount: motionMetadata.vertexCount,
+  stride: motionMetadata.stride, clips: motionMetadata.clips, binaryGzip: publicRelease, binaryFrameXor: publicRelease, ...(publicRelease ? { clipFiles: motionMetadata.clips.map((_, index) => sitePath(`/assets/photos-study/fall-classic-${index}.bin.gz`)) } : {}) };
+const json = (value: unknown) => JSON.stringify(value).replaceAll('<', '\\u003c').replaceAll('\u2028', '\\u2028').replaceAll('\u2029', '\\u2029');
+const startupScript = `(${bootstrapPhotos.toString()})(${json(startupRows)},${json(publicRelease ? sitePath('/assets/photos/') : '')},${json(startupMotion)},${createPhotoSequence.toString()},${json(sitePath('/assets/site/'))});`;
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#493a2b" />
+    <meta name="description" content="窗光下的旅行照片、音辞书信与 Elma 日记。" />
+    <title>照片 · 音辞与 Elma</title>
+    {section === 'photos' && <link rel="preload" as="image" type="image/avif" fetchpriority="high" href={sunlitDesk.avif} />}
+    {section === 'photos' && <style is:inline set:html={criticalCss} />}
+    <link rel="stylesheet" href={siteCssUrl} media={section === 'photos' ? 'print' : 'all'} onload="this.setAttribute('media','all')" data-site-styles />
+    {section === 'photos' && <noscript><link rel="stylesheet" href={siteCssUrl} /></noscript>}
+    {section === 'photos' && <script is:inline set:html={startupScript} />}
+    <link rel="icon" href="data:," />
+  </head>
+  <body style={{ '--site-sunlit-desk-image': sunlitDeskBackground }} data-site-renderer="paper-2d" data-site-light="sunlit" data-site-section={section} data-site-base={base} data-ui-study={study || undefined}>
+    <a class="site-skip" href="#site-tools">跳到阅读操作</a>
+    <main id="site-stage" aria-label="窗边的木桌">
+      <canvas id="site-canvas" content="drawable" aria-label="木桌与阅读纸页">
+        <article hidden id="site-letter" class="site-paper site-letter" data-section="letters" drawable>
+          <header class="site-paper-heading"><span data-paper-section>音 辞</span><span data-paper-title></span></header>
+          <div class="site-copy" data-sample-copy></div><footer class="site-paper-footer"></footer>
+        </article>
+        {[0, 1].map(side => <article hidden id={`site-diary-${side}`} class="site-paper site-diary" data-section="elma" data-side={side} drawable>
+          <header class="site-paper-heading"><span data-paper-title></span><span data-paper-number></span></header>
+          <div class="site-copy" data-sample-copy></div><footer class="site-paper-footer"></footer>
+        </article>)}
+      </canvas>
+      <div class="site-dom" aria-label="阅读正文"><div class="site-diary-binding" aria-hidden="true"><i></i></div></div>
+      <div class="site-photo-fallback" aria-hidden="true"></div>
+      <div class="site-scroll" aria-hidden="true"></div>
+    </main>
+    <div class="site-photo-welcome">
+      <img class="site-photo-logo" src={sitePath('/assets/site/yorushika-white.svg')} alt="ヨルシカ" width="880" height="590" />
+      <nav class="site-photo-entries" aria-label="书信与日记">
+        <a href={`${base}/letters/`} data-photo-entry>Emy的信</a>
+        <a href={`${base}/elma/`} data-photo-entry>Elma的日记</a>
+      </nav>
+    </div>
+    <header class="site-header">
+      <nav aria-label="栏目">
+        <a href={`${base}/`} data-site-nav="photos" aria-current={section === 'photos' ? 'page' : undefined}>照片</a>
+        <a href={`${base}/letters/`} data-site-nav="letters">音辞</a>
+        <a href={`${base}/elma/`} data-site-nav="elma">Elma</a>
+        {!study && <a href={sitePath('/site/about/')} data-site-nav="about">关于</a>}
+      </nav>
+      <div class="site-photo-tools"><button data-photo-reset disabled>重置照片</button></div>
+      <div class="site-reader-tools" id="site-tools">
+        <button data-menu-open>目录</button>{!publicRelease && <button data-scan-open>原件</button>}
+      </div>
+    </header>
+    {study && <a class="study-about" href={sitePath('/site/about/')}>关于</a>}
+    {!study && <SiteAbout visible={section === 'about'} />}
+    <footer class="site-controls">
+      <div class="site-turning"><button data-prev aria-label="上一阅读页">‹</button><output data-counter aria-live="polite"></output><button data-next aria-label="下一阅读页">›</button></div>
+      <div class="site-view-tools"><button data-view>近看信纸 ↗</button><button data-view-right hidden>近看右页 ↗</button></div>
+    </footer>
+    <p class="site-status" role="status" hidden></p>
+    <dialog class="site-menu" aria-labelledby="site-menu-title">
+      {study && <p class="study-menu-kicker">书信与日记</p>}
+      <header><h1 id="site-menu-title">阅读目录</h1><button data-dialog-close>关闭</button></header>
+      {!study && <div class="site-settings"><label>字号<select data-font-size><option value="24">标准</option><option value="28">较大</option><option value="32">大字</option></select></label><label>语言<select data-reader-language><option value="zh-CN">简体中文</option><option value="ja">日本語</option><option value="en">English</option></select></label></div>}
+      <label class="site-search-label">查找正文<input type="search" data-search placeholder="输入文字" autocomplete="off" /></label>
+      <p class="site-directory-caption"></p>
+      <nav class="site-directory" aria-label="篇目目录"></nav><div class="site-search-results" aria-live="polite"></div>
+      {study && <div class="site-settings"><label>字号<select data-font-size><option value="24">标准</option><option value="28">较大</option><option value="32">大字</option></select></label></div>}
+      {!publicRelease && <button class="site-mobile-scan" data-mobile-scan-open>查看当前原件</button>}
+      <details class="site-source"><summary>译者、来源与文本说明</summary><div data-source></div></details>
+    </dialog>
+    {!publicRelease && <dialog class="site-scan" aria-labelledby="site-scan-title">
+      <header><h1 id="site-scan-title">原件对照</h1><button data-dialog-close>返回正文</button></header>
+      <p data-scan-caption></p><div class="site-scan-image"><img alt="当前原件对应的完整扫描" /></div>
+    </dialog>}
+    <noscript><p class="site-noscript">阅读需要启用 JavaScript。<a href={sitePath('/api/reading/text/06-26/zh-CN.txt')}>打开书信纯文本</a></p></noscript>
+    <script>import '../scripts/site';</script>
+    <slot name="enhancement" />
+  </body>
+</html>

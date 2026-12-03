@@ -1,0 +1,116 @@
+import { chromium } from 'playwright';
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { resolve, extname, sep } from 'node:path';
+import { readFile } from 'node:fs/promises';
+import { mkdir } from 'node:fs/promises';
+const root=resolve(process.env.STARTUP_ROOT||'dist-site');
+await mkdir('test-results/startup',{recursive:true});
+const prefix=process.env.STARTUP_PREFIX||'';
+const base='http://127.0.0.1:4336'+prefix+'/';
+const server=createServer(async(req,res)=>{try {
+ const requestPath=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
+ if(prefix&&!requestPath.startsWith(prefix+'/')){res.writeHead(404).end();return;}
+ const path=requestPath.slice(prefix.length);
+ const file=resolve(root,'.'+path+(path.endsWith('/')?'index.html':''));
+ if(!file.startsWith(root+sep)){res.writeHead(403).end();return;}
+ res.setHeader('Content-Type',({'.html':'text/html','.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml','.webp':'image/webp'})[extname(file)]||'application/octet-stream');res.end(await readFile(file));
+}catch{res.writeHead(404).end();}});
+await new Promise(r=>server.listen(4336,'127.0.0.1',r));
+const browser=await chromium.launch({channel:'msedge',headless:true});
+try {
+for(const viewport of [{width:1440,height:960,dpr:1},{width:1440,height:960,dpr:2},{width:390,height:844,dpr:3}]){
+ const page=await browser.newPage({viewport,deviceScaleFactor:viewport.dpr});
+ const requests=[];page.on('request',r=>requests.push(new URL(r.url()).pathname));
+ await page.route('**/*.js',r=>r.abort());
+ let release; const gate=new Promise(r=>release=r);
+ await page.route('**/*.css',async r=>{await gate;await r.continue();});
+ await page.goto(base,{waitUntil:'domcontentloaded'});
+ const inspect=()=>page.evaluate(()=>[...document.querySelectorAll('.site-header,.site-header nav,.site-photo-logo,.site-photo-entries,.site-photo-entries a,.site-photo-tools')].map(e=>{const b=e.getBoundingClientRect(),s=getComputedStyle(e);return {x:b.x,y:b.y,w:b.width,h:b.height,display:s.display,font:s.fontSize,opacity:s.opacity};}));
+ const before=await inspect();
+ assert.equal(await page.locator('link[fetchpriority="high"]').getAttribute('as'),'image');
+ if(await page.evaluate(()=>!!window.__photoStartup.metadata.clipFiles)) {
+   await page.waitForFunction(()=>window.__photoStartup.motionPayload);
+   await page.evaluate(()=>window.__photoStartup.motionPayload);
+   const selected=await page.evaluate(()=>window.__photoStartup.metadata.clipFiles[window.__photoStartup.pose.clip]);
+   assert.deepEqual(requests.filter(p=>/fall-classic.*bin/.test(p)),[selected]);
+   assert(!requests.some(p=>p.endsWith('/manifest.json')||p.endsWith('/fall-classic.json')));
+ }
+ assert.equal(await page.evaluate(()=>window.__photoStartup.photos.length),21);
+ assert.equal(await page.evaluate(()=>window.__photoStartup.claimed),false);
+ assert.equal(await page.evaluate(()=>window.__photoStartup.source),await page.evaluate(()=>innerWidth>760&&devicePixelRatio>1.5 ? window.__photoStartup.photos[window.__photoStartup.pose.photo].highSrc ?? window.__photoStartup.photos[window.__photoStartup.pose.photo].src : window.__photoStartup.photos[window.__photoStartup.pose.photo].src));
+ assert.equal(await page.locator('.site-reader-tools').isVisible(),false);
+ assert.equal(await page.locator('[data-photo-reset]').isDisabled(),true);
+ assert.equal(before[2].opacity,'1');
+ assert.equal(await page.evaluate(()=>getComputedStyle(document.body).backgroundColor),'rgb(73, 58, 43)');
+ assert.equal(await page.evaluate(()=>getComputedStyle(document.body).backgroundSize),'cover');
+ await page.locator('[data-photo-entry], [data-site-nav="letters"]').first().focus();
+ assert.equal(await page.locator('[data-photo-entry], [data-site-nav="letters"]').first().evaluate(e=>getComputedStyle(e).outlineStyle),'solid');
+ await page.screenshot({path:`test-results/startup/critical-${viewport.width}.png`});
+ release();await page.waitForFunction(()=>document.querySelector('link[data-site-styles]').media==='all');
+ assert.deepEqual(await inspect(),before,'Complete stylesheet must preserve shell geometry');
+ await page.locator('[data-photo-entry], [data-site-nav="letters"]').first().click();
+ await page.waitForURL('**/site/letters/');
+ assert.equal(await page.locator('link[data-site-styles]').getAttribute('media'),'all');
+ console.log(`PASS critical CSS, layout continuity and native navigation: ${viewport.width}, DPR ${viewport.dpr}`);
+ await page.close();
+}
+// Loaded entry code must not make native links wait for the scene or full CSS.
+const early=await browser.newPage({viewport:{width:390,height:844}});
+let releaseStyles;const stylesGate=new Promise(r=>releaseStyles=r);
+await early.route('**/*.css',async r=>{await stylesGate;await r.continue();});
+await early.goto(base,{waitUntil:'domcontentloaded'});
+await early.waitForFunction(()=>!!window.__site);
+assert.equal(await early.locator('[data-photo-entry], [data-site-nav="letters"]').first().evaluate(e=>getComputedStyle(e).pointerEvents),'auto');
+await early.locator('[data-photo-entry], [data-site-nav="letters"]').first().evaluate(e=>{if(e instanceof HTMLElement)e.click();});
+releaseStyles();await early.waitForURL('**/site/letters/');
+await early.waitForFunction(()=>window.__site?.inspect().section==='letters'&&window.__site.inspect().ready==='true');
+console.log('PASS native navigation while entry script is running and CSS is pending');
+await early.close();
+// Exercise normal initialization too: the stylesheet gate must release the app.
+const live=await browser.newPage({viewport:{width:390,height:844}});
+const liveRequests=[];live.on('request',r=>liveRequests.push(new URL(r.url()).pathname));
+const errors=[];live.on('pageerror',e=>errors.push(e.message));
+await live.addInitScript(()=>{
+  const requests=[];window.__motionRequestLog=requests;const original=window.fetch;
+  window.fetch=(...args)=>{const url=String(args[0]);if(/fall-classic.*bin/.test(url))requests.push(url);return original(...args);};
+  window.addEventListener('site-photo-started',()=>{window.__firstMotionRequests=[...requests];},{once:true});
+});
+await live.goto(base);
+await live.waitForFunction(()=>window.__site?.inspect().ready==='true');
+await live.waitForFunction(()=>!document.querySelector('[data-photo-reset]').disabled);
+assert.equal(await live.evaluate(()=>window.__photoStartup.claimed),true);
+await live.waitForFunction(()=>window.__site.inspect().scene?.prints>0);
+assert.equal(await live.evaluate(()=>window.__site.inspect().scene.photoPoses[0].photo),await live.evaluate(()=>window.__photoStartup.pose.photo));
+assert.equal(await live.evaluate(()=>window.__site.inspect().scene.photoPoses[0].clip),await live.evaluate(()=>window.__photoStartup.pose.clip));
+assert.equal(await live.evaluate(()=>window.__site.inspect().scene.photoPoses[0].turn),await live.evaluate(()=>window.__photoStartup.pose.turn));
+const firstWave=await live.evaluate(()=>window.__firstMotionRequests);
+const selectedClip=await live.evaluate(()=>window.__photoStartup.metadata.clipFiles[window.__photoStartup.pose.clip]);
+if(firstWave)assert.deepEqual(firstWave,[selectedClip]);
+else assert.equal(await live.evaluate(()=>window.__motionRequestLog[0]),selectedClip);
+const firstSource=await live.evaluate(()=>new URL(window.__photoStartup.source,location.href).pathname);
+assert.equal(liveRequests.filter(p=>p===firstSource).length,1,'First image preload must be reused');
+assert(!liveRequests.some(p=>p.endsWith('/fall-classic.bin.gz')||p.endsWith('/manifest.json')||p.endsWith('/fall-classic.json')));
+await live.locator('[data-photo-reset]').click();
+await live.waitForFunction(()=>!document.querySelector('[data-photo-reset]').disabled);
+await live.locator('[data-photo-entry], [data-site-nav="letters"]').first().click();
+await live.waitForFunction(()=>window.__site?.inspect().section==='letters'&&window.__site.inspect().ready==='true').catch(async e=>{console.log(JSON.stringify({errors,state:await live.evaluate(()=>window.__site.inspect()),status:await live.locator('.site-status').textContent()}));throw e;});
+await live.waitForTimeout(500);
+const renders=await live.evaluate(()=>window.__site.inspect().scene.renders);
+await live.waitForTimeout(300);
+assert.equal(await live.evaluate(()=>window.__site.inspect().scene.renders),renders,'Home animation must stop rendering in reading');
+await live.locator('[data-site-nav="photos"]').click();
+await live.waitForFunction(()=>window.__site.inspect().section==='photos'&&window.__site.inspect().ready==='true');
+await live.waitForFunction(()=>window.__site.inspect().scene.prints>0);
+assert.deepEqual(errors,[]);
+console.log('PASS normal initialization, reset and reading navigation');
+await live.close();
+const direct=await browser.newPage({viewport:{width:390,height:844}});const backRequests=[];
+direct.on('request',r=>backRequests.push(new URL(r.url()).pathname));
+await direct.goto(base+'site/letters/');await direct.waitForFunction(()=>window.__site?.inspect().ready==='true');
+await direct.locator('[data-site-nav="photos"]').click();
+await direct.waitForFunction(()=>window.__site?.inspect().scene?.prints>0);
+assert(!backRequests.some(p=>p.endsWith('/fall-classic.bin.gz')),'Direct reading-to-home must also load one clip');
+assert(backRequests.some(p=>/fall-classic-\d+\.bin\.gz$/.test(p)));
+console.log('PASS direct reading-to-home uses motion chunks');await direct.close();
+}finally{await browser.close();await new Promise(r=>server.close(r));}
