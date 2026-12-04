@@ -6,7 +6,6 @@ export type DeskVariant = { id: 'full' | 'landscape' | 'portrait' | 'mobile' | '
 type DeskLayout = (width: number, height: number) => { x: number; width: number; height: number };
 type DeskImage = { variant: DeskVariant; image: HTMLImageElement };
 type DeskController = {
-  initial: () => Promise<DeskImage>;
   ready: () => Promise<DeskImage>;
   preview: HTMLImageElement;
   subscribe: (callback: (desk: DeskImage) => void) => () => void;
@@ -40,7 +39,6 @@ export function bootstrapDesk(variants: DeskVariant[], fallback: string, layout:
   let activeLevel = -1;
   let pending: Promise<DeskImage>;
   let revision = 0;
-  let detailStarted = initialSection !== 'photos';
   const preview = new Image();
   preview.src = previewUrl;
   const frameFor = (width: number, height: number) => {
@@ -73,7 +71,7 @@ export function bootstrapDesk(variants: DeskVariant[], fallback: string, layout:
     variant.width >= frame.width + (Math.abs(frame.x - variant.x) + margin) * 2;
   function paint(variant: DeskVariant, url: string) {
     const { width, height, frame } = originalViewport();
-    style.setProperty('--site-sunlit-desk-image', 'url("' + url + '")');
+    style.setProperty('--site-sunlit-desk-image', url ? 'url("' + url + '")' : 'none');
     style.setProperty('--site-desk-size', (variant.width / frame.width * width) + 'px ' + (variant.height / frame.height * height) + 'px');
     style.setProperty('--site-desk-x', (width / 2 + (variant.x - variant.width / 2 - frame.x) / frame.width * width) + 'px');
     document.documentElement.dataset.deskVariant = variant.id;
@@ -109,8 +107,6 @@ export function bootstrapDesk(variants: DeskVariant[], fallback: string, layout:
   function update(force = false) {
     const viewport = originalViewport();
     const section = document.body?.dataset.siteSection ?? initialSection;
-    if (force || section !== 'photos') detailStarted = true;
-    if (!detailStarted) { paint(full, previewUrl); return; }
     // Mobile reading uses a paper background, so a direct visit needs no desk.
     if (!force && viewport.width <= 760 && section !== 'photos') return;
     const single = pick(viewport);
@@ -138,7 +134,7 @@ export function bootstrapDesk(variants: DeskVariant[], fallback: string, layout:
       document.head.append(link);
     }
     if (!active) {
-      if (useTiles) paint(full, previewUrl);
+      if (useTiles) paint(full, '');
       else paint(single, single.avif);
     }
     const loadSingle = () => load(single, single.avif)
@@ -169,12 +165,6 @@ export function bootstrapDesk(variants: DeskVariant[], fallback: string, layout:
     void pending.catch(() => {});
   }
   update();
-  // Keep the high-resolution desk off the first photo's bandwidth budget.
-  // Its world-aligned preview is already embedded in this page.
-  window.addEventListener('site-photo-started', () => {
-    detailStarted = true;
-    update();
-  }, { once: true });
   window.addEventListener('resize', () => update(), { passive: true });
   window.visualViewport?.addEventListener('resize', () => update(), { passive: true });
   document.addEventListener('DOMContentLoaded', () => {
@@ -182,11 +172,6 @@ export function bootstrapDesk(variants: DeskVariant[], fallback: string, layout:
     update();
   }, { once: true });
   window.__siteDesk = {
-    async initial() {
-      if (active) return active;
-      await preview.decode();
-      return active ?? { variant: full, image: preview };
-    },
     async ready() {
       update(true);
       while (true) {

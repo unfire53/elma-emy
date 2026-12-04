@@ -246,7 +246,6 @@ async function startPhotoFallback(reset = true){
     try { await image.decode(); } catch { /* Continue the sequence if an image fails. */ }
     if(ticket!==fallbackGeneration||section!=='photos'||document.hidden)return;
     host.append(image);
-    if (host.children.length === 1) window.dispatchEvent(new Event('site-photo-started'));
     document.documentElement.dataset.photoOpening=host.querySelectorAll('img:not([data-retiring])').length>=5?'crowded':'started';
     const turn=pose.turn*180/Math.PI;
     image.animate([{opacity:0,transform:`translateY(-90px) rotate(${turn}deg)`},{opacity:1,transform:`translateY(0) rotate(${turn}deg)`}],{duration:900,easing:'ease-out'});

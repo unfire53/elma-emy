@@ -11,17 +11,17 @@ async function check(name,run){await run();results.push(name);console.log('PASS 
 const ready=page=>page.waitForFunction(()=>window.__site?.inspect().ready==='true');
 const photo=async page=>{await page.waitForFunction(()=>window.__site?.inspect().scene?.prints>0,null,{timeout:25000});await page.evaluate(()=>window.__siteDesk.ready());};
 try {
- await check('first photo starts while high-resolution wood is held back',async()=>{
+ await check('first photo waits for the high-resolution desk without a blurry preview',async()=>{
   const context=await browser.newContext({viewport:{width:390,height:850},deviceScaleFactor:3}),page=await context.newPage();
-  let release;const gate=new Promise(resolve=>release=resolve);let requests=0;
-  await page.route('**/desk-tiles/**',async route=>{requests++;await gate;await route.continue();});
+  let release,started;const gate=new Promise(resolve=>release=resolve),requested=new Promise(resolve=>started=resolve);
+  await page.route('**/desk-tiles/**',async route=>{started();await gate;await route.continue();});
   try {
-   await page.goto(base+'/',{waitUntil:'domcontentloaded'});
-   await page.waitForFunction(()=>performance.getEntriesByName('photo:first-render-end').length>0);
-   const initial=await page.evaluate(()=>({texture:window.__site.inspect().scene.deskTexture.url,css:getComputedStyle(document.body).backgroundImage}));
-   assert(initial.texture.startsWith('data:image/webp'));assert(initial.css.includes(initial.texture));
-   assert(requests>0,'High-resolution tiles start after the photo');
-   release();await page.evaluate(()=>window.__siteDesk.ready());
+   await page.goto(base+'/',{waitUntil:'domcontentloaded'});await requested;
+   await page.waitForFunction(()=>!!window.__site);await page.waitForTimeout(300);
+   const initial=await page.evaluate(()=>({first:performance.getEntriesByName('photo:first-render-end').length,css:getComputedStyle(document.body).backgroundImage,preloads:[...document.querySelectorAll('link[rel="preload"],link[rel="modulepreload"]')].map(e=>e.href)}));
+   assert.equal(initial.first,0);assert(!initial.css.includes('data:image/webp'));
+   assert(!initial.preloads.some(url=>/site-scene|\.exr$|display-lut/.test(url)),'No early scene or lighting requests');
+   release();await photo(page);
    const final=await page.evaluate(()=>({texture:window.__site.inspect().scene.deskTexture.url,css:getComputedStyle(document.body).backgroundImage}));
    assert(final.texture.startsWith('blob:'));assert(final.css.includes(final.texture));
   }finally{release();await context.close();}

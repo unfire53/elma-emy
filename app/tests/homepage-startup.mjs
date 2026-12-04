@@ -28,8 +28,8 @@ for(const viewport of [{width:1440,height:960,dpr:1},{width:1440,height:960,dpr:
  await page.goto(base,{waitUntil:'domcontentloaded'});
  const inspect=()=>page.evaluate(()=>[...document.querySelectorAll('.site-header,.site-header nav,.site-photo-logo,.site-photo-entries,.site-photo-entries a,.site-photo-tools')].map(e=>{const b=e.getBoundingClientRect(),s=getComputedStyle(e);return {x:b.x,y:b.y,w:b.width,h:b.height,display:s.display,font:s.fontSize,opacity:s.opacity};}));
  const before=await inspect();
- assert.equal(await page.locator('link[data-site-desk]').count(),0,'High-resolution desk must wait for the opening photo');
- assert((await page.locator('body').evaluate(e=>getComputedStyle(e).backgroundImage)).includes('data:image/webp'));
+ if(viewport.width>760) assert.equal(await page.locator('link[data-site-desk]').getAttribute('as'),'image');
+ assert(!(await page.locator('body').evaluate(e=>getComputedStyle(e).backgroundImage)).includes('data:image/webp'),'No low-resolution startup background');
  assert.equal(await page.locator('[data-photo-ui-toggle]').isVisible(),false,'No toggle if JavaScript is unavailable');
  if(await page.evaluate(()=>!!window.__photoStartup.metadata.clipFiles)) {
    await page.waitForFunction(()=>window.__photoStartup.motionPayload);

@@ -101,7 +101,7 @@ export async function createSiteScene(canvas: DrawableCanvas, reader: () => Site
   if (sunlit) void loadPhotoLighting().catch(() => {});
   performance.mark('photo:base-assets-start');
   const baseAssets = Promise.all([
-    (sunlit ? getDesk().initial().then(({ image, variant }) => ({ texture: new THREE.Texture(image), variant }))
+    (sunlit ? getDesk().ready().then(({ image, variant }) => ({ texture: new THREE.Texture(image), variant }))
       : deskLoader.loadAsync(lightingAssets + '/desk.webp').then(texture => ({ texture, variant: undefined }))),
     new EXRLoader().loadAsync(`${lightingAssets}/paper-light.exr`), loader.loadAsync(sitePath('/assets/site/display-lut.png')),
   ]);

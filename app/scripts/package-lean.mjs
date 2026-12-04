@@ -30,19 +30,6 @@ for (const path of ['index.html', 'site/index.html', 'site/letters/index.html', 
   assert(!html.includes('data-scan-open'), 'Public builds must omit scan dialogs');
   for (const match of html.matchAll(/(?:src|href)="[^"?]*?\/(\_astro\/[^"?]+)"/g)) await visit(match[1]);
 }
-// Resolve the hashed scene chunk from this build, rather than hard-coding a URL.
-// Only photo entry pages prepare it; direct reading stays independent of WebGL.
-const sceneChunk = [...bundles].find(path => /^_astro\/site-scene\.[^/]+\.js$/.test(path));
-assert(sceneChunk, 'Photo scene chunk missing');
-for (const path of ['index.html', 'site/index.html']) {
-  const target = join(output, path);
-  const html = await readFile(target, 'utf8');
-  const hints = `<link rel="modulepreload" href="${base}/${sceneChunk}">` +
-    ['paper-light.exr', 'photo-sun.exr', 'photo-environment.exr'].map(name =>
-      `<link rel="preload" as="fetch" crossorigin="anonymous" href="${base}/assets/site/sunlit/${name}">`).join('') +
-    `<link rel="preload" as="image" crossorigin="anonymous" href="${base}/assets/site/display-lut.png">`;
-  await writeFile(target, html.replace('</head>', hints + '</head>'));
-}
 const manifestPath = join(output, 'assets/photos-study/manifest.json');
 const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
 for (const photo of manifest) {
