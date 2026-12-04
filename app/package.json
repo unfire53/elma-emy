@@ -14,10 +14,11 @@
     "test:homepage-css": "node tests/homepage-critical-css.mjs",
     "test:homepage-startup": "node tests/homepage-startup.mjs",
     "test:motion-chunks": "node tests/photo-motion-chunks.mjs",
+    "test:desk": "node tests/site-desk-loading.mjs && node tests/desk-crop-coverage.mjs",
     "test:reading-core": "node --test tests/reading-core.mjs",
     "test:assets": "node --test tests/photo-motion-codec.mjs tests/site-photo-sequence.mjs tests/photo-support.mjs tests/photo-shadow-selection.mjs",
     "test:release": "node tests/release.mjs",
-    "test": "node --test tests/reading-core.mjs tests/photo-motion-codec.mjs tests/site-photo-sequence.mjs tests/photo-support.mjs tests/photo-shadow-selection.mjs",
+    "test": "node --test tests/reading-core.mjs tests/photo-motion-codec.mjs tests/site-photo-sequence.mjs tests/photo-support.mjs tests/photo-shadow-selection.mjs tests/desk-crop-assets.mjs",
     "test:site": "node tests/release.mjs",
     "check:reading-identities": "node scripts/register-reading-blocks.mjs"
   },

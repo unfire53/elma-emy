@@ -311,9 +311,234 @@
       "sha256": "7153b21927f3817ba6d57bea196623b6be488794bfe524046459493eebc044e7"
     },
     {
+      "path": "assets/site/sunlit/desk-mobile.avif",
+      "bytes": 294368,
+      "sha256": "0e6d874c7bb367ac940fa07817be61e34bd680ef9d90ed6d2c7e53118058b08e"
+    },
+    {
       "path": "assets/site/sunlit/desk-portrait.avif",
       "bytes": 144257,
       "sha256": "db824cd461b8c2bfc597cefb57ddb8e3e5610d987a837578a54c4f8eb4b0003c"
+    },
+    {
+      "path": "assets/site/sunlit/desk-tiles/0/0_0.avif",
+      "bytes": 6938,
+      "sha256": "a9905aba54868b475cc3bf7c314a065ce5df13ae754a9b6b092b5c8bd9f14bbe"
+    },
+    {
+      "path": "assets/site/sunlit/desk-tiles/1/0_0.avif",
+      "bytes": 17851,
+      "sha256": "a978950a98da6d86f0803efde176c68e3b4a489b8c0b336440b6a43089c2ba8e"
+    },
+    {
+      "path": "assets/site/sunlit/desk-tiles/1/0_1.avif",
+      "bytes": 2437,
+      "sha256": "d1d20e5f52f451d63e76924229eadf004d80638183ab1a810157dfc8df275417"
+    },
+    {
+      "path": "assets/site/sunlit/desk-tiles/1/1_0.avif",
+      "bytes": 9748,
+      "sha256": "bbe128b08341423609f629d5377d6b1248450c2386fccc5cd1caeb02d345a7e7"
+    },
+    {
+      "path": "assets/site/sunlit/desk-tiles/1/1_1.avif",
+      "bytes": 1707,
+      "sha256": "5851a36831bb601c578008729576b6cffc55c1deb54456ab028fe8a337a4cf77"
+    },
+    {
+      "path": "assets/site/sunlit/desk-tiles/2/0_0.avif",
+      "bytes": 16541,
+      "sha256": "c2c0fdc53f9f91878070b604607ee88599a07ef8957c75e6d430767ee28ac1fe"
+    },
+    {
+      "path": "assets/site/sunlit/desk-tiles/2/0_1.avif",
+      "bytes": 17817,
+      "sha256": "ef674181145859ec8adf76c0ab4fe44c1d10a86bfbc3bc920e40911973412ea6"
+    },
+    {
+      "path": "assets/site/sunlit/desk-tiles/2/0_2.avif",
+      "bytes": 3545,
+      "sha256": "8541b53b29a51c70e61ab3df337b9e38673b6a7b75fea623ba6fa6a530d83e50"
+    },
+    {
+      "path": "assets/site/sunlit/desk-tiles/2/1_0.avif",
+      "bytes": 17743,
+      "sha256": "41e5c13605746de13a3973688568ff6dbc0f8d5af09085ba7d9fbc309152d5d8"
+    },
+    {
+      "path": "assets/site/sunlit/desk-tiles/2/1_1.avif",
+      "bytes": 18689,
+      "sha256": "3feaef618dcb1803905f8f0bd11fb176ab4709a27b697f93828a0e77a373346b"
+    },
+    {
+      "path": "assets/site/sunlit/desk-tiles/2/1_2.avif",
+      "bytes": 4620,
+      "sha256": "dec9a69ced47238af7e3c0c13d8fed8f687ce94c46fad42030e152523134fc71"
+    },
+    {
+      "path": "assets/site/sunlit/desk-tiles/2/2_0.avif",
+      "bytes": 17068,
+      "sha256": "1b0e105c6491f9f3467c49f7a1a428744f67eba6f3eb8fa8a703e759adb9b67c"
+    },
+    {
+      "path": "assets/site/sunlit/desk-tiles/2/2_1.avif",
+      "bytes": 19525,
+      "sha256": "4f1cfbf967b1f57d9f3b21b38032aeadd22c3f417471d6c3c0da0c721f584336"
+    },
+    {
+      "path": "assets/site/sunlit/desk-tiles/2/2_2.avif",
+      "bytes": 5178,
+      "sha256": "b5890362877a3e73326841cdcc3939288d9523b2f6b11424031bfa5c9aa86711"
+    },
+    {
+      "path": "assets/site/sunlit/desk-tiles/3/0_0.avif",
+      "bytes": 14619,
+      "sha256": "7040724cfca0ab702f7a2b1d58660fb2695755a6699aeba883358ebaaecef19e"
+    },
+    {
+      "path": "assets/site/sunlit/desk-tiles/3/0_1.avif",
+      "bytes": 15351,
+      "sha256": "d0ffb5660635e6cf5c7cfe470bd600dea5b15a3ad337de95ed3d965371164cfc"
+    },
+    {
+      "path": "assets/site/sunlit/desk-tiles/3/0_2.avif",
+      "bytes": 16484,
+      "sha256": "016d90c298c3e0a4f67a00b038bcb906117ccc8e542d8ed2e4fc884899424d20"
+    },
+    {
+      "path": "assets/site/sunlit/desk-tiles/3/0_3.avif",
+      "bytes": 15672,
+      "sha256": "f1e2196c3c199d3b175cc100a080f91e1ed1fd89d74f1e7417bf92f3e30fbf5e"
+    },
+    {
+      "path": "assets/site/sunlit/desk-tiles/3/0_4.avif",
+      "bytes": 5378,
+      "sha256": "e549409f3f5b2c4c9f2224dab7fd78189a8a4d03ff0723d46af8ec4c0c94c029"
+    },
+    {
+      "path": "assets/site/sunlit/desk-tiles/3/1_0.avif",
+      "bytes": 15761,
+      "sha256": "c3a8759fcafd775542b4f35d7bd41530708df83f035d5a87dbbd0db007c22b5c"
+    },
+    {
+      "path": "assets/site/sunlit/desk-tiles/3/1_1.avif",
+      "bytes": 14592,
+      "sha256": "b74a236ec5a6de411dd8dd79908e929c143a133ada112c7b69f97952f4527816"
+    },
+    {
+      "path": "assets/site/sunlit/desk-tiles/3/1_2.avif",
+      "bytes": 15126,
+      "sha256": "dbb019981d4a815ae69fa4dab13aae3f066aa03b25fd1dbdad3b11165ca35c28"
+    },
+    {
+      "path": "assets/site/sunlit/desk-tiles/3/1_3.avif",
+      "bytes": 18451,
+      "sha256": "8d9dd7b3bce42e82ef0bfc1da75944ad61be04b63b179accbcf8e79886f9cf7b"
+    },
+    {
+      "path": "assets/site/sunlit/desk-tiles/3/1_4.avif",
+      "bytes": 7631,
+      "sha256": "956cb63e7021b1b8913ccc4b25092c1d5b68d70f581245c2489336ad17c6c4e7"
+    },
+    {
+      "path": "assets/site/sunlit/desk-tiles/3/2_0.avif",
+      "bytes": 16326,
+      "sha256": "b37992f4f28d749cb710e15a2afcc4cad1cfce138530d5275f71f05d1d4b6b3a"
+    },
+    {
+      "path": "assets/site/sunlit/desk-tiles/3/2_1.avif",
+      "bytes": 16998,
+      "sha256": "b7a1c9e33e44636047e141da65bd82070ae7c7b0d761d8ad5804fe93ec9cf142"
+    },
+    {
+      "path": "assets/site/sunlit/desk-tiles/3/2_2.avif",
+      "bytes": 16024,
+      "sha256": "2160fbddf8ef428dc538a2059e9b13b0bd6776adeab255d11d725b342c588ef8"
+    },
+    {
+      "path": "assets/site/sunlit/desk-tiles/3/2_3.avif",
+      "bytes": 17500,
+      "sha256": "3fc16903d2340d14a5e270fad9f691d7859526bc83233b544fa28c6c63aeed26"
+    },
+    {
+      "path": "assets/site/sunlit/desk-tiles/3/2_4.avif",
+      "bytes": 9030,
+      "sha256": "dd6662656689f64ed101477fafa5a6fb66ffe34bd3cd09b7ce873a982bcc5444"
+    },
+    {
+      "path": "assets/site/sunlit/desk-tiles/3/3_0.avif",
+      "bytes": 15431,
+      "sha256": "5993959c1a081ca1dc373f4c6aa116e809b0c2ca647611a3f1774e59ece05a9c"
+    },
+    {
+      "path": "assets/site/sunlit/desk-tiles/3/3_1.avif",
+      "bytes": 16525,
+      "sha256": "ece02cdd30ac65ac7f1f7a77807e7eb8f51aa868ab75653c37fb1bc660e22950"
+    },
+    {
+      "path": "assets/site/sunlit/desk-tiles/3/3_2.avif",
+      "bytes": 17888,
+      "sha256": "ee5401d9de39c923d27fc5a2fc8a99cfcf4d5d01fe8e5c17b1d9ddbce95b3f93"
+    },
+    {
+      "path": "assets/site/sunlit/desk-tiles/3/3_3.avif",
+      "bytes": 16926,
+      "sha256": "18ba0c58c71716e0a202289252edd376c978fad1aa8c16201279f3771e838a9c"
+    },
+    {
+      "path": "assets/site/sunlit/desk-tiles/3/3_4.avif",
+      "bytes": 8120,
+      "sha256": "dcfddc02e34bf5a1d098fcba10288923f7fc65003cbec71ca22efb99c9305624"
+    },
+    {
+      "path": "assets/site/sunlit/desk-tiles/3/4_0.avif",
+      "bytes": 14725,
+      "sha256": "d62f3b14d8574d0f84cc4ac3f8fe78877460c284b67d3aba41ec30011316544e"
+    },
+    {
+      "path": "assets/site/sunlit/desk-tiles/3/4_1.avif",
+      "bytes": 16679,
+      "sha256": "5472c267686a0a9f5a6f5dd750abc4c668ef731cfe07b6e9aeeeee3cc08b8253"
+    },
+    {
+      "path": "assets/site/sunlit/desk-tiles/3/4_2.avif",
+      "bytes": 18121,
+      "sha256": "1b0f62484ac8cb6abab073a169007d707310dba79565b1d27de0da2fcd8f0863"
+    },
+    {
+      "path": "assets/site/sunlit/desk-tiles/3/4_3.avif",
+      "bytes": 17798,
+      "sha256": "d0a7b8946297e612dad13c958ec358ff91d74d10698cdcea350f461e2d901f4d"
+    },
+    {
+      "path": "assets/site/sunlit/desk-tiles/3/4_4.avif",
+      "bytes": 8385,
+      "sha256": "23c3d9d4f0ac2de874daf7137a19462f21c966143bd667e61dd867bc43689741"
+    },
+    {
+      "path": "assets/site/sunlit/desk-tiles/3/5_0.avif",
+      "bytes": 13782,
+      "sha256": "e98a131a44e4e31554f230a8ee3e86c80ac09277db9a0be511cfd712c3c0de2a"
+    },
+    {
+      "path": "assets/site/sunlit/desk-tiles/3/5_1.avif",
+      "bytes": 16997,
+      "sha256": "42c8296ed46bd12f039bb43150b18e14f412ca7491d95ee62557e0fce21a0e9f"
+    },
+    {
+      "path": "assets/site/sunlit/desk-tiles/3/5_2.avif",
+      "bytes": 16677,
+      "sha256": "e98967cd92073c637a6a7dc8280ee26727da4bf18835769157f50a61e2f987f8"
+    },
+    {
+      "path": "assets/site/sunlit/desk-tiles/3/5_3.avif",
+      "bytes": 19577,
+      "sha256": "85cbfeda3ba3afca46542f3ccd85aaead1675fe6c971de9a3aef464bd1f8bce3"
+    },
+    {
+      "path": "assets/site/sunlit/desk-tiles/3/5_4.avif",
+      "bytes": 9646,
+      "sha256": "b31b07c06ba31723dd28dd134b42e926092435ad75a7e0dc57c62ea364678a29"
     },
     {
       "path": "assets/site/sunlit/desk.avif",
@@ -327,13 +552,13 @@
     },
     {
       "path": "assets/site/sunlit/paper-light.exr",
-      "bytes": 111358,
-      "sha256": "fcd48abdec98d07fdb482cf94f6202eb2edd963af37e8c12a3a1aca958d71337"
+      "bytes": 65340,
+      "sha256": "d39c6604a50433b638d54f72cfbefae50b0cff4531d64e68c54a9044a43d7e7b"
     },
     {
       "path": "assets/site/sunlit/photo-environment.exr",
-      "bytes": 26737,
-      "sha256": "dd64dac55df51a2963d049b963ffd553f783b646b66e8c4052cf2288e8b87a8c"
+      "bytes": 15793,
+      "sha256": "4295b198c3d9ad7888c302731b1d4b0a350b51e83e5819c8bb8a0b5c93d62650"
     },
     {
       "path": "assets/site/sunlit/photo-lighting.json",
@@ -342,8 +567,8 @@
     },
     {
       "path": "assets/site/sunlit/photo-sun.exr",
-      "bytes": 78313,
-      "sha256": "c45250bed1646754c90ab8209ea701677bcb5dcc031de704d0a02e47839637e8"
+      "bytes": 48133,
+      "sha256": "4b86ffe73b0b6e2b8310c050c4772c748d17bd69356029de8f3045d351e566ca"
     },
     {
       "path": "assets/site/sunlit/provenance.json",

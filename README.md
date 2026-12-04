@@ -11,6 +11,7 @@
 | 正式站开发 | `pnpm dev`，或双击 `启动网页.bat` | http://127.0.0.1:4321/ |
 | 类型检查 | `pnpm check` | 只检查正式源码 |
 | 核心测试 | `pnpm test` | 正文、身份、分页、书签、动作、照片支撑 |
+| 桌图浏览器验收 | `pnpm test:desk` | 先启动 4322 的 `/elma-emy/` 发布预览 |
 | 正式构建 | `pnpm build` | `app/dist-site` |
 | 发布预览 | `pnpm preview:release` | http://127.0.0.1:4322/ |
 
@@ -38,6 +39,7 @@ pnpm test:release
 ## 从哪里读
 
 - [当前架构](docs/architecture.md)：模块、内容来源、实验隔离和发布流程。
+- [手机冷启动测速与排查重点](docs/cold-start-profile-2026-12-04.md)：2.5 Mbps、150 ms 条件下的三轮结果和后续优化方向。
 - [两版差异与整理记录](docs/version-unification.md)：比较结果、取舍、回退位置与验收。
 - [接手规则](AGENTS.md)：修改与验证约定。
 

@@ -21,7 +21,7 @@ interface DrawableGL extends WebGL2RenderingContext { texElementSubImage2D(targe
 type Surface = { element: HTMLElement; mesh: THREE.Mesh; raw: WebGLTexture | null; texture: THREE.Texture; width: number; height: number; cssHeight: number };
 type Photo = { id: string; src: string; highSrc?: string; width: number; height: number };
 type Pose = { photo: number; slot: number; clip: number; turn: number };
-type Print = { pose: Pose; motion: PhotoFallMotion; mesh: THREE.Group; geometry: THREE.PlaneGeometry; front: THREE.MeshPhysicalMaterial; back: THREE.MeshPhysicalMaterial; softReceiver: { value: number }; deskShadow?: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>; shadowFootprint?: PhotoShadowFootprint; start: number; progress: number; settledAt?: number; shadowBlend?: number; fadeStart?: number; contacts?: number; maxPenetration?: number; substeps?: number };
+type Print = { pose: Pose; motion: PhotoFallMotion; mesh: THREE.Group; geometry: THREE.PlaneGeometry; front: THREE.MeshPhysicalMaterial; back: THREE.MeshPhysicalMaterial; softReceiver: { value: number }; deskShadow?: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>; shadowFootprint?: PhotoShadowFootprint; start: number; progress: number; screenEntry?: boolean; settledAt?: number; shadowBlend?: number; fadeStart?: number; contacts?: number; maxPenetration?: number; substeps?: number };
 const desktopPoints = [[-.04,-.02,-.19],[.14,.09,.13],[-.05,-.18,-.08],[.27,-.19,.25],[-.30,-.12,-.29],[.02,.25,.16],[.29,.20,-.23],[-.20,-.28,.11],[.04,-.04,-.24],[.18,-.32,.08],[-.34,.28,.12],[.35,-.02,-.15],[.01,.10,.22],[-.11,-.32,-.13],[.20,.30,-.12],[-.28,.01,.26]];
 const phonePoints = [[-.04,-.02,-.15],[.10,.02,.18],[-.09,-.22,-.12],[.14,.27,-.24],[-.17,-.04,.20],[.13,-.32,.12],[-.13,.29,.10],[.13,-.12,-.18],[-.02,.10,-.28],[.01,-.35,.22]];
 const allowedClips = [0,1,2,4,5,6,7,8];
@@ -101,7 +101,7 @@ export async function createSiteScene(canvas: DrawableCanvas, reader: () => Site
   if (sunlit) void loadPhotoLighting().catch(() => {});
   performance.mark('photo:base-assets-start');
   const baseAssets = Promise.all([
-    (sunlit ? getDesk().ready().then(({ image, variant }) => ({ texture: new THREE.Texture(image), variant }))
+    (sunlit ? getDesk().initial().then(({ image, variant }) => ({ texture: new THREE.Texture(image), variant }))
       : deskLoader.loadAsync(lightingAssets + '/desk.webp').then(texture => ({ texture, variant: undefined }))),
     new EXRLoader().loadAsync(`${lightingAssets}/paper-light.exr`), loader.loadAsync(sitePath('/assets/site/display-lut.png')),
   ]);
@@ -337,6 +337,7 @@ export async function createSiteScene(canvas: DrawableCanvas, reader: () => Site
     material.customProgramCacheKey = () => `site-display-${light}-${kind}-${external}-${gutter}`;
   }
   async function ensurePapers() {
+    if (import.meta.env.PUBLIC_RELEASE === 'true') return;
     if (mobile()) return;
     if (!paperPromise) paperPromise = (async () => {
       const [normal, roughness, color] = await Promise.all(['normalgl','roughness','color'].map(kind => loader.loadAsync(sitePath(`/assets/site/washi-${kind}.webp`))));
@@ -395,6 +396,7 @@ export async function createSiteScene(canvas: DrawableCanvas, reader: () => Site
   let readingPreparation: Promise<void> | undefined;
   let readingPrepared = false;
   function prepareReading() {
+    if (import.meta.env.PUBLIC_RELEASE === 'true') return Promise.resolve();
     if (mobile() || disposed) return Promise.resolve();
     if (!readingPreparation) readingPreparation = (async () => {
       await ensurePapers();
@@ -445,6 +447,11 @@ export async function createSiteScene(canvas: DrawableCanvas, reader: () => Site
     scrollArea.style.height=`${layout&&!mobile()?layout.scrollHeight:h}px`;
   }
   function syncText(geometryOnly = false) {
+    if (import.meta.env.PUBLIC_RELEASE === 'true') {
+      papers.visible = book.visible = false;
+      photographs.visible = current === 'photos';
+      return;
+    }
     const state=reader()?.active()?reader()!.state():undefined;
     const phoneReading=mobile() && current!=='photos';
     canvas.hidden=phoneReading;
@@ -637,22 +644,46 @@ export async function createSiteScene(canvas: DrawableCanvas, reader: () => Site
     const yaw=angle+print.pose.turn;
     print.mesh.position.set(x*frustumWidth+width*(sampledLocation.x*Math.cos(yaw)-sampledLocation.y*Math.sin(yaw)),y*frustumHeight+width*(sampledLocation.x*Math.sin(yaw)+sampledLocation.y*Math.cos(yaw)),photoRestHeight+sampledLocation.z*width);
     print.mesh.scale.set(width,height,width);yawRotation.setFromAxisAngle(new THREE.Vector3(0,0,1),yaw);print.mesh.quaternion.multiplyQuaternions(yawRotation,sampledRotation);
+    if (print.screenEntry) {
+      // The recorded release is above the camera. Keep that opening segment
+      // above the top view plane, then smoothly join the authored trajectory
+      // once the photo is safely in front of the lens. This changes only the
+      // desktop opening's screen entry, never its landing or contact motion.
+      const blend = THREE.MathUtils.smoothstep(print.mesh.position.z, camera.position.z * .25, camera.position.z * .8);
+      if (blend > 0) {
+        const point = new THREE.Vector3();
+        const vertices = print.geometry.attributes.position;
+        const tangent = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+        let clearance = 0;
+        for (let i = 0; i < vertices.count; i++) {
+          point.fromBufferAttribute(vertices, i).multiply(print.mesh.scale).applyQuaternion(print.mesh.quaternion).add(print.mesh.position);
+          const top = camera.position.y + Math.max(camera.near, camera.position.z - point.z) * tangent;
+          clearance = Math.max(clearance, top - point.y);
+        }
+        print.mesh.position.y += (clearance + frustumHeight * .05) * blend;
+      }
+    }
     print.mesh.updateMatrix();
   }
   function openingOffset(print: Print) {
     const frustum = new THREE.Frustum().setFromProjectionMatrix(
       new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
     );
-    const point = new THREE.Vector3();
+    const point = new THREE.Vector3(), bounds = new THREE.Box3();
     const vertices = print.geometry.attributes.position;
     const duration = print.motion.duration(print.pose.clip);
     for (let elapsed = 0; elapsed < duration; elapsed += 60) {
       print.progress = elapsed / duration;
       samplePose(print);
+      bounds.makeEmpty();
       for (let i = 0; i < vertices.count; i++) {
         point.fromBufferAttribute(vertices, i).applyMatrix4(print.mesh.matrix);
-        if (frustum.containsPoint(point)) return Math.max(0, elapsed - 150);
+        if (print.screenEntry) bounds.expandByPoint(point);
+        else if (frustum.containsPoint(point)) return Math.max(0, elapsed - 150);
       }
+      // A triangle can cover the viewport even when none of its vertices are
+      // inside it. Use a conservative surface bound so entry is never skipped.
+      if (print.screenEntry && frustum.intersectsBox(bounds)) return Math.max(0, elapsed - 150);
     }
     return 0;
   }
@@ -723,11 +754,35 @@ export async function createSiteScene(canvas: DrawableCanvas, reader: () => Site
     const softReceiver = { value: 0 };
     applyDisplay(front,'photo',false,undefined,false,softReceiver);
     applyDisplay(back,'back',false,undefined,false,softReceiver);
-    const group=new THREE.Group(),a=new THREE.Mesh(geometry,front),b=new THREE.Mesh(geometry,back);a.castShadow=a.receiveShadow=true;b.castShadow=true;b.receiveShadow=warmSun;b.position.z=-.001;group.add(a,b);photographs.add(group);
+    const group=new THREE.Group(),a=new THREE.Mesh(geometry,front),b=new THREE.Mesh(geometry,back);a.castShadow=a.receiveShadow=true;b.castShadow=true;b.receiveShadow=warmSun;b.position.z=-.001;group.add(a,b);
     const deskShadow = photoShadows !== 'pcss' && photoSun.value
       ? createPhotoProjectedShadow(geometry,sunDirection,illumination,photoSun.value,mobile(),photoShadows==='pcf-contact') : undefined;
     if(deskShadow)group.add(deskShadow);
-    const print:Print={pose,motion,mesh:group,geometry,front,back,softReceiver,deskShadow,start:performance.now(),progress:falling?0:1};
+    if (prints.length === 0) {
+      // The first projected photo has no other photo to receive a shadow from.
+      // Compile its actual first-frame variants together instead of blocking
+      // once per material inside renderer.render(). Keep the animation clock
+      // and live scene untouched until preparation finishes.
+      if (photoShadows === 'projected') a.receiveShadow = b.receiveShadow = false;
+      performance.mark('photo:programs-start');
+      try {
+        await Promise.all([
+          renderer.compileAsync(group, camera, scene),
+          renderer.compileAsync(shadow, camera, scene),
+          renderer.compileAsync(deskScene, camera),
+        ]);
+      } catch (error) {
+        geometry.dispose(); front.dispose(); back.dispose(); deskShadow?.material.dispose();
+        throw error;
+      }
+      performance.mark('photo:programs-ready');
+      if(generation!==photoGeneration||disposed||current!=='photos') {
+        geometry.dispose(); front.dispose(); back.dispose(); deskShadow?.material.dispose();
+        return;
+      }
+    }
+    photographs.add(group);
+    const print:Print={pose,motion,mesh:group,geometry,front,back,softReceiver,deskShadow,start:performance.now(),progress:falling?0:1,screenEntry:falling&&prints.length===0&&!mobile()};
     if (falling && prints.length === 0) {
       const offset = openingOffset(print);
       print.progress = offset / print.motion.duration(pose.clip);

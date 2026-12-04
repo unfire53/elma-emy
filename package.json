@@ -13,6 +13,7 @@
     "test:release": "pnpm --dir app test:release",
     "test:homepage-css": "pnpm --dir app test:homepage-css",
     "test:homepage-startup": "pnpm --dir app test:homepage-startup",
-    "test:motion-chunks": "pnpm --dir app test:motion-chunks"
+    "test:motion-chunks": "pnpm --dir app test:motion-chunks",
+    "test:desk": "pnpm --dir app test:desk"
   }
 }

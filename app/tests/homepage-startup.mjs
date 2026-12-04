@@ -28,8 +28,9 @@ for(const viewport of [{width:1440,height:960,dpr:1},{width:1440,height:960,dpr:
  await page.goto(base,{waitUntil:'domcontentloaded'});
  const inspect=()=>page.evaluate(()=>[...document.querySelectorAll('.site-header,.site-header nav,.site-photo-logo,.site-photo-entries,.site-photo-entries a,.site-photo-tools')].map(e=>{const b=e.getBoundingClientRect(),s=getComputedStyle(e);return {x:b.x,y:b.y,w:b.width,h:b.height,display:s.display,font:s.fontSize,opacity:s.opacity};}));
  const before=await inspect();
+ assert.equal(await page.locator('link[data-site-desk]').count(),0,'High-resolution desk must wait for the opening photo');
+ assert((await page.locator('body').evaluate(e=>getComputedStyle(e).backgroundImage)).includes('data:image/webp'));
  assert.equal(await page.locator('[data-photo-ui-toggle]').isVisible(),false,'No toggle if JavaScript is unavailable');
- assert.equal(await page.locator('link[fetchpriority="high"]').getAttribute('as'),'image');
  if(await page.evaluate(()=>!!window.__photoStartup.metadata.clipFiles)) {
    await page.waitForFunction(()=>window.__photoStartup.motionPayload);
    await page.evaluate(()=>window.__photoStartup.motionPayload);
@@ -44,18 +45,19 @@ for(const viewport of [{width:1440,height:960,dpr:1},{width:1440,height:960,dpr:
  assert.equal(await page.locator('[data-photo-reset]').isDisabled(),true);
  assert.equal(before[2].opacity,'1');
  assert.equal(await page.evaluate(()=>getComputedStyle(document.body).backgroundColor),'rgb(73, 58, 43)');
- const wood=await page.evaluate(()=>{const s=getComputedStyle(document.body);return {size:s.backgroundSize,position:s.backgroundPosition,image:s.backgroundImage};});
- const mobile=viewport.width<=760, aspect=viewport.width/viewport.height;
- const frameHeight=mobile?.66:Math.max(.82/aspect,.82/1.5), scale=viewport.height/frameHeight;
- const [w,h]=wood.size.split(',')[0].split(' ').map(parseFloat);
- assert(Math.abs(w-(mobile?.8:1.2)*scale)<.1 && Math.abs(h-(mobile?.8:1216/1920)*scale)<.1,'Critical CSS must already align the selected crop');
- assert(wood.image.includes(mobile?'desk-portrait.avif':'desk-landscape.avif'));
+ const deskCoverage=await page.evaluate(()=>{
+   const style=getComputedStyle(document.body);
+   const [width,height]=style.backgroundSize.split(',')[0].trim().split(/\s+/).map(parseFloat);
+   const x=parseFloat(style.backgroundPositionX.split(',')[0]);
+   return {width,height,x};
+ });
+ assert(deskCoverage.width>=viewport.width&&deskCoverage.height>=viewport.height,'The world-aligned desk crop must cover the static viewport');
+ assert(deskCoverage.x<=.5&&deskCoverage.x+deskCoverage.width>=viewport.width-.5,'The desk crop must leave no horizontal gap');
  await page.locator('[data-photo-entry], [data-site-nav="letters"]').first().focus();
  assert.equal(await page.locator('[data-photo-entry], [data-site-nav="letters"]').first().evaluate(e=>getComputedStyle(e).outlineStyle),'solid');
  await page.screenshot({path:`test-results/startup/critical-${viewport.width}.png`});
  release();await page.waitForFunction(()=>document.querySelector('link[data-site-styles]').media==='all');
  assert.deepEqual(await inspect(),before,'Complete stylesheet must preserve shell geometry');
- assert.deepEqual(await page.evaluate(()=>{const s=getComputedStyle(document.body);return {size:s.backgroundSize,position:s.backgroundPosition,image:s.backgroundImage};}),wood,'Full stylesheet must preserve the desk crop');
  await page.locator('[data-photo-entry], [data-site-nav="letters"]').first().click();
  await page.waitForURL('**/site/letters/');
  assert.equal(await page.locator('link[data-site-styles]').getAttribute('media'),'all');
@@ -189,6 +191,41 @@ await live.waitForFunction(()=>window.__site.inspect().scene.prints>0);
 assert.deepEqual(errors,[]);
 console.log('PASS normal initialization, reset and reading navigation');
 await live.close();
+// Keep asynchronous shader polling pending while navigation/reset invalidate
+// the opening. Stale preparation must never attach a print or restart a fall.
+for(const action of ['navigate','reset']){
+ const pending=await browser.newPage({viewport:{width:390,height:844}});
+ await pending.addInitScript(()=>{
+   window.__releasePhotoPrograms=false;
+   const get=WebGL2RenderingContext.prototype.getProgramParameter;
+   WebGL2RenderingContext.prototype.getProgramParameter=function(program,parameter){
+     if(parameter===0x91B1&&!window.__releasePhotoPrograms)return false;
+     return get.call(this,program,parameter);
+   };
+ });
+ await pending.goto(base);
+ await pending.waitForFunction(()=>performance.getEntriesByName('photo:programs-start').length>0);
+ assert.equal(await pending.evaluate(()=>performance.getEntriesByName('photo:print-ready').length),0);
+ const session=await pending.evaluate(()=>window.__site.inspect().scene.photoSession);
+ if(action==='navigate'){
+   await pending.locator('[data-photo-entry]').first().click();
+   await pending.waitForFunction(()=>window.__site.inspect().section==='letters'&&window.__site.inspect().ready==='true');
+ }else{
+   await pending.locator('[data-photo-reset]').click();
+   await pending.waitForFunction(session=>window.__site.inspect().scene.photoSession!==session,session);
+ }
+ await pending.evaluate(()=>window.__releasePhotoPrograms=true);
+ await pending.waitForFunction(()=>performance.getEntriesByName('photo:programs-ready').length>0);
+ if(action==='navigate'){
+   assert.equal(await pending.evaluate(()=>window.__site.inspect().scene.prints),0);
+   assert.equal(await pending.locator('#site-canvas').evaluate(e=>e.hidden),true);
+   await pending.locator('[data-site-nav="photos"]').click();
+ }
+ await pending.waitForFunction(()=>window.__site.inspect().scene.prints===1);
+ assert.equal(await pending.evaluate(()=>performance.getEntriesByName('photo:print-ready').length),1);
+ console.log(`PASS ${action} during asynchronous opening shader preparation`);
+ await pending.close();
+}
 const direct=await browser.newPage({viewport:{width:390,height:844}});const backRequests=[];
 direct.on('request',r=>backRequests.push(new URL(r.url()).pathname));
 await direct.goto(base+'site/letters/');await direct.waitForFunction(()=>window.__site?.inspect().ready==='true');

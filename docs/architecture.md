@@ -11,7 +11,7 @@
 | `app/src/lib/reading` | 不依赖 DOM/CSS/Three 的分页、搜索、阅读状态和语义书签 |
 | `app/src/scripts/site-reader.ts` | DOM 阅读适配、实际字体分页、目录、三语、搜索、进度与翻页 |
 | `app/src/scripts/site.ts` | 路由、异步准备、照片与阅读切换、失败恢复 |
-| `app/src/scripts/site-scene.ts` | 照片的 Three 场景、投影、阴影、动作和资源生命周期；保留兼容的 3D 阅读实现供研究 |
+| `app/src/scripts/site-scene.ts` | 照片的 Three 场景、投影、阴影、动作和资源生命周期；源码保留兼容的 3D 阅读实现供研究，正式包去除纸张初始化和正文纹理上传路径 |
 | `app/src/scripts/photo-*` | 照片动作、支撑/碰撞和阴影计算 |
 | `app/public`、`asset-manifest.json` | 经发布版确认的网页素材及 SHA-256 清单 |
 | `app/scripts`、`tests` | 正式构建、资产检查和正式验收 |
@@ -25,6 +25,8 @@
 Astro 生成 5 个网页入口：`/`、`/site/`、`/site/letters/`、`/site/elma/`、`/site/about/`（首页有两个兼容地址）。桌面与手机默认均为照片 3D、阅读 2D。阅读路径不要求可用的 WebGL；正文按当前语言加载，三语 API、全文搜索与语义续读沿用发布版。
 
 普通开发也使用公开站模式，确保阅读与正式包一致。原件扫描与旧 3D 阅读研究继续在实验入口提供。站点显示、CSS、客户端脚本和素材以发布基线为准，本次整理不修改视觉方案。
+
+正式桌图比较单张裁图与当前取景所需的 512 像素 AVIF 瓦片字节数，CSS 与 Three.js 共用解码结果。手机竖屏通常选择六片，常见横屏电脑选择单图。首页先复用内嵌桌面预览，首张照片开始后补齐高清桌图；首页构建产物提前请求场景脚本、光照和显示 LUT。见[木桌加载规则](desk-crop.md)及[弱网优化验收](weak-startup-2026-12-04.md)。
 
 ## 实验
 

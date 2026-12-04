@@ -2,6 +2,8 @@
 import { sitePath } from '../lib/site-path';
 import { bootstrapDesk, deskFallback, deskVariants } from '../lib/site-desk';
 import { deskLayout, MOBILE_DESK_HEIGHT } from '../scripts/site-layout';
+import { createDeskTiles } from '../lib/desk-tiles';
+import assetManifest from '../../asset-manifest.json';
 import deskPreview from '../lib/desk-preview.webp?inline';
 import criticalCss from '../styles/site-critical.css?inline';
 import siteCssUrl from '../styles/site.css?url';
@@ -26,7 +28,20 @@ const startupMotion = { version: motionMetadata.version, fps: motionMetadata.fps
   stride: motionMetadata.stride, clips: motionMetadata.clips, binaryGzip: publicRelease, binaryFrameXor: publicRelease, ...(publicRelease ? { clipFiles: motionMetadata.clips.map((_, index) => sitePath(`/assets/photos-study/fall-classic-${index}.bin.gz`)) } : {}) };
 const json = (value: unknown) => JSON.stringify(value).replaceAll('<', '\\u003c').replaceAll('\u2028', '\\u2028').replaceAll('\u2029', '\\u2029');
 const startupScript = `(${bootstrapPhotos.toString()})(${json(startupRows)},${json(publicRelease ? sitePath('/assets/photos/') : '')},${json(startupMotion)},${createPhotoSequence.toString()},${json(sitePath('/assets/site/'))});`;
-const deskStartupScript = '(' + bootstrapDesk.toString() + ')(' + [json(deskVariants), json(deskFallback), deskLayout.toString(), MOBILE_DESK_HEIGHT, json(section), json(deskPreview)].join(',') + ');';
+const tileRoot = 'assets/site/sunlit/desk-tiles/';
+const assetBytes = new Map(assetManifest.files.map(file => [file.path, file.bytes]));
+const tileCosts = [0, 1, 2, 3].map(level => {
+  const scale = 2 ** (level - 3);
+  const columns = Math.ceil(3072 * scale / 512), rows = Math.ceil(2304 * scale / 512);
+  return Array.from({length: columns * rows}, (_, i) => {
+    const path = tileRoot + level + '/' + (i % columns) + '_' + Math.floor(i / columns) + '.avif';
+    const bytes = assetBytes.get(path);
+    if (!bytes) throw Error('Missing desk tile: ' + path);
+    return bytes;
+  });
+});
+const tileController = '(' + createDeskTiles.toString() + ')(' + json(sitePath('/' + tileRoot)) + ',' + json(tileCosts) + ')';
+const deskStartupScript = '(' + bootstrapDesk.toString() + ')(' + [json(deskVariants), json(deskFallback), deskLayout.toString(), MOBILE_DESK_HEIGHT, json(section), json(deskPreview), tileController].join(',') + ');';
 const noScriptDesk = ':root{--site-sunlit-desk-image:url("' + deskFallback + '")}';
 ---
 <!doctype html>
