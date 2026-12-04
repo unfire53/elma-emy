@@ -9,7 +9,7 @@ const browser=await chromium.launch({channel:'msedge',headless:true});
 const results=[];
 async function check(name,run){await run();results.push(name);console.log('PASS '+name);}
 const ready=page=>page.waitForFunction(()=>window.__site?.inspect().ready==='true');
-const photo=async page=>{await page.waitForFunction(()=>window.__site?.inspect().scene?.prints>0,null,{timeout:25000});await page.evaluate(()=>window.__siteDesk.ready());};
+const photo=page=>page.waitForFunction(()=>window.__site?.inspect().scene?.prints>0,null,{timeout:25000});
 try {
  await check('first photo waits for the high-resolution desk without a blurry preview',async()=>{
   const context=await browser.newContext({viewport:{width:390,height:850},deviceScaleFactor:3}),page=await context.newPage();
