@@ -43,10 +43,10 @@ body[data-site-routing] .site-controls, body[data-site-routing] .site-reader-too
 .site-photo-ui-toggle {
   position:fixed; z-index:4; left:max(32px,env(safe-area-inset-left)); bottom:max(22px,env(safe-area-inset-bottom));
   min-height:44px; padding:4px 12px; white-space:nowrap;
-  color:var(--site-ui); background:#2b1f15d9; border:1px solid #f2ebde38; border-radius:999px;
+  color:var(--site-ui); background:rgba(43,31,21,.42); border:1px solid rgba(242,235,222,.22); border-radius:999px;
   font-size:12px; letter-spacing:.06em;
 }
-.site-photo-ui-toggle:hover { background:#2b1f15; border-color:#f2ebde80; }
+.site-photo-ui-toggle:hover { background:rgba(56,41,28,.64); border-color:rgba(242,235,222,.42); }
 body:not([data-site-section='photos']) .site-photo-ui-toggle,
 .site-photo-ui-toggle[aria-expanded='true'] .site-photo-ui-show,
 .site-photo-ui-toggle[aria-expanded='false'] .site-photo-ui-hide { display:none; }
