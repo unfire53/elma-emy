@@ -33,10 +33,13 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
       - run: pnpm test
+      - run: node --test music-worker/worker.test.mjs
       - run: pnpm build:site
         env:
           PAGES_BASE: ${{ steps.pages.outputs.base_path }}/
           PUBLIC_RELEASE: 'true'
+          # Optional public endpoint; never put a secret or a signed URL here.
+          PUBLIC_DESK_AUDIO_WORKER_URL: ${{ vars.PUBLIC_DESK_AUDIO_WORKER_URL }}
       - uses: actions/upload-pages-artifact@v4
         with:
           path: app/dist-site

@@ -7,6 +7,7 @@ import type { SiteScene } from './site-scene';
 import { paperLayout, READING_OBJECT_SCALE, READING_ORIGIN_X } from './site-layout';
 import { createPhotoSequence } from './site-photo-sequence';
 import { siteTransitions } from './site-transitions';
+import { mountDeskMusic } from './site-desk-music';
 
 // Reading waits for its styles; the homepage can start preparing 3D immediately.
 const stylesReady = Promise.all([...document.querySelectorAll<HTMLLinkElement>('link[data-site-styles]')].map(link =>
@@ -20,6 +21,7 @@ const canvas = document.querySelector<HTMLCanvasElement>('#site-canvas')!;
 const status = document.querySelector<HTMLElement>('.site-status')!;
 const dom = document.querySelector<HTMLElement>('.site-dom')!;
 const dialogs = [...document.querySelectorAll<HTMLDialogElement>('dialog')];
+mountDeskMusic();
 const photoUiToggle = document.querySelector<HTMLButtonElement>('[data-photo-ui-toggle]');
 const photoWelcome = document.getElementById('site-photo-welcome');
 if (photoUiToggle && photoWelcome) {
@@ -40,6 +42,28 @@ const phone = () => innerWidth <= 760;
 const siteBase = document.body.dataset.siteBase || sitePath('/site');
 const siteLight = 'sunlit';
 document.body.dataset.siteLight = siteLight;
+
+const letterPropMedia = matchMedia('(min-width: 1250px) and (min-height: 640px) and (hover: hover) and (pointer: fine)');
+let updateLetterProps: typeof import('./site-letter-props').placeLetterProps | undefined;
+let loadingLetterProps = false;
+function syncLetterProps() {
+  const paper = !routeLoading && document.documentElement.dataset.siteReady === 'true' &&
+    section === 'letters' && paper2d && letterPropMedia.matches &&
+    document.body.dataset.siteView === 'overview' && reader?.active()
+    ? dom.querySelector<HTMLElement>('.site-letter:not([hidden])') ?? undefined : undefined;
+  if (updateLetterProps) { updateLetterProps(paper); return; }
+  if (!paper || loadingLetterProps) return;
+  loadingLetterProps = true;
+  void import('./site-letter-props').then(module => {
+    updateLetterProps = module.placeLetterProps;
+    syncLetterProps();
+  }).catch(() => { loadingLetterProps = false; });
+}
+window.addEventListener('site-scene-painted', syncLetterProps);
+letterPropMedia.addEventListener('change', syncLetterProps);
+new MutationObserver(syncLetterProps).observe(document.body, {attributes:true,attributeFilter:['data-site-section','data-site-view','data-site-routing']});
+new MutationObserver(syncLetterProps).observe(document.documentElement, {attributes:true,attributeFilter:['data-site-ready']});
+
 function sectionFrom(url: URL): SiteSection | 'about' {
   const path = url.pathname.startsWith(`${siteBase}/`) ? url.pathname.slice(siteBase.length) : '';
   return path === '/about/' || path === '/about' ? 'about' : path === '/letters/' || path === '/letters' ? 'letters' : path === '/elma/' || path === '/elma' ? 'elma' : 'photos';

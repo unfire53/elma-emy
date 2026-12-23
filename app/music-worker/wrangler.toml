@@ -1,0 +1,22 @@
+name = "elma-emy-desk-music"
+main = "index.mjs"
+compatibility_date = "2026-12-01"
+workers_dev = true
+preview_urls = false
+
+[vars]
+AUDIO_ALLOWED_ORIGINS = "https://unfire53.github.io"
+# Set to true ONLY after public streaming rights and the private bucket are verified.
+AUDIO_PUBLIC_ENABLED = "false"
+
+[[r2_buckets]]
+binding = "AUDIO_BUCKET"
+bucket_name = "elma-emy-desk-music"
+
+[[ratelimits]]
+name = "AUDIO_RATE_LIMITER"
+# Choose a unique namespace ID in your account if this conflicts.
+namespace_id = "20261223"
+[ratelimits.simple]
+limit = 180
+period = 60

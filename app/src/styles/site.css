@@ -22,7 +22,7 @@
 body[data-site-view='reading'] .site-paper { cursor:text; }
 .site-measure { position:absolute !important; top:0 !important; left:-10000px !important; visibility:hidden; transform:none !important; }
 .site-dom { position:fixed; inset:0; pointer-events:none; overflow:hidden; }
-.site-dom > .site-paper { position:absolute; left:0; top:0; transform-origin:0 0; pointer-events:auto; box-shadow:0 4px 12px #24170f20; background-color:var(--site-paper); background-image:url('/assets/study/mobile-washi-mid3/grain.webp'); background-size:514.2857px 663.2602px; }
+.site-dom > .site-paper { position:absolute; left:0; top:0; transform-origin:0 0; pointer-events:auto; box-shadow:3px 2px 12px #24170f20; background-color:var(--site-paper); background-image:url('/assets/study/mobile-washi-mid3/grain.webp'); background-size:514.2857px 663.2602px; }
 /* Open binding, based on the official Elma diary's worn brown cover.
    Its 2D projection shares the sheets' origin and scale, including close view. */
 .site-diary-binding { display:none; }
@@ -192,4 +192,37 @@ body[data-site-renderer='paper-2d'] .site-dom > .site-paper {
     backdrop-filter:none;
     -webkit-backdrop-filter:none;
   }
+}
+
+/* The music controls share the header while audio stays outside the scene. */
+.site-header-right { display:flex; align-items:center; gap:8px; }
+.site-desk-music { position:relative; display:flex; align-items:center; gap:1px; color:#fff7e9; border:1px solid rgba(242,235,222,.25); border-radius:999px; background:rgba(43,31,21,.62); pointer-events:auto; }
+.site-desk-music[hidden], .site-desk-music [hidden], .site-desk-music-note:empty, .site-desk-music audio { display:none; }
+.site-desk-music button { border:0; background:none; color:inherit; border-radius:999px; width:36px; min-height:36px; padding:0; display:grid; place-items:center; cursor:pointer; }
+.site-desk-music button:hover, .site-desk-music button[aria-pressed="true"] { background:rgba(255,247,233,.14); }
+.site-desk-music button:focus-visible { outline:2px solid #fff7e9; outline-offset:1px; }
+.site-desk-music button:disabled { opacity:.4; cursor:default; background:none; }
+.site-desk-music-note { position:absolute; right:0; top:calc(100% + 8px); min-width:145px; padding:8px 10px; border-radius:10px; border:1px solid #f2ebde45; background:#493a2b; color:#fff7e9; font:12px/1.4 system-ui; }
+@media (max-width:760px) {
+  .site-header:has(.site-desk-music:not([hidden])) { gap:6px; }
+  .site-header-right { gap:3px; }
+  .site-desk-music button { width:30px; min-height:34px; }
+  .site-header:has(.site-desk-music:not([hidden])) nav { gap:1px; }
+  .site-header:has(.site-desk-music:not([hidden])) nav a { padding-inline:6px; }
+}
+
+/* Optional objects slide a short distance across the table while fading.
+   Individual translate preserves a photographed print's original rotation. */
+@keyframes site-letter-prop-in {
+  from { opacity: 0; translate: var(--desk-prop-entry-x, 0px) var(--desk-prop-entry-y, 0px); }
+  to { opacity: 1; translate: 0 0; }
+}
+@keyframes site-letter-prop-out {
+  from { opacity: var(--desk-prop-opacity,1); translate: var(--desk-prop-exit-from, 0px); }
+  to { opacity: 0; translate: var(--desk-prop-exit-x, 0px) var(--desk-prop-exit-y, 0px); }
+}
+.site-letter-prop { animation: site-letter-prop-in 420ms cubic-bezier(.22,.75,.28,1) both; }
+.site-letter-prop.site-letter-prop-leaving { animation: site-letter-prop-out 180ms ease-in both; }
+@media (prefers-reduced-motion: reduce) {
+  .site-letter-prop, .site-letter-prop.site-letter-prop-leaving { animation: none; }
 }

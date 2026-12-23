@@ -8,7 +8,7 @@ import { PhotoFallMotion } from './photo-fall-motion';
 import { createPhotoSequence, photoFadeOpacity } from './site-photo-sequence';
 import { sizeReadingCanvas, textRasterSize } from './study-resolution';
 import type { SiteReader, SiteSection } from './site-reader';
-import { deskLayout, paperLayout, MOBILE_DESK_HEIGHT, READING_OBJECT_SCALE, READING_ORIGIN_X } from './site-layout';
+import { deskLayout, paperLayout, MOBILE_DESK_HEIGHT, DESKTOP_PHOTO_WORLD_WIDTH, READING_OBJECT_SCALE, READING_ORIGIN_X } from './site-layout';
 import { siteTransitions } from './site-transitions';
 import { ForegroundCompositor } from './site-foreground-compositor';
 import { photoSoftShadows } from './photo-soft-shadows';
@@ -630,7 +630,7 @@ export async function createSiteScene(canvas: DrawableCanvas, reader: () => Site
   }
   function samplePose(print: Print) {
     const points=mobile()?phonePoints:desktopPoints,[x,y,angle]=points[print.pose.slot%points.length];
-    const width=mobile()?Math.min(.21,Math.max(.145,frustumWidth*.62)):.21,height=width*photos[print.pose.photo].height/photos[print.pose.photo].width;
+    const width=mobile()?Math.min(.21,Math.max(.145,frustumWidth*.62)):DESKTOP_PHOTO_WORLD_WIDTH,height=width*photos[print.pose.photo].height/photos[print.pose.photo].width;
     print.motion.sample(print.pose.clip,print.progress,print.geometry.attributes.position.array as Float32Array,sampledLocation,sampledRotation);
     if (sunlit) {
       const settle = THREE.MathUtils.smoothstep(print.progress, .86, 1);

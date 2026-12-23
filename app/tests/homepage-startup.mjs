@@ -7,6 +7,7 @@ import { mkdir } from 'node:fs/promises';
 const root=resolve(process.env.STARTUP_ROOT||'dist-site');
 await mkdir('test-results/startup',{recursive:true});
 const prefix=process.env.STARTUP_PREFIX||'';
+const expectedPhotoIds=JSON.parse(await readFile(resolve(root,'assets/photos-study/manifest.json'),'utf8')).map(photo=>photo.id);
 const base='http://127.0.0.1:4336'+prefix+'/';
 const server=createServer(async(req,res)=>{try {
  const requestPath=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
@@ -38,7 +39,9 @@ for(const viewport of [{width:1440,height:960,dpr:1},{width:1440,height:960,dpr:
    assert.deepEqual(requests.filter(p=>/fall-classic.*bin/.test(p)),[selected]);
    assert(!requests.some(p=>p.endsWith('/manifest.json')||p.endsWith('/fall-classic.json')));
  }
- assert.equal(await page.evaluate(()=>window.__photoStartup.photos.length),21);
+ assert.deepEqual(await page.evaluate(()=>window.__photoStartup.photos.map(photo=>photo.id)),expectedPhotoIds);
+ const photoPreloads=requests.filter(p=>/\/assets\/photos\/[^/]+\.webp$/.test(p));
+ assert.equal(photoPreloads.length,1,'Only the opening photo may preload');
  assert.equal(await page.evaluate(()=>window.__photoStartup.claimed),false);
  assert.equal(await page.evaluate(()=>window.__photoStartup.source),await page.evaluate(()=>innerWidth>760&&devicePixelRatio>1.5 ? window.__photoStartup.photos[window.__photoStartup.pose.photo].highSrc ?? window.__photoStartup.photos[window.__photoStartup.pose.photo].src : window.__photoStartup.photos[window.__photoStartup.pose.photo].src));
  assert.equal(await page.locator('.site-reader-tools').isVisible(),false);

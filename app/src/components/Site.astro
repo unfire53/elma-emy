@@ -12,10 +12,15 @@ import motionMetadata from '../../public/assets/photos-study/fall-classic.json';
 import { createPhotoSequence } from '../scripts/site-photo-sequence';
 import { bootstrapPhotos } from '../scripts/site-photo-startup';
 import SiteAbout from './SiteAbout.astro';
+import { deskMusicWorkerTracks } from '../scripts/site-desk-music-config';
 interface Props { section?: 'photos' | 'letters' | 'elma' | 'about'; study?: boolean }
 const { section = 'photos', study = false } = Astro.props;
 const base = sitePath(study ? '/ui-study' : '/site');
 const publicRelease = true;
+// Empty by default; configure only audio authorized for public playback.
+const workerMusicUrl = String(import.meta.env.PUBLIC_DESK_AUDIO_WORKER_URL || '').trim();
+const workerTracks = !study && workerMusicUrl ? deskMusicWorkerTracks(workerMusicUrl) : null;
+const deskTracks = study ? [] : workerMusicUrl ? (workerTracks ?? []) : String(import.meta.env.PUBLIC_DESK_AUDIO_URLS || '').split(',').map((s: string) => s.trim()).filter(Boolean).map((s: string) => s.startsWith('/') && !s.startsWith('//') ? sitePath(s) : s);
 const seenPhotos = new Set<string>();
 const startupRows = photoManifest.map(photo => {
   if (!/^[a-z0-9-]+$/.test(photo.id) || seenPhotos.has(photo.id) || !(photo.width > 0 && photo.height > 0)) throw Error('Invalid startup photo');
@@ -94,9 +99,17 @@ const noScriptDesk = ':root{--site-sunlit-desk-image:url("' + deskFallback + '")
         <a href={`${base}/elma/`} data-site-nav="elma">Elma</a>
         {!study && <a href={sitePath('/site/about/')} data-site-nav="about">关于</a>}
       </nav>
+      <div class="site-header-right">
+        <div class="site-desk-music" data-desk-music={JSON.stringify(deskTracks)} data-desk-music-cors={workerTracks ? 'anonymous' : undefined} hidden>
+          <audio preload="none"></audio>
+          <button type="button" data-desk-play aria-label="随机播放或暂停音乐" aria-pressed="false"><span aria-hidden="true">♪</span></button>
+          <span class="site-desk-music-note" data-desk-music-note role="status"></span>
+        </div>
+
       <div class="site-photo-tools"><button data-photo-reset disabled>重置照片</button></div>
       <div class="site-reader-tools" id="site-tools">
         <button data-menu-open>目录</button>{!publicRelease && <button data-scan-open>原件</button>}
+      </div>
       </div>
     </header>
     {study && <a class="study-about" href={sitePath('/site/about/')}>关于</a>}

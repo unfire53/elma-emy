@@ -1,0 +1,11 @@
+# Keep local Wrangler state, credentials and test audio out of Git.
+.wrangler/
+.dev.vars
+.dev.vars.*
+.env
+.env.*
+*.mp3
+*.m4a
+*.flac
+*.wav
+*.ogg

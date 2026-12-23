@@ -62,8 +62,8 @@
     },
     {
       "path": "assets/photos-study/manifest.json",
-      "bytes": 12980,
-      "sha256": "20c8e570c4dc691500ac314bca9f38181e545f910c396e47691cbc72040315f3"
+      "bytes": 14346,
+      "sha256": "e93b30f9aecbf565fd9e16b6b55c86ccbf9eec1b9d8c81b8de3e1620284a9872"
     },
     {
       "path": "assets/photos/bilibili-lokeyli-01-2x.webp",
@@ -156,6 +156,16 @@
       "sha256": "8dd3e7e68614d8cf164d68133ea417dd40257efb9b1e71213394a2edee387ebc"
     },
     {
+      "path": "assets/photos/dusk-building-front-2x.webp",
+      "bytes": 161710,
+      "sha256": "3474abc70fde23e90474a1ed9c3f587a4ecea36bc494835d9099f6e4829cf4ef"
+    },
+    {
+      "path": "assets/photos/dusk-building-front.webp",
+      "bytes": 59834,
+      "sha256": "bb3057aa93ec27bcbb53e8e3261a7165d54aef2a478411a40e5eadff1368592e"
+    },
+    {
       "path": "assets/photos/gotland-church-2x.webp",
       "bytes": 90244,
       "sha256": "a99d412e9a80da213dd74aa422f7d3f85d5ed4305540e1a42bab4f9e8694a587"
@@ -236,6 +246,16 @@
       "sha256": "357b4603fd828dc58c3d1a4b8c4cdec5a432f87baded0f318929f7e8e95fd0a5"
     },
     {
+      "path": "assets/photos/stone-wall-bench-2x.webp",
+      "bytes": 281442,
+      "sha256": "587a0a76d928e2aab39eb1056abe8231106c893132dba138a68e376755a56724"
+    },
+    {
+      "path": "assets/photos/stone-wall-bench.webp",
+      "bytes": 110664,
+      "sha256": "b39d767f53ead145fcadc88636cd97d5328fd218942a2f7132065a222336f5b5"
+    },
+    {
       "path": "assets/photos/xiaohongshu-auntie-01-2x.webp",
       "bytes": 161582,
       "sha256": "1ea350ed43bdd5dd01cd16c0d2f6eb9ebc3ad47e6f7d254cd14c7a06d35f5e4d"
@@ -279,6 +299,121 @@
       "path": "assets/site/display-lut.png",
       "bytes": 48333,
       "sha256": "9d177b3cd923448bb91fabf8c956e58fbfd6a4118099f9c918e7af59489f82e1"
+    },
+    {
+      "path": "assets/site/letter-photos/bilibili-lokeyli-09.webp",
+      "bytes": 3828,
+      "sha256": "663bae0ab8b192249e0d5deff4c2b0f5a3f8e371f21e7b62467a9b99e0974fef"
+    },
+    {
+      "path": "assets/site/letter-photos/dusk-building-front.webp",
+      "bytes": 17548,
+      "sha256": "eca9386aa026bab8ae94f6dab0a2354384a348a157df5c9e8d4371252d31b741"
+    },
+    {
+      "path": "assets/site/letter-photos/stone-wall-bench.webp",
+      "bytes": 37310,
+      "sha256": "4ec92519a94724f7517aa54f31aded4b9bfbaa8df596340086a70ee17d525463"
+    },
+    {
+      "path": "assets/site/letter-props/cassette-detail.webp",
+      "bytes": 37208,
+      "sha256": "6b0859dc5a84be4cca6bf820730cca7e6d0a47cbb3e521fcfa1b97b129febcfc"
+    },
+    {
+      "path": "assets/site/letter-props/cassette.webp",
+      "bytes": 38882,
+      "sha256": "0f9daef154c49a18c6950d0eb152d3025f12b00c5bc40f7c1544844294072b43"
+    },
+    {
+      "path": "assets/site/letter-props/coffee-detail.webp",
+      "bytes": 60992,
+      "sha256": "6d737fd94fac9bdf273ef6194e3ab6fa18207e7a30132e46a76d96b7f606ccad"
+    },
+    {
+      "path": "assets/site/letter-props/coffee.webp",
+      "bytes": 49336,
+      "sha256": "c30927552ee3daad99eb9fb35fd81fc20a20b0f12962059659cb87b8d76ff0b1"
+    },
+    {
+      "path": "assets/site/letter-props/common-daisy-detail.webp",
+      "bytes": 63224,
+      "sha256": "926c98ddbdea6bfac0f464d56cdff9734e569add42961dcb1c062e55624e5572"
+    },
+    {
+      "path": "assets/site/letter-props/common-daisy.webp",
+      "bytes": 58284,
+      "sha256": "b2e12db2f6e3bab4c042b50b646635758dfdd790e414db8470769b5f60df686d"
+    },
+    {
+      "path": "assets/site/letter-props/daisy-sprigs-detail.webp",
+      "bytes": 45542,
+      "sha256": "32d978d622db2c40e0d7b2e6ed3a2405042fbc2a82dc54ee36351a8f25bd2de3"
+    },
+    {
+      "path": "assets/site/letter-props/daisy-sprigs.webp",
+      "bytes": 44566,
+      "sha256": "9aa2553862a5688a9a9f442d1a7636e28f119b61b858c641e9583fdfa400eefb"
+    },
+    {
+      "path": "assets/site/letter-props/gardenia-detail.webp",
+      "bytes": 70872,
+      "sha256": "75aff7d469b6d4e568b453c4f6a347c54b32ead8975800fa381d6eb4eb3a11f9"
+    },
+    {
+      "path": "assets/site/letter-props/gardenia.webp",
+      "bytes": 67128,
+      "sha256": "a0b8f84e46ede6b11b193d74b2cb17983129b6b6d929926072c2d4dc2a1a7649"
+    },
+    {
+      "path": "assets/site/letter-props/hand-tied-bouquet-detail.webp",
+      "bytes": 651460,
+      "sha256": "4c532005193d6d2c246fe3ed9c884fae1ec043c5cf67c48c0f0e0ba2a48bc322"
+    },
+    {
+      "path": "assets/site/letter-props/hand-tied-bouquet.webp",
+      "bytes": 432494,
+      "sha256": "9059ea5cba8be4c599ac0a073614b6ff882d6f643cd93e59727e36c726e8b992"
+    },
+    {
+      "path": "assets/site/letter-props/heliophila-sprig-detail.webp",
+      "bytes": 46178,
+      "sha256": "6a23cd70fc5230e4aa4937ee15d147c199666476567d951a07d5b6548c8821ae"
+    },
+    {
+      "path": "assets/site/letter-props/heliophila-sprig.webp",
+      "bytes": 50742,
+      "sha256": "1d5173aa3624355cc647a322af28fe9881b7e0dd13d7528b6688acd42766e97d"
+    },
+    {
+      "path": "assets/site/letter-props/lavender-detail.webp",
+      "bytes": 141248,
+      "sha256": "9fbd3049ded148d26b0628228629a8bdcf0a2087a7dda4226da10dd5a503b41a"
+    },
+    {
+      "path": "assets/site/letter-props/lavender.webp",
+      "bytes": 123048,
+      "sha256": "9f09d9c8c2afc1572a1e0abf261a26b3530cb852271da6650ec6c80101a19e8b"
+    },
+    {
+      "path": "assets/site/letter-props/pilot-tsuki-yo-detail.webp",
+      "bytes": 180428,
+      "sha256": "51f86bf46f98ad1b1346ef42ee325aa27d08bf4fab92ae7f245a7283ff5fea32"
+    },
+    {
+      "path": "assets/site/letter-props/pilot-tsuki-yo.webp",
+      "bytes": 163296,
+      "sha256": "b94e9dc00420d5553124363a4d20d9c1721cbb77119e12efbad2c6eae9272a23"
+    },
+    {
+      "path": "assets/site/letter-props/platinum-chartres-51-detail.webp",
+      "bytes": 85120,
+      "sha256": "a7f63d79f7a6ffa672083ad0ab7b47d9c1ce033759feb62a678ea1f0efa4c3f8"
+    },
+    {
+      "path": "assets/site/letter-props/platinum-chartres-51.webp",
+      "bytes": 77028,
+      "sha256": "7c9fad8500a68ce2dc25e908b55ed0c90cd55a7a077bddf55e989384e47750c2"
     },
     {
       "path": "assets/site/paper-2d/site-diary-0.webp",

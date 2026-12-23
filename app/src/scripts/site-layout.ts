@@ -1,4 +1,5 @@
 export const MOBILE_DESK_HEIGHT = .66;
+export const DESKTOP_PHOTO_WORLD_WIDTH = .21;
 export const READING_OBJECT_SCALE = 1.75;
 export const READING_ORIGIN_X = .045;
 
@@ -6,6 +7,10 @@ export const READING_ORIGIN_X = .045;
 export function deskLayout(width: number, height: number) {
   const fieldHeight = Math.max(.82 / (width / height), .82 / 1.5);
   return { height: fieldHeight, width: fieldHeight * width / height, x: .045 };
+}
+
+export function desktopPhotoWidthPx(width: number, height: number) {
+  return DESKTOP_PHOTO_WORLD_WIDTH / deskLayout(width, height).height * height;
 }
 
 export function paperLayout(section: 'letters' | 'elma', view: 'overview' | 'reading', width: number, height: number) {
