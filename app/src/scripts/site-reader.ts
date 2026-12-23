@@ -57,13 +57,67 @@ function fillCopy(article: HTMLElement, blocks: readonly TextSpan[], faded = fal
     return p;
   }));
 }
-export function createSiteReader(catalog: ReadingCatalog, changed: (writeAddress?: boolean) => void, loadLanguage: (language: Language) => Promise<ReadingCatalog>) {
+export function createSiteReader(catalog: ReadingCatalog, changed: (writeAddress?: boolean) => void, loadLanguage: (language: Language) => Promise<ReadingCatalog>, navigateStory?: (url: URL) => void) {
   let state: SiteReadingState;
   let active = false, painting = false, font = 24;
   let renderGeneration = 0, languageGeneration = 0;
   let pendingAnchor: SourceAnchor | undefined;
   let pendingViewPersist = false;
   const cache = new Map<string, SiteFrame[]>();
+
+  const storyFrame = !uiStudy && navigateStory ? document.createElement('iframe') : null;
+  let storyReady = false, storyFocusSearch = false;
+  if (storyFrame) {
+    storyFrame.className = 'site-story-frame'; storyFrame.title = 'Emy / Elma — reading directory'; storyFrame.hidden = true;
+    menu.append(storyFrame);
+  }
+  function storySend(kind: string, payload: Record<string, unknown> = {}) {
+    if (storyFrame?.contentWindow && menu.open && menu.hasAttribute('data-story-mode'))
+      storyFrame.contentWindow.postMessage({scope:'elma-story-directory',kind,...payload},location.origin);
+  }
+  function storySync() {
+    if (!active || !storyReady) return;
+    storySend('init',{font,language:state.language,entry:state.entry.id,focusSearch:storyFocusSearch});
+    storyFocusSearch=false;
+  }
+  function showLegacyMenu() {
+    menu.removeAttribute('data-story-mode');
+    if(storyFrame)storyFrame.hidden=true;
+    requestAnimationFrame(()=>menu.querySelector<HTMLElement>('[data-dialog-close]')?.focus());
+  }
+  menu.addEventListener('close',()=>{if(!menu.open){menu.removeAttribute('data-story-mode');if(storyFrame)storyFrame.hidden=true;}});
+  window.addEventListener('message',event=>{
+    if(!storyFrame||event.source!==storyFrame.contentWindow||event.origin!==location.origin)return;
+    const data=event.data;
+    if(!data||data.scope!=='elma-story-directory'||!active||!menu.open||!menu.hasAttribute('data-story-mode'))return;
+    if(data.kind==='ready'){storyReady=true;storySync();return}
+    if(data.kind==='close'){menu.close();return}
+    if(data.kind==='legacy'){showLegacyMenu();return}
+    if(data.kind==='font'&&[24,28,32].includes(data.font)){applyFont(data.font,false);return}
+    if(data.kind==='language'&&languageSelect&&['zh-CN','ja','en'].includes(data.language)){
+      if(data.language!==state.language){languageSelect.value=data.language;languageSelect.dispatchEvent(new Event('change'))}return
+    }
+    if(data.kind==='search'&&typeof data.query==='string'&&data.query.length<=150&&Number.isInteger(data.id)&&['zh-CN','ja','en'].includes(data.language)){
+      const language=data.language as Language,query=data.query,id=data.id;
+      void loadLanguage(language).then(()=>{
+        if(!active||!menu.open)return;
+        const hits=searchCatalog(catalog,query,{language,limit:40}).map(hit=>{
+          const entry=catalog.entries.find(e=>e.id===hit.entryId)!;
+          const href=new URL(siteBase+'/'+entry.section+'/',location.origin);href.searchParams.set('entry',entry.id);href.searchParams.set('lang',language);href.searchParams.set('offset',String(hit.offset));href.hash=encodeURIComponent(hit.blockId);
+          return {entryId:hit.entryId,label:entryLabel(hit.label,language),href:href.href,excerpt:hit.excerpt};
+        });
+        storySend('results',{id,language,hits});
+      }).catch(()=>storySend('results',{id,language,hits:[]}));
+      return;
+    }
+    if(data.kind==='entry'&&typeof data.entry==='string'&&['zh-CN','ja','en'].includes(data.language)){
+      const entry=catalog.entries.find(e=>e.id===data.entry);if(!entry)return;
+      const target=new URL(siteBase+'/'+entry.section+'/',location.origin);target.searchParams.set('entry',entry.id);target.searchParams.set('lang',data.language);
+      if(typeof data.block==='string'&&data.block.length<=150){target.hash=encodeURIComponent(data.block);target.searchParams.set('offset',String(Math.max(0,Number.isFinite(data.offset)?Math.floor(data.offset):0)));}
+      menu.close();navigateStory?.(target);
+    }
+  });
+
   const originalParent = new Map(allPapers.map(p => [p, p.parentElement!]));
   const onLayout = () => { if (active) { const anchor = capture(); render(anchor); changed(false); } };
   function unitsFor(entry: ReadingEntry, language: Language): SiteUnit[] {
@@ -181,6 +235,7 @@ export function createSiteReader(catalog: ReadingCatalog, changed: (writeAddress
     }
     for (const item of state.entry.sources) { const p = document.createElement('p'), a = document.createElement('a'); a.textContent = state.language === 'zh-CN' ? item.label : `${item.label.split(' ')[0]} ${state.language === 'ja' ? 'テキストの出典' : 'text source'}`; a.href = item.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; p.append(a); source.append(p); }
     const exportLink = document.createElement('a'); exportLink.textContent = t('打开本篇纯文本',state.language); exportLink.href = sitePath(`/api/reading/text/${state.entry.id}/${state.language}.txt`); exportLink.target = '_blank'; exportLink.rel = 'noopener'; source.append(exportLink);
+    storySync();
   }
   function locate(anchor?: SourceAnchor) {
     if (!anchor) return;
@@ -255,6 +310,7 @@ export function createSiteReader(catalog: ReadingCatalog, changed: (writeAddress
     const language = languageFrom(url.searchParams.get('lang') || getLanguage());
     const saved = resume ? readSaved(section,entry.id,language) : null;
     font = last && [24, 28, 32].includes(last.font) ? last.font : font;
+    if(!uiStudy){const preference=Number(browserStorage.getItem('elma-emy:site:font'));if([24,28,32].includes(preference))font=preference;}
     state = { section, entry, language, frame: Math.max(0, saved?.frame || 0), frames: [], unit: Math.max(0, saved?.unit || 0),
       units: unitsFor(entry, language), side: saved?.side === 1 ? 1 : 0, view: url.searchParams.get('view') === 'reading' ? 'reading' : 'overview', mobile: isMobile() };
     state.unit = Math.min(state.unit, state.units.length - 1);
@@ -331,6 +387,15 @@ export function createSiteReader(catalog: ReadingCatalog, changed: (writeAddress
   rightViewButton.addEventListener('click', () => setView('reading', 1));
   function openMenu(focusSearch = false) {
     persist();
+    if(storyFrame){
+      storyFocusSearch=focusSearch;menu.setAttribute('data-story-mode','');storyFrame.hidden=false;
+      if(!menu.open)menu.showModal();
+      if(!storyFrame.getAttribute('src')){
+        storyFrame.src=sitePath('/assets/site/story-directory/index.html');
+        setTimeout(()=>{if(!storyReady&&menu.open&&menu.hasAttribute('data-story-mode')){showLegacyMenu();storyFrame.removeAttribute('src');}},6000);
+      }else storySync();
+      return;
+    }
     if (!menu.open) menu.showModal();
     requestAnimationFrame(() => {
       if (focusSearch) { search.focus(); search.select(); }
@@ -346,7 +411,12 @@ export function createSiteReader(catalog: ReadingCatalog, changed: (writeAddress
     scan.showModal();
   }
   scanButton?.addEventListener('click',showScan);mobileScanButton?.addEventListener('click',showScan);
-  fontSelect.addEventListener('change', () => { const anchor = capture(); font = Number(fontSelect.value); menu.close(); render(anchor); changed(); });
+  function applyFont(value: number, close = true) {
+    if(![24,28,32].includes(value))return;
+    const anchor=capture();font=value;if(!uiStudy)browserStorage.setItem('elma-emy:site:font',String(value));
+    if(close)menu.close();render(anchor);persist();changed();
+  }
+  fontSelect.addEventListener('change',()=>applyFont(Number(fontSelect.value)));
   languageSelect?.addEventListener('change', async () => {
     const nextLang = languageSelect.value as Language;
     const ticket = ++languageGeneration;

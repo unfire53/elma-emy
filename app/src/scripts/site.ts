@@ -130,7 +130,7 @@ async function loadLanguage(language: Language) {
 async function getReader(language = routeLanguage()) {
   await stylesReady;
   const catalog = await loadLanguage(language);
-  return reader ??= createSiteReader(catalog, changed, loadLanguage);
+  return reader ??= createSiteReader(catalog, changed, loadLanguage, url => { void navigate(url, true); });
 }
 async function prepareOpeningPhoto() {
   const startup=getPhotoStartup();

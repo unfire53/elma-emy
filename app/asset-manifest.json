@@ -431,6 +431,21 @@
       "sha256": "ab69ebd223b8ebd43a665bd384893b66364c0835abf7480d2ae5e3a5a6fb577c"
     },
     {
+      "path": "assets/site/story-directory/index.html",
+      "bytes": 79128,
+      "sha256": "9a73ea567a2ac75d55c6fadab8d4f072420770924741e5bf4cb9448853c21ebc"
+    },
+    {
+      "path": "assets/site/story-directory/map-data.js",
+      "bytes": 8299,
+      "sha256": "63eae2327108c3716559f0470f71c7ef4e1294397a6553d67a98fab5bcff7cf3"
+    },
+    {
+      "path": "assets/site/story-directory/story-data.js",
+      "bytes": 22794,
+      "sha256": "716edc3e632c406e9e0f14d209e2c3cd0a234a38705ba9624de70792cd95e832"
+    },
+    {
       "path": "assets/site/sunlit/desk-detail.avif",
       "bytes": 420871,
       "sha256": "2e74ee86f9da89bdabc8afccebd4b1d943b04b18fda1ca17720ea04fbe004637"

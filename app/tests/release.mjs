@@ -50,15 +50,20 @@ try {
     await page.screenshot({ path: `${output}/${name}.png` });
     if (name.includes('letters') || name === 'elma' || name === 'mobile-elma') {
       await page.locator('[data-menu-open]').click();
+      const story = page.frameLocator('.site-story-frame');
+      await story.locator('.node-minor').first().waitFor();
+      assert.equal(await story.locator('.node-minor').count(),78);
+      await story.locator('#reading-size').selectOption('28');
+      await page.waitForFunction(() => window.__site.inspect().reader.font === 28);
       for (const language of ['ja', 'en', 'zh-CN']) {
-        await page.locator('[data-reader-language]').selectOption(language);
+        await story.locator('#reading-language').selectOption(language);
         await page.waitForFunction(language => window.__site.inspect().reader.language === language, language);
       }
-      await page.locator('[data-reader-language]').selectOption('en');
+      await story.locator('#reading-language').selectOption('en');
       await page.waitForFunction(() => window.__site.inspect().reader.language === 'en');
-      await page.locator('[data-search]').fill('the');
-      await page.waitForFunction(() => document.querySelector('.site-search-results')?.textContent.trim());
-      await page.locator('.site-menu [data-dialog-close]').click();
+      await story.locator('#search').fill('the');
+      await story.locator('#search-results .body-hit').first().waitFor();
+      await story.locator('#story-close').click();
       await page.locator('[data-next]').click();
       assert((await page.locator('[data-counter]').textContent()).trim());
       if (!name.startsWith('mobile-')) {
