@@ -50,13 +50,14 @@ const deskStartupScript = '(' + bootstrapDesk.toString() + ')(' + [json(deskVari
 const noScriptDesk = ':root{--site-sunlit-desk-image:url("' + deskFallback + '")}';
 ---
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-site-initial-section={section}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#493a2b" />
     <meta name="description" content="窗光下的旅行照片、音辞书信与 Elma 日记。" />
     <title>照片 · 音辞与 Elma</title>
+    <style is:inline>html { background-color:#aa8267; } @media(max-width:760px) { html:not([data-site-initial-section="photos"]) { background-color:#faf8f1; } }</style>
     <script is:inline set:html={deskStartupScript} />
     <noscript><style is:inline set:html={noScriptDesk} /></noscript>
     {section === 'photos' && <style is:inline set:html={criticalCss} />}
@@ -78,7 +79,7 @@ const noScriptDesk = ':root{--site-sunlit-desk-image:url("' + deskFallback + '")
           <div class="site-copy" data-sample-copy></div><footer class="site-paper-footer"></footer>
         </article>)}
       </canvas>
-      <div class="site-dom" aria-label="阅读正文"><div class="site-diary-binding" aria-hidden="true"><i></i></div></div>
+      <div class="site-dom" aria-label="阅读正文"><div class="site-diary-binding" aria-hidden="true" hidden><i></i></div></div>
       <div class="site-photo-fallback" aria-hidden="true"></div>
       <div class="site-scroll" aria-hidden="true"></div>
     </main>

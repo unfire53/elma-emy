@@ -2,7 +2,7 @@
 @media (min-width:761px) { :root { --site-standard-font-size:27px; } }
 * { box-sizing:border-box; }
 html, body { margin:0; min-height:100%; }
-body { background:var(--site-desk-image,url('/assets/site/desk.webp')) var(--site-desk-x,center) center / var(--site-desk-size,cover) fixed no-repeat, #493a2b var(--site-desk-underlay-image,none) var(--site-desk-underlay-x,center) center / var(--site-desk-underlay-size,cover) fixed no-repeat; color:var(--site-ui); font:14px/1.65 'Microsoft YaHei','PingFang SC',sans-serif; }
+body { background:var(--site-desk-image,url('/assets/site/desk.webp')) var(--site-desk-x,center) center / var(--site-desk-size,cover) fixed no-repeat, #aa8267 var(--site-desk-underlay-image,none) var(--site-desk-underlay-x,center) center / var(--site-desk-underlay-size,cover) fixed no-repeat; color:var(--site-ui); font:14px/1.65 'Microsoft YaHei','PingFang SC',sans-serif; }
 body[data-site-light='warm'] { --site-desk-image:url('/assets/site/warm-sun/desk.webp'); }
 body[data-site-light='sunlit'] { --site-desk-image:var(--site-sunlit-desk-image); }
 
@@ -16,6 +16,10 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 .site-skip { position:fixed; z-index:20; left:20px; top:-100px; background:var(--site-paper); color:#353e47; padding:12px; }
 .site-skip:focus { top:10px; }
 #site-canvas { position:fixed; inset:0; width:100%; height:100%; display:block; }
+/* A WebGL canvas is opaque even before its first render. Keep the CSS desk visible until the renderer has painted a complete frame. */
+#site-canvas:not([data-frame-ready]) { opacity:0; }
+.site-header-right { display:flex; align-items:center; gap:8px; }
+@media(max-width:760px) { .site-header-right { gap:3px; } }
 .site-header { position:fixed; z-index:4; left:32px; right:32px; top:max(22px,env(safe-area-inset-top)); display:flex; justify-content:space-between; gap:20px; pointer-events:none; transition:opacity .35s ease; }
 .site-header nav, .site-reader-tools, .site-photo-tools { display:flex; align-items:center; pointer-events:auto; }
 .site-header nav { gap:4px; padding:4px; border:1px solid rgba(242,235,222,.22); border-radius:999px; background:rgba(43,31,21,.42); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); }

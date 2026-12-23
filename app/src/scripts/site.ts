@@ -189,6 +189,7 @@ async function navigate(url: URL, push = false) {
     if (requestedLanguage === 'zh-CN' || requestedLanguage === 'ja' || requestedLanguage === 'en') setLanguage(requestedLanguage);
     else applyLanguage(getLanguage());
     if (push) history.pushState(null,'',url);
+    dom.querySelector<HTMLElement>('.site-diary-binding')!.hidden = true;
     document.body.dataset.siteSection=section; document.body.dataset.siteView='overview';
     const about=document.querySelector<HTMLElement>('#about-content');
     if(about)about.hidden=section!=='about';

@@ -615,6 +615,7 @@ export async function createSiteScene(canvas: DrawableCanvas, reader: () => Site
       }
       if(firstPhotoFrame)performance.mark('photo:first-render-end');
       renders++;if(nativeText)syncText(true);
+      canvas.setAttribute('data-frame-ready', '');
     }
     document.documentElement.dataset.siteSceneReady='true';
     if(current!=='photos'&&!canvas.hidden&&!cameraMoving)window.dispatchEvent(new Event('site-scene-painted'));
@@ -910,7 +911,7 @@ export async function createSiteScene(canvas: DrawableCanvas, reader: () => Site
   async function activate(section:SiteSection) {
     suspended=false;
     const ticket=++activationGeneration;
-    activating=true;settle();current=section;canvas.hidden=mobile()&&section!=='photos';updateCamera();
+    activating=true;settle();current=section;canvas.removeAttribute('data-frame-ready');canvas.hidden=mobile()&&section!=='photos';updateCamera();
     if(section==='photos'){await resetPhotos();if(ticket!==activationGeneration)return;}
     else if(!mobile()) {
       await prepareReading();
@@ -965,7 +966,7 @@ export async function createSiteScene(canvas: DrawableCanvas, reader: () => Site
     previous.dispose(); requestFrame();
   }) : undefined;
   const debugPhotoContacts = new URLSearchParams(location.search).has('photoContacts');
-  return { activate, prepareReading, resetPhotos, suspend(){ suspended=true; ++activationGeneration; settle(); cancelAnimationFrame(raf); framePending=false; canvas.hidden=true; }, refresh:requestFrame, resize,
+  return { activate, prepareReading, resetPhotos, suspend(){ suspended=true; ++activationGeneration; settle(); cancelAnimationFrame(raf); framePending=false; canvas.hidden=true; canvas.removeAttribute('data-frame-ready'); }, refresh:requestFrame, resize,
     inspect(){const frame=deskLayout(canvas.clientWidth||innerWidth,canvas.clientHeight||innerHeight);return{sceneId,section:current,nativeText,readingPrepared,sharedHeight:frame.height,sharedWidth:frame.width,camera:camera.position.toArray(),deskCamera:camera.position.toArray(),deskRenderCamera:camera.position.toArray(),sharedCamera:true,contentHeight:frustumHeight,cameraMoving,cameraFov:camera.fov,paperPositions:surfaces.map(s=>s.mesh.position.toArray()),paperScales:surfaces.map(s=>s.mesh.scale.toArray()),gutterClearance:surfaces.filter(s=>s.cssHeight===1000).map(s=>s.mesh.position.z+Math.min(...Array.from((s.mesh.geometry as THREE.PlaneGeometry).attributes.position.array).filter((_,i)=>i%3===2))-(.003+14*.00044+.0002)),propsVisible:false,deskExposureEV:0,paperExposureEV:0,photoExposureEV:0,deskSize:[1.6,1.2],deskTexture:{url:desk.image?.currentSrc||desk.image?.src,width:desk.image?.width,height:desk.image?.height},deskRepeat:desk.repeat.toArray(),deskOffset:desk.offset.toArray(),renders,uploads,prints:prints.length,cursor,sequence,
       photoShadowBlends:prints.map(p=>p.shadowBlend??0),photoShadows,shadowMapSize,photoShadowCasters,photoShadowReceivers,photoSoftReceivers,photoShadowUpdates,photoSession,photoOrder:photoSequence?.order??[],photoPoses:prints.map(p=>({...p.pose,opacity:p.front.opacity,progress:p.progress,z:p.mesh.position.z,contacts:p.contacts,maxPenetration:p.maxPenetration,substeps:p.substeps,transparent:p.front.transparent})),
       photoGeometry:debugPhotoContacts?prints.map(p=>({
