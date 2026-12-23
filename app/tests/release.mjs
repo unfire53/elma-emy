@@ -61,6 +61,7 @@ try {
       assert.equal(await story.locator('body').evaluate(e=>getComputedStyle(e,'::after').content),'none');
       assert.equal(await story.locator('html').evaluate(e=>getComputedStyle(e).colorScheme),'normal');
       assert.equal(await page.locator('.site-story-frame').evaluate(e=>getComputedStyle(e).colorScheme),'normal');
+      await page.waitForFunction(()=>getComputedStyle(document.querySelector('.site-story-frame')).opacity==='1');
       assert.match(await page.locator('.site-dom').evaluate(e=>getComputedStyle(e).filter),/^blur\(/);
       await page.screenshot({path:`${output}/${name}-directory-overlay.png`});
       await story.locator('#reading-size').selectOption('28');
@@ -74,6 +75,8 @@ try {
       await story.locator('#search').fill('the');
       await story.locator('#search-results .body-hit').first().waitFor();
       await story.locator('#story-close').click();
+      await page.waitForFunction(()=>!document.querySelector('.site-menu').open);
+      assert.equal(await page.locator('.site-dom').evaluate(e=>getComputedStyle(e).filter),'none');
       await page.locator('[data-next]').click();
       assert((await page.locator('[data-counter]').textContent()).trim());
       if (!name.startsWith('mobile-')) {

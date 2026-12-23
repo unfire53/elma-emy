@@ -230,19 +230,51 @@ body[data-site-renderer='paper-2d'] .site-dom > .site-paper {
 .site-menu[data-story-mode]>:not(.site-story-frame){display:none!important}
 .site-menu[data-story-mode] .site-story-frame{display:block;flex:1;min-height:0;width:100%;height:100%;border:0;background:transparent;color-scheme:normal}
 
-/* Dim the real reading scene, never reproduce a separate desk behind the directory. */
+/* Animate the actual reading scene and the transparent directory together. */
+.site-menu[data-story-mode] {
+  --story-time: 260ms;
+  --story-ease: cubic-bezier(.22,.7,.26,1);
+  --story-dim: .66;
+}
+.site-menu[data-story-mode] .site-story-frame {
+  opacity:0;
+  transition:opacity var(--story-time) var(--story-ease);
+  pointer-events:none;
+}
+.site-menu[data-story-mode][data-story-visible] .site-story-frame {
+  opacity:1;
+  pointer-events:auto;
+}
 .site-menu[data-story-mode]::backdrop {
-  background:rgba(17,13,10,.66);
+  background:rgba(17,13,10,0);
+  backdrop-filter:blur(0px);
+  -webkit-backdrop-filter:blur(0px);
+  transition:background-color var(--story-time) var(--story-ease),backdrop-filter var(--story-time) var(--story-ease);
+}
+.site-menu[data-story-mode][data-story-visible]::backdrop {
+  background:rgba(17,13,10,var(--story-dim));
   backdrop-filter:blur(2.5px);
   -webkit-backdrop-filter:blur(2.5px);
 }
-@media (max-width:840px) {
-  .site-menu[data-story-mode]::backdrop { background:rgba(17,13,10,.73); }
+/* Only defocus the existing scene, never change its layout or replace it. */
+body:has(.site-menu[open][data-story-mode]) {
+  --story-ink-blur:4.5px;
 }
-
-/* Keep paper and objects in place; defocus the ink so two layers of text do not compete. */
-body:has(.site-menu[open][data-story-mode]) .site-dom { filter:blur(4.5px); }
-body:has(.site-menu[open][data-story-mode]) :is(.site-header,.site-controls,.site-reader-tools) { filter:blur(2px);opacity:.55; }
+body:has(.site-menu[open][data-story-mode]) .site-dom {
+  transition:filter 260ms cubic-bezier(.22,.7,.26,1);
+}
+body:has(.site-menu[open][data-story-mode]) :is(.site-header,.site-controls,.site-reader-tools) {
+  transition:filter 260ms cubic-bezier(.22,.7,.26,1),opacity 260ms cubic-bezier(.22,.7,.26,1);
+}
+body:has(.site-menu[open][data-story-mode][data-story-visible]) .site-dom { filter:blur(var(--story-ink-blur)); }
+body:has(.site-menu[open][data-story-mode][data-story-visible]) :is(.site-header,.site-controls,.site-reader-tools) { filter:blur(2px);opacity:.55; }
 @media (max-width:840px) {
-  body:has(.site-menu[open][data-story-mode]) .site-dom { filter:blur(5.5px); }
+  .site-menu[data-story-mode] { --story-dim:.73; }
+  body:has(.site-menu[open][data-story-mode]) { --story-ink-blur:5.5px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .site-menu[data-story-mode] .site-story-frame,.site-menu[data-story-mode]::backdrop,
+  body:has(.site-menu[open][data-story-mode]) :is(.site-dom,.site-header,.site-controls,.site-reader-tools) {
+    transition:none;
+  }
 }

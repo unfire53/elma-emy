@@ -66,7 +66,8 @@ export function createSiteReader(catalog: ReadingCatalog, changed: (writeAddress
   const cache = new Map<string, SiteFrame[]>();
 
   const storyFrame = !uiStudy && navigateStory ? document.createElement('iframe') : null;
-  let storyReady = false, storyFocusSearch = false;
+  let storyReady = false, storyFocusSearch = false, storyClosing = false;
+  let storyMotion = 0, storyCloseTimer: ReturnType<typeof setTimeout> | undefined;
   if (storyFrame) {
     storyFrame.className = 'site-story-frame'; storyFrame.title = 'Emy / Elma — reading directory'; storyFrame.hidden = true;
     menu.append(storyFrame);
@@ -80,18 +81,60 @@ export function createSiteReader(catalog: ReadingCatalog, changed: (writeAddress
     storySend('init',{font,language:state.language,entry:state.entry.id,focusSearch:storyFocusSearch});
     storyFocusSearch=false;
   }
-  function showLegacyMenu() {
+  const reducedStoryMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function revealStory() {
+    const ticket = ++storyMotion;
+    const reveal = () => {
+      if(ticket === storyMotion && menu.open && menu.hasAttribute('data-story-mode') && !storyClosing)
+        menu.setAttribute('data-story-visible','');
+    };
+    if(reducedStoryMotion()) reveal();
+    else requestAnimationFrame(()=>requestAnimationFrame(reveal));
+  }
+  function resetStoryMotion() {
+    ++storyMotion;
+    clearTimeout(storyCloseTimer);
+    storyCloseTimer=undefined;
+    storyClosing=false;
+    menu.removeAttribute('data-story-visible');
     menu.removeAttribute('data-story-mode');
     if(storyFrame)storyFrame.hidden=true;
+  }
+  function closeStory(after?:()=>void) {
+    if(!menu.open||storyClosing)return;
+    ++storyMotion;
+    storyClosing=true;
+    const visible=menu.hasAttribute('data-story-visible');
+    menu.removeAttribute('data-story-visible');
+    const finish=()=>{
+      if(!storyClosing)return;
+      menu.close();
+      resetStoryMotion();
+      after?.();
+    };
+    if(!visible||reducedStoryMotion())finish();
+    else storyCloseTimer=setTimeout(finish,290);
+  }
+  function showLegacyMenu() {
+    resetStoryMotion();
     requestAnimationFrame(()=>menu.querySelector<HTMLElement>('[data-dialog-close]')?.focus());
   }
-  menu.addEventListener('close',()=>{if(!menu.open){menu.removeAttribute('data-story-mode');if(storyFrame)storyFrame.hidden=true;}});
+  menu.addEventListener('close',()=>{if(!menu.open)resetStoryMotion();});
+  menu.addEventListener('cancel',event=>{
+    if(menu.hasAttribute('data-story-mode')){event.preventDefault();closeStory();}
+  });
   window.addEventListener('message',event=>{
     if(!storyFrame||event.source!==storyFrame.contentWindow||event.origin!==location.origin)return;
     const data=event.data;
-    if(!data||data.scope!=='elma-story-directory'||!active||!menu.open||!menu.hasAttribute('data-story-mode'))return;
-    if(data.kind==='ready'){storyReady=true;storySync();return}
-    if(data.kind==='close'){menu.close();return}
+    if(!data||data.scope!=='elma-story-directory')return;
+    if(data.kind==='ready'){
+      storyReady=true;
+      if(active&&menu.open&&menu.hasAttribute('data-story-mode')&&!storyClosing){storySync();revealStory();}
+      return;
+    }
+    if(!active||!menu.open||!menu.hasAttribute('data-story-mode'))return;
+    if(data.kind==='close'){closeStory();return}
+    if(storyClosing)return;
     if(data.kind==='legacy'){showLegacyMenu();return}
     if(data.kind==='font'&&[24,28,32].includes(data.font)){applyFont(data.font,false);return}
     if(data.kind==='language'&&languageSelect&&['zh-CN','ja','en'].includes(data.language)){
@@ -114,7 +157,7 @@ export function createSiteReader(catalog: ReadingCatalog, changed: (writeAddress
       const entry=catalog.entries.find(e=>e.id===data.entry);if(!entry)return;
       const target=new URL(siteBase+'/'+entry.section+'/',location.origin);target.searchParams.set('entry',entry.id);target.searchParams.set('lang',data.language);
       if(typeof data.block==='string'&&data.block.length<=150){target.hash=encodeURIComponent(data.block);target.searchParams.set('offset',String(Math.max(0,Number.isFinite(data.offset)?Math.floor(data.offset):0)));}
-      menu.close();navigateStory?.(target);
+      closeStory(()=>navigateStory?.(target));
     }
   });
 
@@ -390,10 +433,11 @@ export function createSiteReader(catalog: ReadingCatalog, changed: (writeAddress
     if(storyFrame){
       storyFocusSearch=focusSearch;menu.setAttribute('data-story-mode','');storyFrame.hidden=false;
       if(!menu.open)menu.showModal();
+      if(!storyReady)menu.focus();
       if(!storyFrame.getAttribute('src')){
         storyFrame.src=sitePath('/assets/site/story-directory/index.html');
         setTimeout(()=>{if(!storyReady&&menu.open&&menu.hasAttribute('data-story-mode')){showLegacyMenu();storyFrame.removeAttribute('src');}},6000);
-      }else storySync();
+      }else if(storyReady){storySync();revealStory();}
       return;
     }
     if (!menu.open) menu.showModal();
