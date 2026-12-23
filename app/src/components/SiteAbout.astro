@@ -1,5 +1,7 @@
 ---
 import { sitePath } from '../lib/site-path';
+import { readingCatalog } from '../content/reading/repository';
+const textSources = [...new Map(readingCatalog.entries.flatMap(entry => entry.sources.map(source => [source.url, source] as const))).values()];
 interface Props { visible?: boolean }
 const { visible = false } = Astro.props;
 const credits = [
@@ -23,6 +25,7 @@ const credits = [
         <p><b>日文</b><br />依据 <a href="https://docs.google.com/document/d/1v3jewbCoq3mP-7qKevFgUA5WSX795oqW1VDxc3zAm_c/edit" target="_blank" rel="noreferrer">theyleaveshadows 的日英对照文档 ↗</a>中的转录整理。</p>
         <p><b>简体中文</b><br />由 OpenAI Codex 根据日文翻译。</p>
         <p><b>英文</b><br />原译为 theyleaveshadows；阅读版由 OpenAI Codex 校订，并补译个别段落。</p>
+        <details class="about-text-sources"><summary>原文与翻译来源</summary><ul>{textSources.map(item => <li><a href={item.url} target="_blank" rel="noreferrer">{item.url.includes('yorushika.com') ? 'Yorushika · Official' : item.url.includes('namu.moe') ? 'Namu Wiki · Japanese transcription' : item.url.includes('1AYYdLls') ? 'Letters · English translation' : 'Elma · theyleaveshadows'}</a></li>)}</ul></details>
       </section>
       <section><h2><span>03</span> 场景与材质</h2><p>木桌使用 <a href="https://polyhaven.com/a/oak_wood_planks" target="_blank" rel="noreferrer">Poly Haven 的橡木材质 ↗</a>；和纸使用 <a href="https://ambientcg.com/view?id=Paper002" target="_blank" rel="noreferrer">ambientCG Paper002 ↗</a>。桌面、窗光和静物由项目制作及渲染。</p><p>咖啡液面使用了 Maxstein5 的作品 <a href="https://commons.wikimedia.org/wiki/File:Latte_art_%22Rosetta%22.jpg" target="_blank" rel="noreferrer">Latte art “Rosetta” ↗</a>，经过透视校正与纹理处理，采用 <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0 ↗</a>。木材与纸材的来源记录为 CC0。</p></section>
       <section><h2><span>04</span> 制作</h2><p>网站使用 Astro、Three.js 和 Blender 制作。阅读文字优先使用设备上的字体，因此不同设备上的字形可能略有不同。</p><p>感谢每一位创作者、译者与记录者，让这些风景和文字得以在这里相遇。</p></section>
