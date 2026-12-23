@@ -53,6 +53,16 @@ try {
       const story = page.frameLocator('.site-story-frame');
       await story.locator('.node-minor').first().waitFor();
       assert.equal(await story.locator('.node-minor').count(),78);
+      // Directory must composite over the *live* reading scene, not its own desk image.
+      assert.equal(await page.locator('.site-menu').evaluate(e=>getComputedStyle(e).backgroundColor),'rgba(0, 0, 0, 0)');
+      assert.equal(await page.locator('.site-story-frame').evaluate(e=>getComputedStyle(e).backgroundColor),'rgba(0, 0, 0, 0)');
+      assert.equal(await story.locator('body').evaluate(e=>getComputedStyle(e).backgroundColor),'rgba(0, 0, 0, 0)');
+      assert.equal(await story.locator('body').evaluate(e=>getComputedStyle(e,'::before').content),'none');
+      assert.equal(await story.locator('body').evaluate(e=>getComputedStyle(e,'::after').content),'none');
+      assert.equal(await story.locator('html').evaluate(e=>getComputedStyle(e).colorScheme),'normal');
+      assert.equal(await page.locator('.site-story-frame').evaluate(e=>getComputedStyle(e).colorScheme),'normal');
+      assert.match(await page.locator('.site-dom').evaluate(e=>getComputedStyle(e).filter),/^blur\(/);
+      await page.screenshot({path:`${output}/${name}-directory-overlay.png`});
       await story.locator('#reading-size').selectOption('28');
       await page.waitForFunction(() => window.__site.inspect().reader.font === 28);
       for (const language of ['ja', 'en', 'zh-CN']) {

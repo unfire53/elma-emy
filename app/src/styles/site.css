@@ -226,6 +226,23 @@ body[data-site-renderer='paper-2d'] .site-dom > .site-paper {
 }
 /* The dual story directory is isolated in a lazy same-site frame. */
 .site-story-frame[hidden]{display:none!important}
-.site-menu[data-story-mode]{inset:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;overflow:hidden!important;background:#3d2c22!important;box-shadow:none!important;backdrop-filter:none!important;animation:none!important}
+.site-menu[data-story-mode]{inset:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;overflow:hidden!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;animation:none!important}
 .site-menu[data-story-mode]>:not(.site-story-frame){display:none!important}
-.site-menu[data-story-mode] .site-story-frame{display:block;flex:1;min-height:0;width:100%;height:100%;border:0;background:#3d2c22}
+.site-menu[data-story-mode] .site-story-frame{display:block;flex:1;min-height:0;width:100%;height:100%;border:0;background:transparent;color-scheme:normal}
+
+/* Dim the real reading scene, never reproduce a separate desk behind the directory. */
+.site-menu[data-story-mode]::backdrop {
+  background:rgba(17,13,10,.66);
+  backdrop-filter:blur(2.5px);
+  -webkit-backdrop-filter:blur(2.5px);
+}
+@media (max-width:840px) {
+  .site-menu[data-story-mode]::backdrop { background:rgba(17,13,10,.73); }
+}
+
+/* Keep paper and objects in place; defocus the ink so two layers of text do not compete. */
+body:has(.site-menu[open][data-story-mode]) .site-dom { filter:blur(4.5px); }
+body:has(.site-menu[open][data-story-mode]) :is(.site-header,.site-controls,.site-reader-tools) { filter:blur(2px);opacity:.55; }
+@media (max-width:840px) {
+  body:has(.site-menu[open][data-story-mode]) .site-dom { filter:blur(5.5px); }
+}
