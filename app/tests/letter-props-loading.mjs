@@ -32,7 +32,7 @@ async function check(options, connection, fn) {
     const open = async id => { await page.goto(pathFor(id)); await ready(id); };
     const change = async id => {
       await page.locator('[data-menu-open]').click();
-      await page.locator('.site-directory a[data-entry="' + id + '"]').click();
+      await page.frameLocator('.site-story-frame').locator('a[data-entry="' + id + '"]').first().click();
       await ready(id);
     };
     const shown = key => page.waitForFunction(key => !!document.querySelector('[data-prop="' + key + '"]')?.naturalWidth, key);
@@ -100,7 +100,22 @@ try {
     assert.equal(requests.filter(x=>x.startsWith('hand-tied-bouquet')).length,1);
     console.log('Dense screen: one high-resolution bouquet, no duplicate fetch');
   });
-  for (const connection of [{ ...fast, saveData: true }, { ...fast, effectiveType: '3g', downlink: .9 }]) {
+  // Real Chromium on a normal connection had an estimate of 1.35 Mbps; the
+  // previous hard cutoff made every prop disappear. Moderate/unknown speed must
+  // attempt compact assets, independent of the estimated downlink.
+  for (const connection of [{ ...fast, downlink:1.35 }, { ...fast, effectiveType:'3g', downlink:.9 }]) {
+    await check({ ...desk, viewport:{width:1440,height:960} }, connection, async ({page,open,shown})=>{
+      await open('05-06'); await shown('pilot-tsuki-yo');
+      await page.locator('[data-menu-open]').click();
+      await page.frameLocator('.site-story-frame').locator('#story-close').waitFor();
+      assert.equal(await page.locator('[data-prop="pilot-tsuki-yo"]').count(),1);
+      await page.frameLocator('.site-story-frame').locator('#story-close').click();
+      await page.waitForFunction(()=>!document.querySelector('.site-menu').open);
+      assert.equal(await page.locator('[data-prop="pilot-tsuki-yo"]').count(),1);
+    });
+  }
+  console.log('Moderate network estimates: decorations load and remain beneath the directory');
+  for (const connection of [{ ...fast, saveData: true }, { ...fast, effectiveType: '2g', downlink: .15 }]) {
     await check(desk, connection, async ({ page, open, requests }) => {
       await open('08-31-closing');
       await page.waitForTimeout(600);
@@ -108,7 +123,7 @@ try {
       assert.equal(await page.locator('#letter-desk-props').count(), 0);
     });
   }
-  console.log('Save-Data and 3g: no decoration requests');
+  console.log('Save-Data and 2g: no decoration requests');
   await check({ ...desk, viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }, fast,
     async ({ page, open, requests }) => {
       await open('08-31-closing');
@@ -118,13 +133,13 @@ try {
   console.log('Mobile: no decoration requests');
   await check(desk, {}, async ({ page, open, shown, requests, failed }) => {
     await page.route('**/letter-props/hand-tied-bouquet.webp', async route => {
-      await wait(3000);
+      await wait(9000);
       await route.continue().catch(() => {});
     });
     await open('08-31-closing');
     await shown('xiaohongshu-auntie-03');
     await page.waitForFunction(() => performance.getEntriesByType('resource').some(x => x.name.endsWith('/hand-tied-bouquet.webp')),
-      undefined, { timeout: 2800 }).catch(() => {});
+      undefined, { timeout: 8500 }).catch(() => {});
     await page.waitForTimeout(850);
     assert(requests.includes('hand-tied-bouquet.webp'));
     assert(failed.includes('hand-tied-bouquet.webp'), 'Slow decoration was not abandoned');

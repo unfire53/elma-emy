@@ -67,10 +67,23 @@ export function createSiteReader(catalog: ReadingCatalog, changed: (writeAddress
 
   const storyFrame = !uiStudy && navigateStory ? document.createElement('iframe') : null;
   let storyReady = false, storyFocusSearch = false, storyClosing = false;
+  let storyWarmTimer: ReturnType<typeof setTimeout> | undefined;
   let storyMotion = 0, storyCloseTimer: ReturnType<typeof setTimeout> | undefined;
   if (storyFrame) {
     storyFrame.className = 'site-story-frame'; storyFrame.title = 'Emy / Elma — reading directory'; storyFrame.hidden = true;
     menu.append(storyFrame);
+  }
+  function warmStory() {
+    if (!active || !storyFrame || storyFrame.getAttribute('src') || document.hidden) return;
+    storyFrame.src=sitePath('/assets/site/story-directory/index.html');
+  }
+  function scheduleStoryWarm() {
+    if (!storyFrame || storyFrame.getAttribute('src') || storyWarmTimer) return;
+    storyWarmTimer=setTimeout(()=>{
+      storyWarmTimer=undefined;
+      if ('requestIdleCallback' in window) window.requestIdleCallback(warmStory,{timeout:1200});
+      else warmStory();
+    },650);
   }
   function storySend(kind: string, payload: Record<string, unknown> = {}) {
     if (storyFrame?.contentWindow && menu.open && menu.hasAttribute('data-story-mode'))
@@ -98,14 +111,20 @@ export function createSiteReader(catalog: ReadingCatalog, changed: (writeAddress
     storyClosing=false;
     menu.removeAttribute('data-story-visible');
     menu.removeAttribute('data-story-mode');
-    if(storyFrame)storyFrame.hidden=true;
+    menu.removeAttribute('data-story-dim');
+    if(storyFrame) {
+      storyFrame.contentWindow?.postMessage({scope:'elma-story-directory',kind:'suspend'},location.origin);
+      storyFrame.hidden=true;
+    }
   }
   function closeStory(after?:()=>void) {
     if(!menu.open||storyClosing)return;
     ++storyMotion;
     storyClosing=true;
     const visible=menu.hasAttribute('data-story-visible');
+    storySend('suspend');
     menu.removeAttribute('data-story-visible');
+    menu.removeAttribute('data-story-dim');
     const finish=()=>{
       if(!storyClosing)return;
       menu.close();
@@ -366,6 +385,7 @@ export function createSiteReader(catalog: ReadingCatalog, changed: (writeAddress
     const leaf = url.searchParams.get('leaf');
     if (!block && leaf && state.units.some(u => u.id === leaf) && anchor?.originalId !== leaf) anchor = { entryId: entry.id, language, originalId: leaf, blockId: null, offset: 0 };
     render(anchor); search.value = ''; results.replaceChildren(); directory.hidden = false;
+    scheduleStoryWarm();
     document.title = `${entryLabel(entry.label,language)} · ${section === 'letters' ? t('音辞',language) : 'Elma'}`;
   }
   function turnNow(direction: number) {
@@ -433,11 +453,13 @@ export function createSiteReader(catalog: ReadingCatalog, changed: (writeAddress
     if(storyFrame){
       storyFocusSearch=focusSearch;menu.setAttribute('data-story-mode','');storyFrame.hidden=false;
       if(!menu.open)menu.showModal();
-      if(!storyReady)menu.focus();
-      if(!storyFrame.getAttribute('src')){
-        storyFrame.src=sitePath('/assets/site/story-directory/index.html');
+      // Respond visually immediately even on a cold load.
+      requestAnimationFrame(()=>{if(menu.open&&!storyClosing&&menu.hasAttribute('data-story-mode'))menu.setAttribute('data-story-dim','')});
+      if(!storyReady){
+        menu.focus();
+        warmStory();
         setTimeout(()=>{if(!storyReady&&menu.open&&menu.hasAttribute('data-story-mode')){showLegacyMenu();storyFrame.removeAttribute('src');}},6000);
-      }else if(storyReady){storySync();revealStory();}
+      }else {storySync();revealStory();}
       return;
     }
     if (!menu.open) menu.showModal();
@@ -446,7 +468,10 @@ export function createSiteReader(catalog: ReadingCatalog, changed: (writeAddress
       else directory.querySelector('[aria-current]')?.scrollIntoView({ block: 'center' });
     });
   }
-  document.querySelector('[data-menu-open]')!.addEventListener('click', () => openMenu(false));
+  const menuTrigger = document.querySelector('[data-menu-open]')!;
+  menuTrigger.addEventListener('pointerenter', warmStory);
+  menuTrigger.addEventListener('focus', warmStory);
+  menuTrigger.addEventListener('click', () => openMenu(false));
   function showScan() {
     const unit = currentPiece()?.unit; if (!scan || !unit?.scan) return;
     menu.close();

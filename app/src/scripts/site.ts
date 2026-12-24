@@ -43,7 +43,7 @@ const siteBase = document.body.dataset.siteBase || sitePath('/site');
 const siteLight = 'sunlit';
 document.body.dataset.siteLight = siteLight;
 
-const letterPropMedia = matchMedia('(min-width: 1250px) and (min-height: 640px) and (hover: hover) and (pointer: fine)');
+const letterPropMedia = matchMedia('(min-width: 1000px) and (min-height: 560px) and (hover: hover) and (pointer: fine)');
 let updateLetterProps: typeof import('./site-letter-props').placeLetterProps | undefined;
 let loadingLetterProps = false;
 function syncLetterProps() {

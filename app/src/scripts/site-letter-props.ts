@@ -72,21 +72,19 @@ const connection = (navigator as Navigator & { connection?: DecorConnection }).c
 const localDecorPreview = location.hostname === '127.0.0.1' && location.port === '4402' &&
   new URLSearchParams(location.search).get('production-decor') !== '1';
 const settleMs = 250;
-const downloadBudgetMs = localDecorPreview ? 5000 : 2200;
+const downloadBudgetMs = 8000;
 type Box = { key: Key; side: Side; x: number; y: number; width: number; height: number };
-type Decoration = { box: Box; timer?: number; controller?: AbortController; img?: HTMLImageElement };
+type Decoration = { box: Box; timer?: number; controller?: AbortController; img?: HTMLImageElement; failed?: boolean };
 const assets = new Map<Key, Decoration>();
 let activeEntry: string | undefined;
 let activePaper: HTMLElement | undefined;
 let layer: HTMLDivElement | undefined;
 
 function allowDecorations() {
-  if (document.hidden) return false;
   if (localDecorPreview) return true;
-  if (navigator.onLine === false || connection?.saveData) return false;
-  if (connection?.effectiveType && ['slow-2g', '2g', '3g'].includes(connection.effectiveType)) return false;
-  // Zero can mean unknown; give browsers without good estimates the timed fallback.
-  return !(connection?.downlink && connection.downlink < 1.5);
+  // Bandwidth estimates are often inaccurate, even on fast LANs. Attempt low-priority
+  // compact assets on ordinary connections and rely on the per-request deadline.
+  return !connection?.saveData && !['slow-2g','2g'].includes(connection?.effectiveType ?? '') && navigator.onLine !== false;
 }
 
 function decorationPath({ key, width }: Box) {
@@ -195,6 +193,7 @@ async function download(entry: string, item: Decoration) {
     window.clearTimeout(timeout);
     if (url) URL.revokeObjectURL(url);
     item.controller = undefined;
+    item.failed = !item.img;
   }
 }
 
@@ -218,9 +217,12 @@ function updateAssets(entry: string, desired: Box[]) {
   }
 }
 
-function resyncConnection() { placeLetterProps(activePaper); }
+function resyncConnection() {
+  // Retry an abandoned request when connectivity changes, never on every layout pass.
+  for (const [key,item] of assets) if (item.failed) assets.delete(key);
+  placeLetterProps(activePaper);
+}
 connection?.addEventListener('change', resyncConnection);
-document.addEventListener('visibilitychange', resyncConnection);
 window.addEventListener('offline', resyncConnection);
 window.addEventListener('online', resyncConnection);
 
@@ -228,7 +230,7 @@ window.addEventListener('online', resyncConnection);
 export function placeLetterProps(paper: HTMLElement | undefined) {
   activePaper = paper;
   const entry = paper && !paper.hidden ? paper.dataset.entry : undefined;
-  if (entry !== activeEntry) { clear(Boolean(activeEntry && entry && allowDecorations())); activeEntry = entry; }
+  if (entry !== activeEntry) { clear(Boolean(activeEntry && allowDecorations())); activeEntry = entry; }
   const slots = entry ? placements[entry] : undefined;
   if (!paper || !entry || !slots || !allowDecorations()) { clear(); return; }
   const r = paper.getBoundingClientRect();

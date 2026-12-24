@@ -47,6 +47,7 @@ try {
     assert.equal(await page.locator('canvas').count(), 1);
     assert.equal(await page.evaluate(() => window.__site.inspect().renderer), name.includes('photos') ? '3d' : '2d');
     if (!name.includes('photos')) assert(!network.resources.some(e => /site-scene|\.exr$/.test(e.url)), 'Reading must not load WebGL scene or HDR light');
+    if(name==='about') assert.equal(await page.evaluate(()=>document.body.getBoundingClientRect().top),0,'About header must have desk texture behind it');
     await page.screenshot({ path: `${output}/${name}.png` });
     if (name.includes('letters') || name === 'elma' || name === 'mobile-elma') {
       await page.locator('[data-menu-open]').click();
@@ -62,7 +63,8 @@ try {
       assert.equal(await story.locator('html').evaluate(e=>getComputedStyle(e).colorScheme),'normal');
       assert.equal(await page.locator('.site-story-frame').evaluate(e=>getComputedStyle(e).colorScheme),'normal');
       await page.waitForFunction(()=>getComputedStyle(document.querySelector('.site-story-frame')).opacity==='1');
-      assert.match(await page.locator('.site-dom').evaluate(e=>getComputedStyle(e).filter),/^blur\(/);
+      assert.equal(await page.locator('.site-dom').evaluate(e=>getComputedStyle(e).filter),'none');
+      assert.equal(await page.locator('.site-menu').evaluate(e=>getComputedStyle(e,'::backdrop').backdropFilter),'none');
       await page.screenshot({path:`${output}/${name}-directory-overlay.png`});
       await story.locator('#reading-size').selectOption('28');
       await page.waitForFunction(() => window.__site.inspect().reader.font === 28);

@@ -432,8 +432,8 @@
     },
     {
       "path": "assets/site/story-directory/index.html",
-      "bytes": 80708,
-      "sha256": "83732bee2426e740cddf427487ee881efef1560b4b8ac67e1f128d9492259e83"
+      "bytes": 80879,
+      "sha256": "e3bc0cebade5090d662ef87673bda97d67979c7910fbd1ff1a81b93e3aa95e76"
     },
     {
       "path": "assets/site/story-directory/map-data.js",

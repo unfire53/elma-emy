@@ -3,6 +3,8 @@
 * { box-sizing:border-box; }
 html, body { margin:0; min-height:100%; }
 body { background:var(--site-desk-image,url('/assets/site/desk.webp')) var(--site-desk-x,center) center / var(--site-desk-size,cover) fixed no-repeat, #aa8267 var(--site-desk-underlay-image,none) var(--site-desk-underlay-x,center) center / var(--site-desk-underlay-size,cover) fixed no-repeat; color:var(--site-ui); font:14px/1.65 'Microsoft YaHei','PingFang SC',sans-serif; }
+/* Keep the about paper's top margin inside the body so the fixed desk covers the header. */
+body[data-site-section='about'] { display:flow-root; }
 body[data-site-light='warm'] { --site-desk-image:url('/assets/site/warm-sun/desk.webp'); }
 body[data-site-light='sunlit'] { --site-desk-image:var(--site-sunlit-desk-image); }
 
